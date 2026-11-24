@@ -1,0 +1,12 @@
+Dataset,Column,Check,Unique_Values,Count
+train,Record_ID,Repeated values (rows after the first),244566,3682
+train,SKU_ID,Repeated values (rows after the first),2659,245589
+test,SKU_ID,Repeated values (rows after the first),595,57624
+sample_submission,SKU_ID,Repeated values (rows after the first),1,4
+sku,SKU_ID,Repeated values (rows after the first),601,0
+stockouts,SKU_ID,Repeated values (rows after the first),520,5310
+events,Event_ID,Repeated values (rows after the first),68,0
+train,Record_ID,Extra rows beyond the first,,3682
+train,Record_ID,Extra rows that are exact copies,,2946
+train,Record_ID,Record_IDs with differing rows,,736
+train,Record_ID,Rows after keeping latest load,,244566

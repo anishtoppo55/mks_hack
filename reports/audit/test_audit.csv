@@ -1,0 +1,15 @@
+Check,Value
+Rows,58219
+Missing cells,0
+Values with leading or trailing spaces,0
+"Duplicate (Date, SKU_ID, Region) keys",0
+SKU_IDs not in sku_master,0
+Regions not among the 6 clean regions,0
+Distinct SKUs,595
+Distinct regions,6
+Distinct channels,4
+Distinct customers,12
+"Series (SKU_ID, Region)",3068
+Months,19
+Series with no train history,10
+Rows after EOL_Date,156

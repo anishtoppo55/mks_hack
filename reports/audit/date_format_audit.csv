@@ -1,0 +1,21 @@
+Dataset,Column,Shape,Format_Label,Count,Example
+train,Date,9999-99,YYYY-MM,238281,2019-01
+train,Date,9999/99,YYYY/MM,1703,2019/01
+train,Date,aaa 9999,Mon YYYY,1689,Jan 2019
+train,Date,9999-99-99,YYYY-MM-DD,1672,2019-01-01
+train,Date,aaa-9999,Mon-YYYY,1659,Jan-2019
+train,Date,99/9999,MM/YYYY,1623,01/2019
+train,Date,99-9999,MM-YYYY,1621,01-2019
+train,Load_Timestamp,9999-99-99 99:99:99,YYYY-MM-DD HH:MM:SS (timestamp),248248,2019-02-01 01:00:54
+test,Date,9999-99,YYYY-MM,58219,2026-11
+sample_submission,Date,9999-99,YYYY-MM,5,2026-11
+sku,Launch_Date,9999-99,YYYY-MM,601,2018-05
+sku,EOL_Date,<missing>,Missing,592,
+sku,EOL_Date,9999-99,YYYY-MM,9,2023-06
+macro,Date,9999-99,YYYY-MM,114,2019-01
+stockouts,Date,9999-99,YYYY-MM,5830,2019-01
+events,Start_Date,9999-99,YYYY-MM,48,2019-01
+events,Start_Date,9999-99-99,YYYY-MM-DD,20,2019-02-05
+events,End_Date,9999-99,YYYY-MM,47,2019-01
+events,End_Date,9999-99-99,YYYY-MM-DD,20,2019-02-14
+events,End_Date,<missing>,Missing,1,

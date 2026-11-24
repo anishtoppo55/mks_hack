@@ -1,0 +1,43 @@
+File,Issue,Count
+train,Repeated Record_ID: extra rows,3682
+train,Repeated Record_ID: extra rows that are exact copies,2946
+train,Repeated Record_ID: groups whose rows differ,736
+train,Date not in YYYY-MM format,9967
+train,Date year 2062 (load year is 2026),30
+train,Month column differs from Date,246
+train,Region not a clean value (excluding missing),6199
+train,Region missing,745
+train,Sales_Channel not a clean value,3745
+train,Customer_Name not a clean value,2490
+train,SKU_ID not canonical,3741
+train,Product_Family missing,1252
+train,SKU_Description missing,996
+train,Units_Sold missing,3362
+train,Units_Sold is '-',218
+train,Units_Sold with thousands separator,44
+train,Units_Sold negative,497
+train,Revenue_USD missing,383
+train,Revenue_USD missing and Units_Sold also missing,383
+train,Units_Sold missing but rebuildable from revenue / price (dedup),2545
+train,Price 0 with units > 0 (dedup),295
+train,"Revenue ratio ~0.01 (dedup), excluding price x100 rows (units x100)",75
+train,Revenue ratio ~0.1 (dedup),294
+train,Revenue ratio ~10 (dedup),425
+train,Price ~x100 vs SKU-year median (dedup),614
+train,"Price and revenue both ~x10, India (dedup)",384
+train,Price 10-20% below SKU-year median (dedup),498
+train,"Price +6% in 2022-07 to 2022-12, real surcharge (dedup)",13879
+sku_master vs train,PMP-004 Business_Unit differs (dedup rows),524
+sku_master vs train,Sales before Launch_Date (dedup rows),15
+test,Series with no train history,10
+test,Rows after EOL_Date,156
+stockouts,Fill_Rate_Pct off by more than 0.15 points,4645
+stockouts,Rows with no matching train row (known region),41
+stockouts,  of which a missing-region train row exists for the SKU and month,15
+stockouts,Rows whose train row has missing Units_Sold,90
+macro,Duplicated month rows,2
+macro,Missing indicator cells,5
+macro,PMI out of range,1
+macro,Auto_Production_YoY_Pct stored as fraction (2019 months),12
+events,Start_Date with day precision,20
+events,Open-ended events,1

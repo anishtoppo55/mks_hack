@@ -1,0 +1,21 @@
+Column,Pattern,Count,Example
+Units_Sold,dash '-',218,-
+Units_Sold,"thousands separator ','",44,"9,600"
+Units_Sold,Missing_Raw,3580,
+Unit_Price_USD,Missing_Raw,0,
+Revenue_USD,Missing_Raw,383,
+Units_Sold,Missing_Dedup,3544,
+Unit_Price_USD,Missing_Dedup,0,
+Revenue_USD,Missing_Dedup,380,
+Units_Sold,Negative_Raw,497,
+Unit_Price_USD,Negative_Raw,0,
+Revenue_USD,Negative_Raw,497,
+Units_Sold,Negative_Dedup,491,
+Unit_Price_USD,Negative_Dedup,0,
+Revenue_USD,Negative_Dedup,491,
+Units_Sold,Zero_Raw,35805,
+Unit_Price_USD,Zero_Raw,36777,
+Revenue_USD,Zero_Raw,36729,
+Units_Sold,Zero_Dedup,35390,
+Unit_Price_USD,Zero_Dedup,36352,
+Revenue_USD,Zero_Dedup,36304,

@@ -1,0 +1,229 @@
+/media/anish/win/competition/mks3/.agents/tasks/task-problem-analysis/inspect_clean.py:170: FutureWarning: The default fill_method='pad' in DataFrame.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  print("median YoY list-price change by year (%):", (yr_med.pct_change(axis=1).median() * 100).round(2).to_dict())
+rows with Date year > 2026 (raw): 30  their Year column values: {'2026': 30}
+Date range after fix: 2019-01-01 2026-10-01  months: 94
+load lag in months (load month minus Date month) value counts: {1: 248248}
+distinct SKU after canonicalisation: 598
+canonical SKUs not in master: []
+raw SKU_ID values not already canonical: 3741
+Region raw non-canonical (excluding null): 6199  null region: 745
+Channel unmapped: 0  non-canonical raw: 3745
+canonical customers (from test): ['Apex Tier One', 'Atlas Mideast Components', 'Crestline Manufacturing', 'Falcon Gulf Motors', 'Helios Auto Parts', 'Kestrel Mobility', 'Meridian Assembly', 'Nexon Motor Group', 'Orion Driveline', 'Quantum Drive Systems', 'Solaris Automotive', 'Vantara Auto']
+customers after canonicalisation: 12 ['Apex Tier One', 'Atlas Mideast Components', 'Crestline Manufacturing', 'Falcon Gulf Motors', 'Helios Auto Parts', 'Kestrel Mobility', 'Meridian Assembly', 'Nexon Motor Group', 'Orion Driveline', 'Quantum Drive Systems', 'Solaris Automotive', 'Vantara Auto']
+rows with non-canonical customer label: 2490
+Units_Sold with thousands comma: 44  '-' values: 218
+Units null after parse: 3580  non-integer: 0
+
+====================================================================================================
+dedup on Record_ID (keep latest Load_Timestamp)
+====================================================================================================
+rows: 248248 -> 244566
+distinct Date-SKU-Region keys (null region kept as own key): 244563  keys with >1 row: 3
+non-null region: keys 243829  multi-row keys: 0  max: 1
+Empty DataFrame
+Columns: [Record_ID, Date, SKU_ID, Region, Cust, Ch, U, P, R, Load_Timestamp]
+Index: []
+null-region rows: 737  where SKU+Customer maps to exactly one region: 519
+null-region rows whose filled key already exists: 178
+
+====================================================================================================
+Family / BU / description vs master
+====================================================================================================
+Product_Family null: 1228  non-null but != master: 0
+Business_Unit != master: 524
+Product_Family_m          Business_Unit           Business_Unit_m      
+Precision Machined Parts  Advanced Manufacturing  Power & Drive Systems    524
+dtype: int64
+SKU_Description null: 982  non-null != master: 0
+Empty DataFrame
+Columns: [SKU, Dp, SKU_Description, SKU_Description_m]
+Index: []
+months of description mismatch: {} first: NaT last: NaT
+sales after EOL rows: 0  before launch rows: 15
+            SKU Launch_Date Lifecycle_Status
+181428  BSS-018     2025-06           Active 2025-02-01 00:00:00 2025-05-01 00:00:00
+  EOL SKU ELA-014 status=Discontinued EOL=2023-06 replaced_by=['ELA-015'] last_nonzero_sale=2023-06 rows=179
+  EOL SKU HYD-020 status=Discontinued EOL=2024-09 replaced_by=['HYD-021'] last_nonzero_sale=2024-09 rows=375
+  EOL SKU PMP-003 status=EOL Announced EOL=2027-08 replaced_by=['PMP-020'] last_nonzero_sale=2026-10 rows=527
+  EOL SKU PMP-017 status=Discontinued EOL=2022-03 replaced_by=['PMP-018'] last_nonzero_sale=2022-03 rows=116
+  EOL SKU PTC-005 status=EOL Announced EOL=2027-05 replaced_by=['PTC-029'] last_nonzero_sale=2026-10 rows=524
+  EOL SKU PTC-025 status=Discontinued EOL=2021-06 replaced_by=['PTC-027'] last_nonzero_sale=2021-06 rows=120
+  EOL SKU PTC-026 status=Discontinued EOL=2024-03 replaced_by=['PTC-028'] last_nonzero_sale=2024-03 rows=153
+  EOL SKU THM-001 status=EOL Announced EOL=2027-12 replaced_by=['THM-012'] last_nonzero_sale=2026-10 rows=527
+  EOL SKU THM-009 status=Discontinued EOL=2022-12 replaced_by=['THM-010'] last_nonzero_sale=2022-12 rows=203
+  successor ELA-015 launch=2023-03 status=Active replaces=ELA-014 power=EV
+  successor HYD-021 launch=2024-06 status=Active replaces=HYD-020 power=Universal
+  successor PMP-018 launch=2022-01 status=Active replaces=PMP-017 power=ICE
+  successor PMP-020 launch=2027-06 status=Planned Launch replaces=PMP-003 power=EV
+  successor PTC-027 launch=2021-03 status=Active replaces=PTC-025 power=EV
+  successor PTC-028 launch=2023-12 status=Active replaces=PTC-026 power=Universal
+  successor PTC-029 launch=2027-03 status=Planned Launch replaces=PTC-005 power=EV
+  successor THM-010 launch=2022-09 status=Active replaces=THM-009 power=EV
+  successor THM-012 launch=2027-10 status=Planned Launch replaces=THM-001 power=Universal
+
+====================================================================================================
+Units / price / revenue errors
+====================================================================================================
+ratio 0.01: rows 689, median U/series_median 1.07
+ratio 0.1: rows 293, median U/series_median 10.13
+ratio 10: rows 425, median U/series_median 1.00
+negative units rows: 491  negative units with negative revenue: 491
+negative units: abs value median vs series median: 1.0020746887966805
+price zero rows: 36352  of which units>0: 295  units==0: 35390
+units zero rows: 35390  of which price>0: 0
+price x100 rows (ratio 50-150): 614  price x10 (2-50): 385
+price +6% vs SKU-year median: rows 5046 by year-month top: {'2022-10': 900, '2022-09': 899, '2022-11': 855, '2022-07': 821, '2022-08': 795, '2022-12': 776}
+price -6% vs SKU-year median: rows 4390 by year-month top: {'2022-05': 805, '2022-04': 793, '2022-03': 729, '2022-06': 729, '2022-02': 708, '2022-01': 626}
+price -10..-20% vs SKU-year median: rows 498 by year-month top: {'2022-01': 169, '2022-02': 165, '2022-03': 164}
+median YoY list-price change by year (%): {2019: nan, 2020: 2.01, 2021: 2.49, 2022: 8.5, 2023: 5.07, 2024: 4.49, 2025: 3.69, 2026: 3.75}
+SKU-months with >1 price across regions (excluding x10/x100): 498 of 50290
+
+====================================================================================================
+Series after canonicalisation
+====================================================================================================
+series: 3083
+             n     span     gaps    zeros
+count  3083.00  3083.00  3083.00  3083.00
+mean     79.09    79.63     0.54    11.44
+std      21.17    21.32     0.76    17.35
+min       3.00     3.00     0.00     0.00
+25%      58.00    58.00     0.00     0.00
+50%      93.00    94.00     0.00     3.00
+75%      94.00    94.00     1.00    13.00
+max      94.00    94.00     6.00    63.00
+series with >=1 missing month inside span: 1262  total missing months: 1678
+series ending before 2026-10: 46  starting after 2019-01: 1099
+start month counts (top): {'2019-01': 1984, '2022-01': 466, '2020-12': 26, '2021-12': 25, '2023-12': 24, '2022-10': 24, '2021-07': 22, '2020-10': 22}
+series per region: {'India': 521, 'Middle East & Africa': 520, 'Europe': 517, 'Asia Pacific': 515, 'Latin America': 511, 'North America': 499}
+zero share of rows: 14.47 %
+missing (gap) months by month, top 12: {'2026-03': 32, '2024-12': 31, '2024-03': 28, '2026-08': 28, '2022-08': 27, '2023-08': 26, '2025-08': 25, '2024-11': 25, '2023-02': 24, '2025-10': 24, '2025-05': 24, '2026-02': 24}
+Syntetos-Boylan classes: {'smooth': 1936, 'intermittent': 689, 'erratic': 360, 'lumpy': 98}
+series with zero share >= 0.4: 531  >= 0.6: 239
+
+====================================================================================================
+Test coverage vs cleaned train
+====================================================================================================
+test series: 3068  with no cleaned history: 10
+                               n    first     last                      cust                  ch  hist_n hist_last
+SKU     Reg                                                                                                       
+PMP-020 India                 12  2027-06  2028-05              Vantara Auto  Tier-1 Distributor     NaN       NaT
+        Latin America         12  2027-06  2028-05        Solaris Automotive         Aftermarket     NaN       NaT
+        Middle East & Africa  12  2027-06  2028-05          Kestrel Mobility  Tier-1 Distributor     NaN       NaT
+        North America         12  2027-06  2028-05         Nexon Motor Group          Direct OEM     NaN       NaT
+PTC-029 Asia Pacific          15  2027-03  2028-05        Solaris Automotive          Direct OEM     NaN       NaT
+        Latin America         15  2027-03  2028-05             Apex Tier One         Aftermarket     NaN       NaT
+        Middle East & Africa  15  2027-03  2028-05  Atlas Mideast Components  Tier-1 Distributor     NaN       NaT
+THM-012 Europe                 8  2027-10  2028-05        Solaris Automotive          Direct OEM     NaN       NaT
+        Latin America          8  2027-10  2028-05         Nexon Motor Group         Aftermarket     NaN       NaT
+        North America          8  2027-10  2028-05              Vantara Auto          Direct OEM     NaN       NaT
+test series with history < 24 months: 68  < 12: 18
+test series with fewer than 19 rows: 10
+                               n    first     last                      cust                  ch
+SKU     Reg                                                                                     
+PMP-020 India                 12  2027-06  2028-05              Vantara Auto  Tier-1 Distributor
+        Latin America         12  2027-06  2028-05        Solaris Automotive         Aftermarket
+        Middle East & Africa  12  2027-06  2028-05          Kestrel Mobility  Tier-1 Distributor
+        North America         12  2027-06  2028-05         Nexon Motor Group          Direct OEM
+PTC-029 Asia Pacific          15  2027-03  2028-05        Solaris Automotive          Direct OEM
+        Latin America         15  2027-03  2028-05             Apex Tier One         Aftermarket
+        Middle East & Africa  15  2027-03  2028-05  Atlas Mideast Components  Tier-1 Distributor
+THM-012 Europe                 8  2027-10  2028-05        Solaris Automotive          Direct OEM
+        Latin America          8  2027-10  2028-05         Nexon Motor Group         Aftermarket
+        North America          8  2027-10  2028-05              Vantara Auto          Direct OEM
+cleaned train series not in test: 25
+  their last month counts: {'2024-09': 6, '2022-12': 5, '2023-06': 4, '2021-06': 4, '2022-03': 3, '2024-03': 3}
+test series by region: {'Middle East & Africa': 518, 'India': 517, 'Europe': 514, 'Asia Pacific': 511, 'Latin America': 510, 'North America': 498}
+test series whose customer differs from last train customer: 0  channel differs: 0
+train series with >1 customer over history: 23
+series with customer change events: 23
+
+====================================================================================================
+Stockouts vs cleaned train
+====================================================================================================
+stockout rows: 5830  matched train: 5699  no train row: 131
+Shipped == train Units: 5637  differs: 62
+uplift if replace with Requested: total Requested - Shipped on matched rows: 92725
+Fill_Rate recomputed minus file: describe {'count': 5005.0, 'mean': -2.84, 'std': 6.49, 'min': -93.4, '25%': -2.65, '50%': -1.28, '75%': -0.55, 'max': 0.05}
+Fill_Rate vs Shipped/Requested only, |diff|>0.15: 4665
+ELA rows 2021-03..2022-09: 4314
+ELA train series-months in 2021-03..2022-09: 6193
+
+====================================================================================================
+Macro cleaning facts
+====================================================================================================
+duplicate rows on Date: 1  fully identical: 0 ['2022-06', '2022-06']
+null cells per row:        Date                        cols
+6   2019-07    [Vehicle_Inventory_Days]
+20  2020-09          [Fuel_Price_Index]
+25  2021-02  [Industrial_Util_Rate_Pct]
+56  2023-08  [New_Vehicle_Orders_Index]
+71  2024-11         [EV_Adoption_Index]
+Auto_Production_YoY_Pct 2019 values: [-0.015, -0.023, -0.032, -0.019, -0.014, -0.018, -0.013, -0.043, -0.057, -0.035, -0.033, -0.049]
+PMI outlier: [['2023-05', '4.79']]
+EV_Adoption_Index by year (mean): {'2019': 42.7, '2020': 49.3, '2021': 58.4, '2022': 68.9, '2023': 79.8, '2024': 88.4, '2025': 90.6, '2026': 91.1, '2027': 92.7, '2028': 91.5}
+
+====================================================================================================
+Demand by region/family/year (cleaned, dedup)
+====================================================================================================
+Yr                        2019      2020      2021      2022      2023      2024      2025      2026
+Reg                                                                                                 
+Asia Pacific          275575.0  231747.0  313715.0  271333.0  286494.0  327791.0  338881.0  261912.0
+Europe                283702.0  228857.0  315699.0  286538.0  292535.0  329559.0  331410.0  276809.0
+India                 265518.0  221214.0  302125.0  280946.0  276115.0  304377.0  338684.0  261706.0
+Latin America         231913.0  185104.0  290295.0  252857.0  246637.0  288813.0  311367.0  255675.0
+Middle East & Africa       NaN       NaN       NaN   83311.0  137263.0  169239.0  158348.0  132143.0
+North America         284403.0  232123.0  331801.0  299638.0  290831.0  325668.0  315918.0  268612.0
+Yr                            2019      2020      2021      2022      2023      2024      2025      2026
+Product_Family                                                                                          
+Brake & Safety Systems    225456.0  217700.0  293486.0  274946.0  295530.0  309671.0  347312.0  275678.0
+Chassis & Structural      192353.0  167399.0  212078.0  188214.0  244053.0  249737.0  276278.0  217718.0
+Electrical Assemblies     100513.0   81600.0  108203.0  111217.0  133232.0  188709.0  174446.0  156960.0
+Hydraulic Systems         152946.0  135177.0  202162.0  203537.0  166886.0  211700.0  208504.0  170811.0
+Powertrain Components     204634.0  139111.0  224486.0  218399.0  218404.0  237582.0  226567.0  194033.0
+Precision Machined Parts  228991.0  171478.0  251513.0  254002.0  245024.0  287955.0  278423.0  224225.0
+Thermal Management        236218.0  186580.0  261707.0  224308.0  226746.0  260093.0  283078.0  217432.0
+Yr                           2019      2020       2021       2022       2023       2024       2025       2026
+Powertrain_Application                                                                                       
+EV                           44.0    3578.0    22598.0    43230.0    89956.0   159729.0   163951.0   152720.0
+ICE                      318942.0  230555.0   307861.0   262499.0   233867.0   237633.0   231503.0   189972.0
+Universal               1022125.0  864912.0  1223176.0  1168894.0  1206052.0  1348085.0  1399154.0  1114165.0
+units by channel: {'Aftermarket': 1859062.0, 'Direct OEM': 5137326.0, 'Export': 1152326.0, 'Tier-1 Distributor': 3846487.0}
+total units (dedup, canonical, region known): 11995201.0
+month-of-year mean units index: {1: 0.967, 2: 0.948, 3: 1.081, 4: 1.04, 5: 1.07, 6: 0.985, 7: 1.034, 8: 0.925, 9: 1.105, 10: 1.087, 11: 0.893, 12: 0.866}
+2022-09..2023-02 monthly totals: {Timestamp('2022-09-01 00:00:00'): 133596.0, Timestamp('2022-10-01 00:00:00'): 130612.0, Timestamp('2022-11-01 00:00:00'): 132440.0, Timestamp('2022-12-01 00:00:00'): 141526.0, Timestamp('2023-01-01 00:00:00'): 107127.0, Timestamp('2023-02-01 00:00:00'): 120764.0}
+
+====================================================================================================
+Mismatch classification: revenue ratio vs price ratio vs units ratio
+====================================================================================================
+ub           other  x0.1   x1  x10  x100
+rb    pb                                
+other other     26     4  265    0     0
+      x1         2     1   28    1     0
+x0.01 x1        11     0    0    1    63
+      x100      77     6  531    0     0
+x0.1  x1        38     0   13  247     0
+x1    x1        28     1  137    0     0
+x10   x1        45     5  375    0     0
+price 0 with units>0: revenue>0: 0  revenue==0: 295
+comma units rows: ratio buckets {'x0.01': 25, 'x0.1': 16, 'x1': 3}  unit ratio buckets {'x100': 23, 'x10': 15, 'other': 6}
+units >20x series median with consistent revenue (real large orders?): 1
+          Date      SKU            Reg             Cust       U   med
+54324  2021-03  THM-044  Latin America  Orion Driveline  1498.0  53.5
+price ~x10 rows: 385  revenue consistent with U*P: 385  price ratio median: 10.0  by region: {'India': 384}
+price ~x100 rows: 614  revenue ratio ~0.01: 614  by region: {'Europe': 119, 'India': 117, 'North America': 107, 'Latin America': 106, 'Asia Pacific': 103, 'Middle East & Africa': 60}
+
+====================================================================================================
+Stockout extra checks
+====================================================================================================
+rows with Requested+Carried_In == 0: 825  of which Shipped==0: 825
+computable rows: 5005  within 0.15pp: 360  median (file - recomputed) pp: 1.28
+Stockout_Days describe: {'count': 5830.0, 'mean': 11.49, 'std': 5.89, 'min': 1.0, '25%': 7.0, '50%': 11.0, '75%': 16.0, 'max': 25.0}
+
+====================================================================================================
+Extra: master BU contradiction and Q1-2022 low prices
+====================================================================================================
+      SKU_ID            Product_Family          Business_Unit
+350  PMP-004  Precision Machined Parts  Power & Drive Systems
+low-price rows by region: {'Europe': 495, nan: 3}  by month: {'2022-01': 169, '2022-02': 165, '2022-03': 164}
+rows with Month column != Date month, distribution of (Month - Date month): {1: 246}
+semiconductor rows by family prefix: {'ELA': 4314}  date range: 2021-03 2022-09

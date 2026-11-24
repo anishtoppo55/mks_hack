@@ -1,0 +1,36 @@
+Issue_ID,Issue,File,Category,Rows_Before,Rows_Changed_Or_Flagged,Action
+1,Duplicate Record_ID (double loads),train,Data error,3682,3682,"Dropped exact copy; Dropped older load (units and revenue differ, later load kept); Dropped older load (only Load_Timestamp differs)"
+2,Date in a non-standard format,train,Data error,9967,9967,Parsed YYYY/MM to month start; Parsed Mon YYYY to month start; Parsed YYYY-MM-DD to month start
+3,Date year 2062 instead of 2026,train,Data error,30,30,Year 2062 read as 2026 (Year column and load date say 2026)
+4,Month column one month ahead of Date,train,Data error,246,246,Rebuilt from Date
+5,SKU_ID variant spelling,train,Data error,3741,3683,Canonicalised to AAA-NNN
+6,Region alias or case variant,train,Data error,6199,6117,Mapped alias or case variant to clean region
+7,Region missing,train,Data error,745,737,"unique gap match; fallback: SKU + customer modal region (no gap match); Dropped: fallback region lands on a key that already has a row (fallback: SKU + customer modal region (no gap match); key already has a row, dropped)"
+8,Sales_Channel variant spelling,train,Data error,3745,3683,Mapped variant to clean channel
+9,Customer_Name variant spelling,train,Data error,2490,2455,Mapped variant to clean customer (exact after normalising); Mapped variant to clean customer (fuzzy match)
+10,Product_Family or Business_Unit missing or different from master,train,Data error,1252,1228,Filled from sku_master
+11,SKU_Description missing or different from master,train,Data error,996,982,Filled from sku_master
+12,Units_Sold missing or '-',train,Unknown,3580,4144,Rebuilt as revenue / price; Left missing; price 0 and revenue 0 look like a zero order; Flagged Is_ERP_Migration (EV-033)
+13,Units_Sold with thousands separator,train,Data error,44,44,Removed thousands separator (scale checked later)
+14,Units_Sold x100,train,Data error,75,75,Divided by 100 (revenue / (units x price) was 1/100)
+15,Units_Sold x10,train,Data error,294,293,Divided by 10 (revenue / (units x price) was 1/10)
+16,Unit price x100 (cents),train,Data error,614,614,Divided by 100 (price in cents)
+17,Unit price and revenue x10 (India),train,Data error,385,770,Divided by 10 (price and revenue both x10)
+18,Revenue does not match units x price,train,Data error,425,609,Recomputed as units x price (was x10); Recomputed as units x price (did not reconcile)
+19,Europe price 10 to 20% low in 2022-Q1 (EUR stored as USD),train,Data error,498,996,Recomputed as units x USD price; Replaced EUR price with USD list price
+20,Price 0 with units > 0,train,Data error,295,590,Filled with SKU-year list price; Recomputed as units x list price
+21,Revenue missing,train,Unknown,383,380,"Left missing; units also missing, cannot recompute"
+22,Negative Units_Sold,train,Data error,497,982,"abs(), flagged Was_Negative; modelling can drop"
+23,Missing month inside a series,train,Unknown,1678,946,"Added grid row, units left missing (inside the series span); Added grid row, units left missing (after the last observed month, before 2026-10 or EOL)"
+24,Price +6% in 2022-07 to 2022-12 (EV-027 surcharge),train,Real event,13879,14153,"Kept, flagged Is_Surcharge (EV-027 +6%)"
+25,"One-off large order (THM-044, Latin America, 2021-03)",train,Real event,1,1,"Kept, flagged Is_One_Off_Order; cap or exclude in training"
+26,Supply-constrained month (stockout),stockouts,Real event,5830,8777,"Units_Demand set to Requested_Units (stockout month); Flagged Possible_Constraint (EV-019, not in stockout file); no value change; Subtracted previous month back-order"
+27,Fill_Rate_Pct does not match its formula,stockouts,Data error,4645,4645,Recomputed as Shipped / (Requested + Carried_In) x 100
+28,Stockout row without usable train units,stockouts,Data error,131,66,"Created row from stockout file (units = shipped, demand = requested); Filled from stockout Shipped_Units; Recomputed as shipped units x list price"
+29,PMP-004 Business_Unit wrong in sku_master,sku_master,Master data error,1,1,Set to the family's business unit (train rows agree)
+30,BSS-018 sold before its Launch_Date,sku_master,Master data error,15,17,"Kept, flagged Is_Before_Launch (early launch); Launch_Date moved to first sales month"
+31,Duplicate month 2022-06,macro,Data error,2,2,Duplicate month rows averaged
+32,PMI 4.79 in 2023-05 (decimal shift),macro,Data error,1,1,Multiplied by 10 (decimal shift)
+33,Auto_Production_YoY_Pct stored as a fraction in 2019,macro,Data error,12,12,Multiplied by 100 (fraction to percent)
+34,Missing indicator cell,macro,Data error,5,5,Linear interpolation in time
+35,Event date format (day precision or open-ended),events,Data error,21,21,Day-precision date kept; expanded to month shares; Open-ended event set to the end of the forecast window

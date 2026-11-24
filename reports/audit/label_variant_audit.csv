@@ -1,0 +1,10 @@
+Column,Raw_Distinct_Values,Clean_Distinct_Values,Null_Rows,Rows_Not_In_Clean_Set,Distinct_Values_Not_In_Clean_Set
+Region,30,6,745,6199,24
+Sales_Channel,17,4,0,3745,13
+Customer_Name,220,12,0,2490,208
+SKU_ID,2659,601,0,3741,2061
+SKU_ID variant: Leading or trailing space,,,,749,
+SKU_ID variant: Lower case letters,,,,768,
+SKU_ID variant: Underscore instead of hyphen,,,,719,
+SKU_ID variant: Missing hyphen,,,,767,
+SKU_ID variant: Dropped leading zeros,,,,738,

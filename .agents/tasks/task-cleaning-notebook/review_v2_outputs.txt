@@ -1,0 +1,722 @@
+
+######## cell 2 (code #0) first line: import os
+
+######## cell 4 (code #1) first line: FILES = {
+train: 248,248 rows, 15 columns
+
+test: 58,219 rows, 10 columns
+sku: 601 rows, 10 columns
+stockouts: 5,830 rows, 11 columns
+macro: 114 rows, 11 columns
+events: 68 rows, 7 columns
+
+Region values equal to 'NA' (North America), kept as text: 207
+Missing Region values (truly empty): 745
+
+
+######## cell 6 (code #2) first line: ISSUES = pd.DataFrame([
+                                                                     Issue        File  Rows_Before           Category
+Issue_ID                                                                                                              
+1                                       Duplicate Record_ID (double loads)       train         3682         Data error
+2                                            Date in a non-standard format       train         9967         Data error
+3                                           Date year 2062 instead of 2026       train           30         Data error
+4                                     Month column one month ahead of Date       train          246         Data error
+5                                                  SKU_ID variant spelling       train         3741         Data error
+6                                             Region alias or case variant       train         6199         Data error
+7                                                           Region missing       train          745         Data error
+8                                           Sales_Channel variant spelling       train         3745         Data error
+9                                           Customer_Name variant spelling       train         2490         Data error
+10        Product_Family or Business_Unit missing or different from master       train         1252         Data error
+11                        SKU_Description missing or different from master       train          996         Data error
+12                                               Units_Sold missing or '-'       train         3580            Unknown
+13                                     Units_Sold with thousands separator       train           44         Data error
+14                                                         Units_Sold x100       train           75         Data error
+15                                                          Units_Sold x10       train          294         Data error
+16                                                 Unit price x100 (cents)       train          614         Data error
+17                                      Unit price and revenue x10 (India)       train          385         Data error
+18                                    Revenue does not match units x price       train          425         Data error
+19               Europe price 10 to 20% low in 2022-Q1 (EUR stored as USD)       train          498         Data error
+20                                                  Price 0 with units > 0       train          295         Data error
+21                                                         Revenue missing       train          383            Unknown
+22                                                     Negative Units_Sold       train          497         Data error
+23                                           Missing month inside a series       train         1678            Unknown
+24                      Price +6% in 2022-07 to 2022-12 (EV-027 surcharge)       train        13879         Real event
+25                   One-off large order (THM-044, Latin America, 2021-03)       train            1         Real event
+26                                     Supply-constrained month (stockout)   stockouts         5830         Real event
+27                                Fill_Rate_Pct does not match its formula   stockouts         4645         Data error
+28                                 Stockout row without usable train units   stockouts          131         Data error
+29                               PMP-004 Business_Unit wrong in sku_master  sku_master            1  Master data error
+30                                     BSS-018 sold before its Launch_Date  sku_master           15  Master data error
+31                                                 Duplicate month 2022-06       macro            2         Data error
+32                                     PMI 4.79 in 2023-05 (decimal shift)       macro            1         Data error
+33                    Auto_Production_YoY_Pct stored as a fraction in 2019       macro           12         Data error
+34                                                  Missing indicator cell       macro            5         Data error
+35                         Event date format (day precision or open-ended)      events           21         Data error
+
+######## cell 8 (code #3) first line: REGISTER_COLUMNS = ["File", "Record_ID", "Date", "SKU_ID", "Region", "Issue_ID", "Issue", "Category",
+
+######## cell 10 (code #4) first line: MONTH_NUMBERS = {m: i for i, m in enumerate(
+
+######## cell 12 (code #5) first line: sales_dated = parse_dates(train_raw)
+Date formats in the raw file:
+
+YYYY-MM       238281
+YYYY/MM         1703
+Mon YYYY        1689
+YYYY-MM-DD      1672
+Mon-YYYY        1659
+MM/YYYY         1623
+MM-YYYY         1621
+
+   Issue_ID                                                       Action  Rows
+0         2                                Parsed MM-YYYY to month start  1621
+1         2                                Parsed MM/YYYY to month start  1623
+2         2                               Parsed Mon YYYY to month start  1689
+3         2                               Parsed Mon-YYYY to month start  1659
+4         2                             Parsed YYYY-MM-DD to month start  1672
+5         2                                Parsed YYYY/MM to month start  1703
+6         3  Year 2062 read as 2026 (Year column and load date say 2026)    30
+7         4                                            Rebuilt from Date   246
+
+######## cell 14 (code #6) first line: assert sales_dated["Date"].notna().all()
+Date checks passed: 2019-01-01 to 2026-10-01 | 94 months
+
+
+######## cell 16 (code #7) first line: def drop_duplicate_records(df):
+
+######## cell 18 (code #8) first line: sales_dedup = drop_duplicate_records(sales_dated)
+Rows: 248,248 -> 244,566 (3,682 dropped)
+
+   Issue_ID                                                          Action  Rows
+0         1                                              Dropped exact copy  2946
+1         1                Dropped older load (only Load_Timestamp differs)     4
+2         1  Dropped older load (units and revenue differ, later load kept)   732
+
+######## cell 20 (code #9) first line: assert sales_dedup["Record_ID"].is_unique
+Duplicate checks passed: 244,566 unique Record_IDs
+
+
+######## cell 22 (code #10) first line: TEST_REGIONS = sorted(test["Region"].unique())
+Clean regions: ['Asia Pacific', 'Europe', 'India', 'Latin America', 'Middle East & Africa', 'North America']
+Clean channels: ['Aftermarket', 'Direct OEM', 'Export', 'Tier-1 Distributor']
+Clean customers: ['Apex Tier One', 'Atlas Mideast Components', 'Crestline Manufacturing', 'Falcon Gulf Motors', 'Helios Auto Parts', 'Kestrel Mobility', 'Meridian Assembly', 'Nexon Motor Group', 'Orion Driveline', 'Quantum Drive Systems', 'Solaris Automotive', 'Vantara Auto']
+
+
+######## cell 24 (code #11) first line: def customer_key(name):
+Raw customer names: 220 | methods: {'fuzzy match': 155, 'exact after normalising': 65}
+Smallest best similarity among fuzzy matches: 0.952 | largest second-best similarity: 0.516
+
+Full mapping (raw names that change):
+                          Raw                    Clean                  Method  Best_Similarity  Second_Similarity
+                APEX TIER ONE            Apex Tier One exact after normalising            1.000              0.385
+               Apex  Tier One            Apex Tier One exact after normalising            1.000              0.385
+           Apex Tier One Inc.            Apex Tier One exact after normalising            1.000              0.385
+                 Apex TierOne            Apex Tier One exact after normalising            1.000              0.385
+                 ApexTier One            Apex Tier One exact after normalising            1.000              0.385
+                 Aex Tier One            Apex Tier One             fuzzy match            0.952              0.400
+                 Ape Tier One            Apex Tier One             fuzzy match            0.952              0.381
+                 Apex Ter One            Apex Tier One             fuzzy match            0.952              0.400
+                 Apex Tie One            Apex Tier One             fuzzy match            0.952              0.333
+                 Apex Tier Oe            Apex Tier One             fuzzy match            0.952              0.400
+                 Apex Tier ne            Apex Tier One             fuzzy match            0.952              0.333
+                 Apex Tir One            Apex Tier One             fuzzy match            0.952              0.400
+                 Apex ier One            Apex Tier One             fuzzy match            0.952              0.333
+                 Apx Tier One            Apex Tier One             fuzzy match            0.952              0.381
+     ATLAS MIDEAST COMPONENTS Atlas Mideast Components exact after normalising            1.000              0.462
+    Atlas  Mideast Components Atlas Mideast Components exact after normalising            1.000              0.462
+Atlas Mideast Components Inc. Atlas Mideast Components exact after normalising            1.000              0.462
+      Atlas MideastComponents Atlas Mideast Components exact after normalising            1.000              0.462
+      AtlasMideast Components Atlas Mideast Components exact after normalising            1.000              0.462
+      Alas Mideast Components Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atas Mideast Components Atlas Mideast Components             fuzzy match            0.977              0.438
+      Atla Mideast Components Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Midast Components Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Mideast Cmponents Atlas Mideast Components             fuzzy match            0.977              0.438
+      Atlas Mideast Compnents Atlas Mideast Components             fuzzy match            0.977              0.438
+      Atlas Mideast Compoents Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Mideast Componens Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Mideast Componets Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Mideast Coponents Atlas Mideast Components             fuzzy match            0.977              0.438
+      Atlas Mideast omponents Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas Mieast Components Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atlas ideast Components Atlas Mideast Components             fuzzy match            0.977              0.474
+      Atls Mideast Components Atlas Mideast Components             fuzzy match            0.977              0.438
+      CRESTLINE MANUFACTURING  Crestline Manufacturing exact after normalising            1.000              0.378
+     Crestline  Manufacturing  Crestline Manufacturing exact after normalising            1.000              0.378
+ Crestline Manufacturing Inc.  Crestline Manufacturing exact after normalising            1.000              0.378
+       CrestlineManufacturing  Crestline Manufacturing exact after normalising            1.000              0.378
+       Cresline Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestlie Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestlin Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manfacturing  Crestline Manufacturing             fuzzy match            0.977              0.343
+       Crestline Manuacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufactring  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufactuing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufacturig  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufacturng  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufacuring  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufaturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Manufcturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Maufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestline Mnufacturing  Crestline Manufacturing             fuzzy match            0.977              0.343
+       Crestline anufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crestlne Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.333
+       Cretline Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.389
+       Crstline Manufacturing  Crestline Manufacturing             fuzzy match            0.977              0.333
+           FALCON GULF MOTORS       Falcon Gulf Motors exact after normalising            1.000              0.452
+          Falcon  Gulf Motors       Falcon Gulf Motors exact after normalising            1.000              0.452
+      Falcon Gulf Motors Inc.       Falcon Gulf Motors exact after normalising            1.000              0.452
+            Falcon GulfMotors       Falcon Gulf Motors exact after normalising            1.000              0.452
+            Facon Gulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            Falcn Gulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falco Gulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.432
+            Falcon Glf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            Falcon Guf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            Falcon Gulf Moors       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falcon Gulf Motos       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falcon Gulf Motrs       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falcon Gulf Mtors       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falcon Gulf otors       Falcon Gulf Motors             fuzzy match            0.968              0.400
+            Falcon ulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            Falon Gulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            Flcon Gulf Motors       Falcon Gulf Motors             fuzzy match            0.968              0.467
+            HELIOS AUTO PARTS        Helios Auto Parts exact after normalising            1.000              0.500
+           Helios  Auto Parts        Helios Auto Parts exact after normalising            1.000              0.500
+       Helios Auto Parts Inc.        Helios Auto Parts exact after normalising            1.000              0.500
+             Helios AutoParts        Helios Auto Parts exact after normalising            1.000              0.500
+             HeliosAuto Parts        Helios Auto Parts exact after normalising            1.000              0.500
+             Heios Auto Parts        Helios Auto Parts             fuzzy match            0.966              0.452
+             Helio Auto Parts        Helios Auto Parts             fuzzy match            0.966              0.467
+             Helios Ato Parts        Helios Auto Parts             fuzzy match            0.966              0.452
+             Helios Auo Parts        Helios Auto Parts             fuzzy match            0.966              0.452
+             Helios Aut Parts        Helios Auto Parts             fuzzy match            0.966              0.452
+             Helios Auto Pars        Helios Auto Parts             fuzzy match            0.966              0.467
+             Helios Auto Pats        Helios Auto Parts             fuzzy match            0.966              0.516
+             Helios Auto Prts        Helios Auto Parts             fuzzy match            0.966              0.516
+             Helios Auto arts        Helios Auto Parts             fuzzy match            0.966              0.516
+             Helios uto Parts        Helios Auto Parts             fuzzy match            0.966              0.467
+             Helis Auto Parts        Helios Auto Parts             fuzzy match            0.966              0.516
+             Helos Auto Parts        Helios Auto Parts             fuzzy match            0.966              0.467
+             Hlios Auto Parts        Helios Auto Parts             fuzzy match            0.966              0.516
+             KESTREL MOBILITY         Kestrel Mobility exact after normalising            1.000              0.324
+            Kestrel  Mobility         Kestrel Mobility exact after normalising            1.000              0.324
+        Kestrel Mobility Inc.         Kestrel Mobility exact after normalising            1.000              0.324
+              KestrelMobility         Kestrel Mobility exact after normalising            1.000              0.324
+              Kesrel Mobility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestel Mobility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestre Mobility         Kestrel Mobility             fuzzy match            0.966              0.467
+              Kestrel Mobiity         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestrel Mobiliy         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestrel Mobilty         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestrel Moblity         Kestrel Mobility             fuzzy match            0.966              0.467
+              Kestrel Moility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestrel obility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kestrl Mobility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Ketrel Mobility         Kestrel Mobility             fuzzy match            0.966              0.333
+              Kstrel Mobility         Kestrel Mobility             fuzzy match            0.966              0.323
+            MERIDIAN ASSEMBLY        Meridian Assembly exact after normalising            1.000              0.400
+           Meridian  Assembly        Meridian Assembly exact after normalising            1.000              0.400
+       Meridian Assembly Inc.        Meridian Assembly exact after normalising            1.000              0.400
+             MeridianAssembly        Meridian Assembly exact after normalising            1.000              0.400
+             Meidian Assembly        Meridian Assembly             fuzzy match            0.968              0.353
+             Merdian Assembly        Meridian Assembly             fuzzy match            0.968              0.353
+             Meridan Assembly        Meridian Assembly             fuzzy match            0.968              0.412
+             Meridia Assembly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meridian Asembly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meridian Assebly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meridian Assemly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meridian Assmbly        Meridian Assembly             fuzzy match            0.968              0.353
+             Meridian ssembly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meridin Assembly        Meridian Assembly             fuzzy match            0.968              0.414
+             Meriian Assembly        Meridian Assembly             fuzzy match            0.968              0.412
+             Mridian Assembly        Meridian Assembly             fuzzy match            0.968              0.414
+            NEXON MOTOR GROUP        Nexon Motor Group exact after normalising            1.000              0.452
+           Nexon  Motor Group        Nexon Motor Group exact after normalising            1.000              0.452
+       Nexon Motor Group Inc.        Nexon Motor Group exact after normalising            1.000              0.452
+             Nexon MotorGroup        Nexon Motor Group exact after normalising            1.000              0.452
+             NexonMotor Group        Nexon Motor Group exact after normalising            1.000              0.452
+             Neon Motor Group        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexn Motor Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nexo Motor Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nexon Moor Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nexon Moto Group        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexon Motor Goup        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexon Motor Grop        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexon Motor Grup        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexon Motor roup        Nexon Motor Group             fuzzy match            0.966              0.467
+             Nexon Motr Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nexon Mtor Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nexon otor Group        Nexon Motor Group             fuzzy match            0.966              0.400
+             Nxon Motor Group        Nexon Motor Group             fuzzy match            0.966              0.467
+              ORION DRIVELINE          Orion Driveline exact after normalising            1.000              0.452
+             Orion  Driveline          Orion Driveline exact after normalising            1.000              0.452
+         Orion Driveline Inc.          Orion Driveline exact after normalising            1.000              0.452
+               OrionDriveline          Orion Driveline exact after normalising            1.000              0.452
+               Oion Driveline          Orion Driveline             fuzzy match            0.963              0.438
+               Orin Driveline          Orion Driveline             fuzzy match            0.963              0.438
+               Orio Driveline          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Diveline          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Drieline          Orion Driveline             fuzzy match            0.963              0.400
+               Orion Driveine          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Drivelie          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Drivelne          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Drivline          Orion Driveline             fuzzy match            0.963              0.467
+               Orion Drveline          Orion Driveline             fuzzy match            0.963              0.400
+               Orion riveline          Orion Driveline             fuzzy match            0.963              0.467
+               Oron Driveline          Orion Driveline             fuzzy match            0.963              0.438
+        QUANTUM DRIVE SYSTEMS    Quantum Drive Systems exact after normalising            1.000              0.424
+       Quantum  Drive Systems    Quantum Drive Systems exact after normalising            1.000              0.424
+   Quantum Drive Systems Inc.    Quantum Drive Systems exact after normalising            1.000              0.424
+         Quantum DriveSystems    Quantum Drive Systems exact after normalising            1.000              0.424
+         QuantumDrive Systems    Quantum Drive Systems exact after normalising            1.000              0.424
+         Quantm Drive Systems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantu Drive Systems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drie Systems    Quantum Drive Systems             fuzzy match            0.973              0.375
+         Quantum Driv Systems    Quantum Drive Systems             fuzzy match            0.973              0.375
+         Quantum Drive Sstems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drive Sysems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drive Systes    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drive Systms    Quantum Drive Systems             fuzzy match            0.973              0.375
+         Quantum Drive Sytems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drive ystems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quantum Drve Systems    Quantum Drive Systems             fuzzy match            0.973              0.375
+         Quantum rive Systems    Quantum Drive Systems             fuzzy match            0.973              0.375
+         Quanum Drive Systems    Quantum Drive Systems             fuzzy match            0.973              0.438
+         Quatum Drive Systems    Quantum Drive Systems             fuzzy match            0.973              0.450
+         Quntum Drive Systems    Quantum Drive Systems             fuzzy match            0.973              0.438
+           SOLARIS AUTOMOTIVE       Solaris Automotive exact after normalising            1.000              0.462
+          Solaris  Automotive       Solaris Automotive exact after normalising            1.000              0.462
+      Solaris Automotive Inc.       Solaris Automotive exact after normalising            1.000              0.462
+            SolarisAutomotive       Solaris Automotive exact after normalising            1.000              0.462
+            Slaris Automotive       Solaris Automotive             fuzzy match            0.970              0.516
+            Soaris Automotive       Solaris Automotive             fuzzy match            0.970              0.467
+            Solais Automotive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solari Automotive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solaris Atomotive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solaris Auomotive       Solaris Automotive             fuzzy match            0.970              0.467
+            Solaris Autmotive       Solaris Automotive             fuzzy match            0.970              0.467
+            Solaris Automoive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solaris Automotie       Solaris Automotive             fuzzy match            0.970              0.474
+            Solaris Automotve       Solaris Automotive             fuzzy match            0.970              0.474
+            Solaris Automtive       Solaris Automotive             fuzzy match            0.970              0.467
+            Solaris Autootive       Solaris Automotive             fuzzy match            0.970              0.467
+            Solaris utomotive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solars Automotive       Solaris Automotive             fuzzy match            0.970              0.474
+            Solris Automotive       Solaris Automotive             fuzzy match            0.970              0.467
+                 VANTARA AUTO             Vantara Auto exact after normalising            1.000              0.429
+                Vantara  Auto             Vantara Auto exact after normalising            1.000              0.429
+            Vantara Auto Inc.             Vantara Auto exact after normalising            1.000              0.429
+                  VantaraAuto             Vantara Auto exact after normalising            1.000              0.429
+                  Vanara Auto             Vantara Auto             fuzzy match            0.952              0.444
+                  Vantaa Auto             Vantara Auto             fuzzy match            0.952              0.385
+                  Vantar Auto             Vantara Auto             fuzzy match            0.952              0.444
+                  Vantara Ato             Vantara Auto             fuzzy match            0.952              0.400
+                  Vantara Auo             Vantara Auto             fuzzy match            0.952              0.370
+                  Vantara uto             Vantara Auto             fuzzy match            0.952              0.444
+                  Vantra Auto             Vantara Auto             fuzzy match            0.952              0.444
+                  Vatara Auto             Vantara Auto             fuzzy match            0.952              0.444
+                  Vntara Auto             Vantara Auto             fuzzy match            0.952              0.444
+
+
+######## cell 26 (code #12) first line: def standardise_labels(df):
+
+######## cell 28 (code #13) first line: def fix_sku_master(sku):
+   Issue_ID                                                Action  Rows
+0        29  Set to the family's business unit (train rows agree)     1
+
+######## cell 30 (code #14) first line: sales_labeled = fill_from_master(standardise_labels(sales_dedup), sku_master_clean)
+   Issue_ID                                                      Action  Rows
+0         5                                    Canonicalised to AAA-NNN  3683
+1         6                Mapped alias or case variant to clean region  6117
+2         8                             Mapped variant to clean channel  3683
+3         9  Mapped variant to clean customer (exact after normalising)  1895
+4         9              Mapped variant to clean customer (fuzzy match)   560
+   Issue_ID                  Action  Rows
+0        10  Filled from sku_master  1228
+1        11  Filled from sku_master   982
+SKU_ID: 2659 raw values -> 598 clean values
+Region: 30 raw values -> 6 clean values
+Sales_Channel: 17 raw values -> 4 clean values
+Customer_Name: 220 raw values -> 12 clean values
+
+
+######## cell 32 (code #15) first line: assert sales_labeled["SKU_ID"].isin(MASTER_SKUS).all()
+Label checks passed | missing regions left for the next step: 737
+
+
+######## cell 34 (code #16) first line: def month_number(dates):
+
+######## cell 36 (code #17) first line: sales_regions = recover_regions(sales_labeled)
+Missing-region rows: 737
+unique gap match                                                                        722
+fallback: SKU + customer modal region (no gap match)                                     13
+fallback: SKU + customer modal region (no gap match); key already has a row, dropped      1
+fallback: SKU + customer modal region (2 gap matches)                                     1
+
+Gaps inside series before recovery: 1,678 in 1,262 series
+Gaps filled by recovered rows: 723
+Recovered rows per region: {'Europe': 137, 'India': 133, 'Latin America': 133, 'Asia Pacific': 130, 'North America': 113, 'Middle East & Africa': 90}
+
+
+######## cell 38 (code #18) first line: assert sales_regions["Region"].notna().all()
+Keys with more than one row: 0 | collision rows dropped: 1
+
+        Record_ID       Date   SKU_ID  Region       Customer_Name Units_Sold  Region_Recovered   Kept
+1183  CEL-0144364 2019-01-01  PMP-007  Europe  Solaris Automotive         56             False  False
+        Record_ID       Date   SKU_ID  Region       Customer_Name Units_Sold  Region_Recovered  Kept
+1065  CEL-0144270 2019-01-01  PMP-007  Europe  Solaris Automotive         52             False  True
+2031  CEL-0144271 2019-02-01  PMP-007  Europe  Solaris Automotive         43             False  True
+4903  CEL-0144272 2019-03-01  PMP-007  Europe  Solaris Automotive         58             False  True
+6317  CEL-0144273 2019-04-01  PMP-007  Europe  Solaris Automotive         53             False  True
+
+######## cell 40 (code #19) first line: def parse_number(series):
+         Units_Sold  Unit_Price_USD  Revenue_USD
+Missing        3544               0          380
+
+   Issue_ID                                             Action  Rows
+0        12           Dash read as missing (unknown, not zero)   217
+1        13  Removed thousands separator (scale checked later)    44
+
+######## cell 42 (code #20) first line: SURCHARGE_START, SURCHARGE_END, SURCHARGE = pd.Timestamp("2022-07-01"), pd.Timestamp("2022-12-01"), 1.06
+SKU-year reference prices: 4,364 | SKU-years with no 2022-H1 price (H2 base used): 16
+
+    SKU_ID  Year  Base_Price_USD
+0  BSS-001  2019          601.15
+1  BSS-001  2020          608.34
+2  BSS-001  2021          628.17
+3  BSS-001  2022          656.75
+4  BSS-001  2023          715.82
+
+######## cell 44 (code #21) first line: def classify_values(df):
+                                   Rows   Audit  problem_md
+Value_Class                                                
+OK                               238252     NaN         NaN
+units missing, rebuildable         2545  2545.0      2545.0
+units missing, not rebuildable      999   999.0         NaN
+price x100                          614   614.0       614.0
+EUR price (Europe 2022-Q1)          498   498.0       495.0
+revenue x10                         425   425.0       375.0
+price and revenue x10 (India)       385   385.0       385.0
+price 0 with units > 0              295   295.0       295.0
+units x10                           293   294.0       247.0
+revenue mismatch (other factor)     184    89.0         NaN
+units x100                           75    75.0        63.0
+India x10 rows by region: {'India': 385}
+EUR rows by region: {'Europe': 498}
+Comma values by class: {'units x100': 25, 'units x10': 16, 'OK': 3}
+
+
+######## cell 46 (code #22) first line: def fix_price_x100(df):
+   Issue_ID                           Action  Rows
+0        16  Divided by 100 (price in cents)   614
+   Issue_ID                                      Action  Rows
+0        17  Divided by 10 (price and revenue both x10)   770
+   Issue_ID                                  Action  Rows
+0        19         Recomputed as units x USD price   498
+1        19  Replaced EUR price with USD list price   498
+   Issue_ID                            Action  Rows
+0        20   Filled with SKU-year list price   295
+1        20  Recomputed as units x list price   295
+
+######## cell 48 (code #23) first line: def rebuild_missing_units(df):
+   Issue_ID                                                           Action  Rows
+0        12  Left missing; EV-033 ERP migration, mask or impute in modelling   383
+1        12       Left missing; price 0 and revenue 0 look like a zero order   616
+2        12                                       Rebuilt as revenue / price  2545
+3        21               Left missing; units also missing, cannot recompute   380
+   Issue_ID                                                Action  Rows
+0        14  Divided by 100 (revenue / (units x price) was 1/100)    75
+1        15    Divided by 10 (revenue / (units x price) was 1/10)   293
+Units still missing: 999 | ERP migration: 383 | likely zero order: 619
+
+
+######## cell 50 (code #24) first line: def fix_revenue(df):
+   Issue_ID                                           Action  Rows
+0        18  Recomputed as units x price (did not reconcile)   184
+1        18            Recomputed as units x price (was x10)   425
+   Issue_ID                                           Action  Rows
+0        22  abs(), flagged Was_Negative; modelling can drop   982
+
+######## cell 52 (code #25) first line: def flag_value_events(df):
+   Issue_ID                                                      Action   Rows
+0        12                           Flagged Is_ERP_Migration (EV-033)    383
+1        24                     Kept, flagged Is_Surcharge (EV-027 +6%)  14153
+2        25  Kept, flagged Is_One_Off_Order; cap or exclude in training      1
+             Date   SKU_ID                Region  Units_Sold  Unit_Price_USD  Revenue_USD  Units_vs_Median  Is_One_Off_Order
+54324  2021-03-01  THM-044         Latin America      1498.0          445.51    667373.98             28.0              True
+92524  2022-06-01  ELA-012  Middle East & Africa        58.0         2100.03    121801.74             19.3             False
+143747 2023-12-01  HYD-080  Middle East & Africa       143.0         1377.35    196961.05             14.3             False
+87046  2022-04-01  HYD-020         Latin America       485.0          751.97    364705.45             14.1             False
+239634 2026-08-01  PTC-054                 India       164.0         2399.24    393475.36             13.7             False
+
+######## cell 54 (code #26) first line: v = sales_values
+Value checks passed on 208,176 rows | max revenue error 0.96502% | price / list price from 1.000 to 1.000
+
+
+######## cell 56 (code #27) first line: def fix_launch_dates(sales, master):
+Rows flagged before launch: 16 {'BSS-018': 16}
+
+     SKU_ID          Product_Family        Business_Unit                     SKU_Description  Size_Class Powertrain_Application Launch_Date EOL_Date Replaces_SKU Lifecycle_Status
+17  BSS-018  Brake & Safety Systems  Safety & Compliance  Compact 12 mm Brake Pressure Valve  Compact 12              Universal  2025-02-01      NaT          NaN           Active
+Rows after EOL_Date: 0 | with units > 0: 0
+
+
+######## cell 58 (code #28) first line: lc = sales_lifecycle.merge(sku_master_clean[["SKU_ID", "Launch_Date", "EOL_Date"]], on="SKU_ID")
+Life-cycle checks passed
+
+
+######## cell 60 (code #29) first line: STOCK_INT_COLS = ["Requested_Units", "Carried_In_Units", "Shipped_Units", "Backordered_Units", "Lost_Units", "Stockout_Days"]
+   Issue_ID                                                  Action  Rows
+0        27  Recomputed as Shipped / (Requested + Carried_In) x 100  4645
+Rows: 5830 | Lost_Units identity holds on all rows | months: 2019-01-01 to 2026-10-01
+
+
+######## cell 62 (code #30) first line: def apply_unconstrained_demand(sales, stk, reference, master):
+
+######## cell 64 (code #31) first line: sales_demand = apply_unconstrained_demand(sales_lifecycle, stockouts_clean, price_reference, sku_master_clean)
+                                                       Value
+stockout rows matched to a sales row                  5804.0
+  of which train units missing, filled from shipped     20.0
+stockout rows with no sales row (new rows)              26.0
+back-ordered rows                                     1321.0
+  next month in stockout file                          251.0
+  next month not in file                              1070.0
+    next month has a sales row, demand reduced        1048.0
+    next month sales row with unknown units              2.0
+    next month has no sales row                         20.0
+      of which after 2026-10                            16.0
+    floored at 0                                        17.0
+back-ordered units removed                           13282.0
+Possible_Constraint rows                              1925.0
+   Issue_ID                                                                       Action  Rows
+0        26  Flagged Possible_Constraint (EV-019, not in stockout file); no value change  1925
+1        26                                         Subtracted previous month back-order  1031
+2        26                           Subtracted previous month back-order, floored at 0    17
+3        26                         Units_Demand set to Requested_Units (stockout month)  5804
+4        28         Created row from stockout file (units = shipped, demand = requested)    26
+5        28                                           Filled from stockout Shipped_Units    20
+6        28                                     Recomputed as shipped units x list price    20
+Units_Sold total: 11,704,894 | Units_Demand total: 11,787,225
+
+
+######## cell 66 (code #32) first line: d = sales_demand
+Stockout rows with Requested >= Shipped: 5785 | of which train units exceed requested (train and stockout file disagree): 0
+Stockout rows with Requested < Shipped (carried-in back-orders shipped): 45 | of which demand below units sold: 45
+Demand checks passed
+
+
+######## cell 68 (code #33) first line: FLAG_COLS = ["Region_Recovered", "Units_Missing_Raw", "Units_Rebuilt", "Is_ERP_Migration", "Likely_Zero_Order",
+Rows: 244,591 -> keys: 244,591
+Keys built from more than one row: 0
+
+
+######## cell 70 (code #34) first line: def build_monthly_grid(keys, master, reference):
+Grid rows: 245,537 | series: 3,083
+Units_Status
+observed         208201
+zero_order        35411
+unknown_units       979
+missing_row         946
+
+Units_Status (rows) vs Demand_Status (columns):
+
+Demand_Status  missing_row  observed  unknown_units  zero_order
+Units_Status                                                   
+missing_row            946         0              0           0
+observed                 0    208002              0         199
+unknown_units            0         0            979           0
+zero_order               0        44              0       35367
+unknown_units cells by flag: ERP migration 382 | Likely_Zero_Order 600 | other 0
+Zero-order share of known months: series with Likely_Zero_Order cells 41.6% (442 series) vs all series 14.5%
+
+Added rows by position:
+inside the series span                                  930
+after the last observed month, before 2026-10 or EOL     16
+Series with at least one added month: 803
+
+
+######## cell 72 (code #35) first line: cm = clean_monthly
+Test series without history: 10 ['PMP-020', 'PTC-029', 'THM-012']
+Final table checks passed: 245,537 rows
+
+
+######## cell 74 (code #36) first line: def clean_macro(mac):
+Duplicated month rows:
+
+         Date  Year Month  ISM_Manufacturing_PMI  Auto_Production_YoY_Pct  Vehicle_Inventory_Days  Raw_Material_Cost_Index  New_Vehicle_Orders_Index  Industrial_Util_Rate_Pct  Fuel_Price_Index  \
+41 2022-06-01  2022     6                   53.9                      3.2                    33.9                    127.9                     102.9                      80.0             142.8   
+42 2022-06-01  2022     6                   52.7                      3.2                    33.9                    127.9                     104.3                      80.0             142.8   
+
+    EV_Adoption_Index  
+41               68.6  
+42               68.6  
+   Issue_ID                                   Action  Rows
+0        31            Duplicate month rows averaged     2
+1        32         Multiplied by 10 (decimal shift)     1
+2        33  Multiplied by 100 (fraction to percent)    12
+3        34             Linear interpolation in time     5
+
+######## cell 76 (code #37) first line: assert len(macro_clean) == 113 and macro_clean["Date"].is_unique
+{2019: 2.92, 2020: 14.33, 2021: 17.71, 2022: 5.02, 2023: 6.28, 2024: 3.62, 2025: 0.94, 2026: 2.42, 2027: 2.0, 2028: 2.46}
+
+                                          min                  50%                  max
+Date                      2019-01-01 00:00:00  2023-09-01 00:00:00  2028-05-01 00:00:00
+Year                                   2019.0               2023.0               2028.0
+Month                                     1.0                  6.0                 12.0
+ISM_Manufacturing_PMI                    41.1                 51.8                 63.6
+Auto_Production_YoY_Pct                 -45.4                  2.3                 36.9
+Vehicle_Inventory_Days                   24.6                 52.8                 85.7
+Raw_Material_Cost_Index                  82.8                 99.5                149.3
+New_Vehicle_Orders_Index                 60.1                101.5                116.4
+Industrial_Util_Rate_Pct                 64.9                 78.8                 83.8
+Fuel_Price_Index                         56.6                 95.3                142.8
+EV_Adoption_Index                        40.0                 81.6                 94.6
+
+######## cell 78 (code #38) first line: def parse_event_date(series, is_end):
+   Issue_ID                                                  Action  Rows
+0        35       Day-precision date kept; expanded to month shares    20
+1        35  Open-ended event set to the end of the forecast window     1
+   Event_ID Start_Date   End_Date     Scope_Customer   Scope_Region  Is_Open_Ended
+37   EV-038 2023-10-01 2023-11-30  Nexon Motor Group         Europe          False
+51   EV-052 2025-09-01 2028-05-31  Helios Auto Parts          India           True
+61   EV-062 2027-07-01 2027-08-31    Orion Driveline  North America          False
+   Event_ID       Date  Days_Active  Share_Of_Month_Active Scope_Type           Scope_Value Scope_Customer          Scope_Region Event_Type
+1    EV-002 2019-02-01           10                 0.3571     Region          Asia Pacific            NaN          Asia Pacific    Holiday
+2    EV-003 2019-05-01           26                 0.8387     Region  Middle East & Africa            NaN  Middle East & Africa    Holiday
+3    EV-003 2019-06-01            4                 0.1333     Region  Middle East & Africa            NaN  Middle East & Africa    Holiday
+8    EV-008 2020-01-01            7                 0.2258     Region          Asia Pacific            NaN          Asia Pacific    Holiday
+9    EV-008 2020-02-01            3                 0.1034     Region          Asia Pacific            NaN          Asia Pacific    Holiday
+24   EV-014 2020-04-01            7                 0.2333     Region  Middle East & Africa            NaN  Middle East & Africa    Holiday
+Event months: 150 rows for 68 events
+
+
+######## cell 80 (code #39) first line: assert events_monthly["Event_ID"].nunique() == len(events_clean) == 68
+Month-precision event months with a share below 1: 0
+Event checks passed
+
+
+######## cell 82 (code #40) first line: anomaly_register = register_frame()
+clean_monthly.parquet: 245,537 rows x 34 columns (read back OK)
+sku_master_clean.parquet: 601 rows x 10 columns (read back OK)
+stockouts_clean.parquet: 5,830 rows x 11 columns (read back OK)
+macro_clean.parquet: 113 rows x 11 columns (read back OK)
+events_clean.parquet: 68 rows x 11 columns (read back OK)
+events_monthly.parquet: 150 rows x 9 columns (read back OK)
+
+anomaly_register.csv: 70,954 rows
+cleaning_summary.csv: 35 issues
+
+    Issue_ID                                                             Issue        File           Category  Rows_Before  Rows_Changed_Or_Flagged  \
+0          1                                Duplicate Record_ID (double loads)       train         Data error         3682                     3682   
+1          2                                     Date in a non-standard format       train         Data error         9967                     9967   
+2          3                                    Date year 2062 instead of 2026       train         Data error           30                       30   
+3          4                              Month column one month ahead of Date       train         Data error          246                      246   
+4          5                                           SKU_ID variant spelling       train         Data error         3741                     3683   
+5          6                                      Region alias or case variant       train         Data error         6199                     6117   
+6          7                                                    Region missing       train         Data error          745                      737   
+7          8                                    Sales_Channel variant spelling       train         Data error         3745                     3683   
+8          9                                    Customer_Name variant spelling       train         Data error         2490                     2455   
+9         10  Product_Family or Business_Unit missing or different from master       train         Data error         1252                     1228   
+10        11                  SKU_Description missing or different from master       train         Data error          996                      982   
+11        12                                         Units_Sold missing or '-'       train            Unknown         3580                     4144   
+12        13                               Units_Sold with thousands separator       train         Data error           44                       44   
+13        14                                                   Units_Sold x100       train         Data error           75                       75   
+14        15                                                    Units_Sold x10       train         Data error          294                      293   
+15        16                                           Unit price x100 (cents)       train         Data error          614                      614   
+16        17                                Unit price and revenue x10 (India)       train         Data error          385                      770   
+17        18                              Revenue does not match units x price       train         Data error          425                      609   
+18        19         Europe price 10 to 20% low in 2022-Q1 (EUR stored as USD)       train         Data error          498                      996   
+19        20                                            Price 0 with units > 0       train         Data error          295                      590   
+20        21                                                   Revenue missing       train            Unknown          383                      380   
+21        22                                               Negative Units_Sold       train         Data error          497                      982   
+22        23                                     Missing month inside a series       train            Unknown         1678                      946   
+23        24                Price +6% in 2022-07 to 2022-12 (EV-027 surcharge)       train         Real event        13879                    14153   
+24        25             One-off large order (THM-044, Latin America, 2021-03)       train         Real event            1                        1   
+25        26                               Supply-constrained month (stockout)   stockouts         Real event         5830                     8777   
+26        27                          Fill_Rate_Pct does not match its formula   stockouts         Data error         4645                     4645   
+27        28                           Stockout row without usable train units   stockouts         Data error          131                       66   
+28        29                         PMP-004 Business_Unit wrong in sku_master  sku_master  Master data error            1                        1   
+29        30                               BSS-018 sold before its Launch_Date  sku_master  Master data error           15                       17   
+30        31                                           Duplicate month 2022-06       macro         Data error            2                        2   
+31        32                               PMI 4.79 in 2023-05 (decimal shift)       macro         Data error            1                        1   
+32        33              Auto_Production_YoY_Pct stored as a fraction in 2019       macro         Data error           12                       12   
+33        34                                            Missing indicator cell       macro         Data error            5                        5   
+34        35                   Event date format (day precision or open-ended)      events         Data error           21                       21   
+
+                                                                             Action  
+0   Dropped exact copy; Dropped older load (units and revenue differ, later load...  
+1   Parsed YYYY/MM to month start; Parsed Mon YYYY to month start; Parsed YYYY-M...  
+2                       Year 2062 read as 2026 (Year column and load date say 2026)  
+3                                                                 Rebuilt from Date  
+4                                                          Canonicalised to AAA-NNN  
+5                                      Mapped alias or case variant to clean region  
+6   unique gap match; fallback: SKU + customer modal region (no gap match); Drop...  
+7                                                   Mapped variant to clean channel  
+8   Mapped variant to clean customer (exact after normalising); Mapped variant t...  
+9                                                            Filled from sku_master  
+10                                                           Filled from sku_master  
+11  Rebuilt as revenue / price; Left missing; price 0 and revenue 0 look like a ...  
+12                                Removed thousands separator (scale checked later)  
+13                             Divided by 100 (revenue / (units x price) was 1/100)  
+14                               Divided by 10 (revenue / (units x price) was 1/10)  
+15                                                  Divided by 100 (price in cents)  
+16                                       Divided by 10 (price and revenue both x10)  
+17  Recomputed as units x price (was x10); Recomputed as units x price (did not ...  
+18          Recomputed as units x USD price; Replaced EUR price with USD list price  
+19                Filled with SKU-year list price; Recomputed as units x list price  
+20                               Left missing; units also missing, cannot recompute  
+21                                  abs(), flagged Was_Negative; modelling can drop  
+22  Added grid row, units left missing (inside the series span); Added grid row,...  
+23                                          Kept, flagged Is_Surcharge (EV-027 +6%)  
+24                       Kept, flagged Is_One_Off_Order; cap or exclude in training  
+25  Units_Demand set to Requested_Units (stockout month); Flagged Possible_Const...  
+26                           Recomputed as Shipped / (Requested + Carried_In) x 100  
+27  Created row from stockout file (units = shipped, demand = requested); Filled...  
+28                             Set to the family's business unit (train rows agree)  
+29  Kept, flagged Is_Before_Launch (early launch); Launch_Date moved to first sa...  
+30                                                    Duplicate month rows averaged  
+31                                                 Multiplied by 10 (decimal shift)  
+32                                          Multiplied by 100 (fraction to percent)  
+33                                                     Linear interpolation in time  
+34  Day-precision date kept; expanded to month shares; Open-ended event set to t...  
+
+######## cell 84 (code #41) first line: naive = train_raw.copy()
+<Figure size 1300x500 with 1 Axes>
+      Raw (dedup only)  Clean Units_Sold  Clean Units_Demand  Demand minus sold
+Date                                                                           
+2019           1343967           1329112             1332346               3234
+2020           1102429           1065247             1067708               2461
+2021           1559364           1525284             1562270              36986
+2022           1478634           1447552             1473113              25561
+2023           1534086           1511581             1514268               2687
+2024           1749474           1706503             1710190               3687
+2025           1800678           1675198             1679473               4275
+2026           1461621           1444417             1447857               3440
+
+######## cell 86 (code #42) first line: la = clean_monthly[(clean_monthly["Region"] == "Latin America") & clean_monthly["Date"].between("2022-07-01", "2023-12-01")
+<Figure size 1200x400 with 1 Axes>
+            rows  known    units  erp  Missing read as 0  Scaled to all rows
+Date                                                                        
+2023-01-01   470    470  16401.0    0            16401.0             16401.0
+2023-02-01   474    474  17682.0    0            17682.0             17682.0
+2023-03-01   474    348  15862.0  126            15862.0             21605.0
+2023-04-01   474    347  16476.0  127            16476.0             22506.0
+2023-05-01   478    349  17962.0  129            17962.0             24601.0
+2023-06-01   477    477  20626.0    0            20626.0             20626.0
+2023-07-01   479    478  24236.0    0            24236.0             24287.0
+
+######## cell 88 (code #43) first line: display(anomaly_register.groupby(["Category"]).size().rename("Register_Rows").to_frame())
+                   Register_Rows
+Category                        
+Data error                 45080
+Master data error             18
+Real event                 23314
+Unknown                     2542
+<Figure size 1300x500 with 1 Axes>
+Units_Status share of the final grid (%):
+Units_Status
+observed         84.79
+zero_order       14.42
+unknown_units     0.40
+missing_row       0.39
+

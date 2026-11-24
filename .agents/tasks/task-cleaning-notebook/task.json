@@ -1,0 +1,14 @@
+{
+  "task_id": "task-cleaning-notebook",
+  "task_description": "Create notebooks/02_cleaning.ipynb, a well-documented (Purpose/Result markdown before every code cell, audit.ipynb style), fully executed cleaning notebook that applies the audit checklist fixes as df -> df functions with asserts, logs every change to an anomaly register, applies the unconstrained-demand correction, aggregates to one row per Date-SKU-Region, cleans macro and events, and writes data/processed/*.parquet plus anomaly_register.csv.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null,
+  "review": "v1 NEEDS_CHANGES (6 issues: Demand_Status added, collision row dropped, demand_assert reworded, globals removed, Likely_Zero_Order and Possible_Constraint documented), v2 APPROVED. Open cosmetic note: results.py section 15 summary row for issues 12/21 says '979 left missing (383 ERP migration)'; fresh numbers are 382 ERP migration, 600 Likely_Zero_Order, 3 both.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "summary": "Builder + nbconvert --execute --inplace ran with no errors (90 cells, 44 code). verify_cleaning_notebook.py OK. Independent check: clean_monthly 245,537 rows, 0 duplicate keys, 0 negative demand, only the 10 cold-start test series lack history, LatAm 2023-03..05 has ~129 NaN units/month (ERP migration kept unknown), macro 113 rows no NaN, PMI min 41.1. In-notebook asserts exercise the real cleaned frames."
+  }
+}

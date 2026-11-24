@@ -1,0 +1,15 @@
+Check,Value
+Rows,5830
+"Duplicate (Date, SKU_ID, Region) keys",0
+Lost_Units identity holds,5830
+Lost_Units identity fails,0
+Rows where Fill_Rate can be computed,5005
+Fill_Rate_Pct within 0.15 points,360
+Fill_Rate_Pct off by more than 0.15 points,4645
+Median (file minus recomputed) Fill_Rate points,1.28
+Rows with no matching train row (known region),41
+  of which a missing-region train row exists for the same SKU and month,15
+  of which no missing-region candidate either,26
+Rows whose train row has missing Units_Sold,90
+Rows where Shipped_Units equals train units,5637
+Rows where Shipped_Units differs from train units,62

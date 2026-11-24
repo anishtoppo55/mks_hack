@@ -1,0 +1,5 @@
+Check,Value
+Events,68
+Start_Date in YYYY-MM-DD (day precision),20
+Open-ended (no End_Date),1
+Start_Date after End_Date,0

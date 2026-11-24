@@ -1,0 +1,8 @@
+Dataset,Rows,Columns,Total_Cells,Duplicate_Rows,Missing_Cells,Memory_MB
+train,248248,15,3723720,2946,6738,245.04
+test,58219,10,582190,0,0,39.26
+sample_submission,5,4,20,0,0,0.0
+sku,601,10,6010,0,1184,0.36
+macro,114,11,1254,0,5,0.07
+stockouts,5830,11,64130,0,0,3.82
+events,68,7,476,0,1,0.03

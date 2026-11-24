@@ -1,0 +1,7 @@
+Check,SKU_ID,Rows,Detail
+Business_Unit differs from master,PMP-004,524,train: Advanced Manufacturing | master: Power & Drive Systems
+Sales before Launch_Date,BSS-018,15,"sales 202502 to 202505, launch 202506"
+Sales after EOL_Date,all,0,
+"In master, not in train",PMP-020,0,Planned Launch
+"In master, not in train",PTC-029,0,Planned Launch
+"In master, not in train",THM-012,0,Planned Launch

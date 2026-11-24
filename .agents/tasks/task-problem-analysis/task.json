@@ -1,0 +1,14 @@
+{
+  "task_id": "task-problem-analysis",
+  "task_description": "Analyze Problem_Statement_Extended.pdf and the student_data/ CSVs, and write problem.md at the workspace root explaining the problem, datasets, evaluation, and recommended approach.",
+  "status": "completed",
+  "review": "v1 NEEDS_CHANGES (6 issues fixed); v2 APPROVED. Open nit: problem.md line ~272 issue 23 says gaps are 'Mostly dropped regions' but region recovery closes 722 of 1,678 (43%).",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "summary": "No build/test suite (docs task). problem.md (416 lines) exists, 0 em dashes; inspect_data.py and inspect_clean.py both run cleanly; spot-checks match data (train 248,248x15, test 58,219x10, 3,682 duplicate Record_IDs, 30 rows dated 2062)."
+  }
+}

@@ -1,0 +1,21 @@
+Check,Date,Column,Value
+Duplicated month,2022-06,ISM_Manufacturing_PMI,53.9 vs 52.7
+Duplicated month,2022-06,New_Vehicle_Orders_Index,102.9 vs 104.3
+Missing cell,2019-07,Vehicle_Inventory_Days,missing
+Missing cell,2020-09,Fuel_Price_Index,missing
+Missing cell,2021-02,Industrial_Util_Rate_Pct,missing
+Missing cell,2023-08,New_Vehicle_Orders_Index,missing
+Missing cell,2024-11,EV_Adoption_Index,missing
+PMI out of range,2023-05,ISM_Manufacturing_PMI,4.79
+YoY stored as fraction,2019-01,Auto_Production_YoY_Pct,-0.015
+YoY stored as fraction,2019-02,Auto_Production_YoY_Pct,-0.023
+YoY stored as fraction,2019-03,Auto_Production_YoY_Pct,-0.032
+YoY stored as fraction,2019-04,Auto_Production_YoY_Pct,-0.019
+YoY stored as fraction,2019-05,Auto_Production_YoY_Pct,-0.014
+YoY stored as fraction,2019-06,Auto_Production_YoY_Pct,-0.018
+YoY stored as fraction,2019-07,Auto_Production_YoY_Pct,-0.013
+YoY stored as fraction,2019-08,Auto_Production_YoY_Pct,-0.043
+YoY stored as fraction,2019-09,Auto_Production_YoY_Pct,-0.057
+YoY stored as fraction,2019-10,Auto_Production_YoY_Pct,-0.035
+YoY stored as fraction,2019-11,Auto_Production_YoY_Pct,-0.033
+YoY stored as fraction,2019-12,Auto_Production_YoY_Pct,-0.049

@@ -1,0 +1,1292 @@
+
+====================================================================================================
+train.csv: shape (248248, 15)
+====================================================================================================
+Record_ID          object
+Date               object
+Year               object
+Month              object
+Product_Family     object
+Business_Unit      object
+SKU_ID             object
+SKU_Description    object
+Customer_Name      object
+Sales_Channel      object
+Region             object
+Units_Sold         object
+Unit_Price_USD     object
+Revenue_USD        object
+Load_Timestamp     object
+dtype: object
+
+nulls:
+ Record_ID             0
+Date                  0
+Year                  0
+Month                 0
+Product_Family     1252
+Business_Unit         0
+SKU_ID                0
+SKU_Description     996
+Customer_Name         0
+Sales_Channel         0
+Region              745
+Units_Sold         3362
+Unit_Price_USD        0
+Revenue_USD         383
+Load_Timestamp        0
+dtype: int64
+
+nunique:
+ Record_ID          244566
+Date                  667
+Year                    8
+Month                  12
+Product_Family          7
+Business_Unit           5
+SKU_ID               2659
+SKU_Description       598
+Customer_Name         220
+Sales_Channel          17
+Region                 30
+Units_Sold            907
+Unit_Price_USD       5633
+Revenue_USD        154737
+Load_Timestamp     239221
+dtype: int64
+
+head:
+      Record_ID     Date  Year Month         Product_Family           Business_Unit   SKU_ID                               SKU_Description       Customer_Name       Sales_Channel         Region Units_Sold Unit_Price_USD Revenue_USD  \
+0  CEL-0112726  2019-01  2019     1      Hydraulic Systems     Fluid Control Group  HYD-018       Heavy-Duty 70 mm Pressure Control Valve        Vantara Auto  Tier-1 Distributor  Latin America         10         645.66      6456.6   
+1  CEL-0088383  2019-01  2019     1  Electrical Assemblies  Electronics & Controls  ELA-046        Industrial 100 mm Alternator Regulator   Nexon Motor Group  Tier-1 Distributor  North America         58        1731.56   100430.48   
+2  CEL-0181333  2019-01  2019     1  Powertrain Components   Power & Drive Systems  PTC-009  Industrial 100 mm Transmission Gear Assembly  Solaris Automotive          Direct OEM         Europe         41        1247.81    51160.21   
+
+        Load_Timestamp  
+0  2019-02-01 01:00:54  
+1  2019-02-01 01:01:22  
+2  2019-02-01 01:01:51  
+
+====================================================================================================
+train: Date formats
+====================================================================================================
+Date
+9999-99       238281
+9999/99         1703
+9999-99-99      1672
+99/9999         1623
+99-9999         1621
+Oct 9999         160
+Jun 9999         159
+Mar-9999         157
+Sep 9999         157
+Aug-9999         153
+Apr 9999         152
+Jan-9999         152
+Dec 9999         152
+May-9999         146
+Mar 9999         145
+Jun-9999         145
+Feb-9999         142
+Jul 9999         139
+Oct-9999         135
+Sep-9999         135
+Jan 9999         130
+Jul-9999         130
+Nov 9999         128
+Nov-9999         126
+Feb 9999         125
+Apr-9999         125
+May 9999         125
+Aug 9999         117
+Dec-9999         113
+Name: count, dtype: int64
+examples of non YYYY-MM: ['2019-01-01', '01/2019', '2019/01', 'Jan 2019', 'Jan-2019', '01-2019', '2019/02', 'Feb-2019', 'Feb 2019', '02-2019', '2019-02-01', '02/2019', '2019/03', 'Mar-2019', '03/2019', '2019-03-01', 'Mar 2019', '03-2019', 'Apr 2019', '2019-04-01', '04-2019', 'Apr-2019', '2019/04', '04/2019', 'May 2019', '2019/05', '05-2019', 'May-2019', '2019-05-01', '05/2019']
+unparseable dates: 0
+Date min/max: 2019-01-01 00:00:00 2062-10-01 00:00:00
+distinct months: 103
+
+====================================================================================================
+train: Year/Month vs Date disagreement
+====================================================================================================
+Year non-numeric/null: 0  Month non-numeric/null: 0
+Year disagrees: 30  Month disagrees: 246  either: 276
+         Date  Year Month
+164   2019-01  2019     2
+1890  2019-01  2019     2
+2045  2019-02  2019     3
+2563  2019-02  2019     3
+3108  2019-02  2019     3
+3637  2019-02  2019     3
+4726  2019-03  2019     4
+6473  2019-04  2019     5
+6884  2019-04  2019     5
+7645  2019-04  2019     5
+
+====================================================================================================
+train: Record_ID duplicates
+====================================================================================================
+Record_ID null: 0
+distinct Record_ID: 244566
+Record_IDs appearing >1: 3682  extra rows: 3682
+max repeats: 2
+  dup groups differing in Date: 0
+  dup groups differing in SKU_ID: 0
+  dup groups differing in Region: 0
+  dup groups differing in Units_Sold: 732
+  dup groups differing in Unit_Price_USD: 0
+  dup groups differing in Revenue_USD: 732
+  dup groups differing in Customer_Name: 0
+  dup groups differing in Load_Timestamp: 736
+          Record_ID      Date  Year Month          Product_Family        Business_Unit   SKU_ID                                SKU_Description       Customer_Name       Sales_Channel         Region Units_Sold Unit_Price_USD Revenue_USD  \
+58658   CEL-0000029   2021-05  2021     5  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        233         628.17   146363.61   
+58659   CEL-0000029   2021-05  2021     5  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        233         628.17   146363.61   
+80231   CEL-0000038  Feb-2022  2022     2  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        120         656.75     78810.0   
+80232   CEL-0000038  Feb-2022  2022     2  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        120         656.75     78810.0   
+95578   CEL-0000044   2022-08  2022     8  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        123         696.16    85627.68   
+95579   CEL-0000044   2022-08  2022     8  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        123         696.16    85627.68   
+166527  CEL-0000068   2024-08  2024     8  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        131         734.86    96266.66   
+168552  CEL-0000068   2024-08  2024     8  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America        105         734.86     77160.3   
+
+             Load_Timestamp     Date_p  
+58658   2021-06-01 04:17:11 2021-05-01  
+58659   2021-06-01 04:17:11 2021-05-01  
+80231   2022-03-02 03:19:56 2022-02-01  
+80232   2022-03-02 03:19:56 2022-02-01  
+95578   2022-09-01 01:03:19 2022-08-01  
+95579   2022-09-01 01:03:19 2022-08-01  
+166527  2024-09-01 05:52:30 2024-08-01  
+168552  2024-09-22 05:52:30 2024-08-01  
+fully identical rows: 2946
+
+====================================================================================================
+train: Load_Timestamp
+====================================================================================================
+unparseable: 0  min/max: 2019-02-01 01:00:54 2026-11-23 05:08:17
+
+====================================================================================================
+train: categorical labels raw value counts
+====================================================================================================
+
+--- Region
+Region
+India                     43070
+Asia Pacific              42887
+Europe                    42859
+Latin America             42748
+North America             41413
+Middle East & Africa      28327
+<NA>                        745
+India                       369
+INDIA                       362
+india                       352
+APAC                        324
+EU                          310
+Europe                      301
+EUROPE                      291
+Latin america               281
+Asia Pacific                279
+LATAM                       273
+LatAm                       262
+asia pacific                259
+Asia-Pacific                257
+europe                      256
+Latin-America               247
+NORTH AMERICA               236
+North America               220
+N. America                  218
+NA                          207
+north america               207
+Middle East and Africa      188
+ME&A                        180
+MEA                         174
+Middle East & Africa        146
+Name: count, dtype: int64
+
+--- Sales_Channel
+Sales_Channel
+Direct OEM            94492
+Tier-1 Distributor    77693
+Aftermarket           40907
+Export                31411
+tier-1 distributor      413
+Tier 1 Distributor      412
+T1 Distributor          403
+Direct-OEM              373
+OEM Direct              370
+direct oem              353
+DIRECT OEM              333
+After-market            226
+AfterMarket             189
+aftermarket             183
+export                  170
+Export                  161
+EXPORT                  159
+Name: count, dtype: int64
+
+--- Product_Family
+Product_Family
+Hydraulic Systems           37953
+Powertrain Components       36174
+Precision Machined Parts    36162
+Chassis & Structural        35454
+Brake & Safety Systems      35045
+Electrical Assemblies       33531
+Thermal Management          32677
+<NA>                         1252
+Name: count, dtype: int64
+
+--- Business_Unit
+Business_Unit
+Advanced Manufacturing    71981
+Fluid Control Group       70987
+Power & Drive Systems     36360
+Safety & Compliance       35225
+Electronics & Controls    33695
+Name: count, dtype: int64
+
+--- Customer_Name (top 60)
+distinct raw: 220
+Customer_Name
+Vantara Auto                     26756
+Helios Auto Parts                26282
+Orion Driveline                  25282
+Quantum Drive Systems            24383
+Meridian Assembly                24055
+Apex Tier One                    23581
+Solaris Automotive               23274
+Nexon Motor Group                21718
+Crestline Manufacturing          21627
+Atlas Mideast Components          9990
+Falcon Gulf Motors                9601
+Kestrel Mobility                  9209
+Vantara Auto Inc.                   74
+Apex Tier One Inc.                  73
+Quantum  Drive Systems              69
+Nexon Motor Group Inc.              69
+HELIOS AUTO PARTS                   69
+Helios Auto Parts Inc.              68
+Apex  Tier One                      67
+Helios  Auto Parts                  67
+Meridian Assembly Inc.              67
+Vantara  Auto                       65
+Quantum Drive Systems Inc.          65
+Orion  Driveline                    64
+MERIDIAN ASSEMBLY                   63
+VANTARA AUTO                        63
+ORION DRIVELINE                     62
+CRESTLINE MANUFACTURING             60
+SOLARIS AUTOMOTIVE                  59
+Meridian  Assembly                  57
+NEXON MOTOR GROUP                   56
+Crestline  Manufacturing            55
+Solaris Automotive Inc.             54
+Nexon  Motor Group                  53
+Solaris  Automotive                 51
+APEX TIER ONE                       51
+Orion Driveline Inc.                49
+QUANTUM DRIVE SYSTEMS               48
+Crestline Manufacturing Inc.        48
+Falcon  Gulf Motors                 30
+Atlas  Mideast Components           29
+FALCON GULF MOTORS                  28
+KESTREL MOBILITY                    27
+Atlas Mideast Components Inc.       24
+ATLAS MIDEAST COMPONENTS            23
+Falcon Gulf Motors Inc.             22
+Kestrel  Mobility                   22
+Kestrel Mobility Inc.               18
+Slaris Automotive                   10
+Solaris Autmotive                   10
+Orion Drveline                      10
+Vantara Auo                          9
+Aex Tier One                         9
+Apex Tier Oe                         9
+Vanara Auto                          9
+Vantaa Auto                          8
+Ape Tier One                         8
+Helis Auto Parts                     8
+Vntara Auto                          8
+Quantum Drive Sysems                 8
+Name: count, dtype: int64
+distinct after strip/lower/punct: 196
+
+--- Family -> BU mapping raw
+Product_Family
+Brake & Safety Systems         [Safety & Compliance]
+Chassis & Structural        [Advanced Manufacturing]
+Electrical Assemblies       [Electronics & Controls]
+Hydraulic Systems              [Fluid Control Group]
+Powertrain Components        [Power & Drive Systems]
+Precision Machined Parts    [Advanced Manufacturing]
+Thermal Management             [Fluid Control Group]
+Name: Business_Unit, dtype: object
+
+====================================================================================================
+train: SKU_ID format
+====================================================================================================
+SKU_ID
+HYD-999     37593
+PTC-999     35796
+PMP-999     35771
+CSS-999     35086
+BSS-999     34719
+ELA-999     33150
+THM-999     32392
+PMP_999       139
+PTC999        129
+css-999       129
+ELA999        125
+CSS999        122
+HYD_999       118
+ PTC-999      116
+bss-999       115
+ HYD-999      113
+ ELA-999      112
+ela-999       110
+ PMP-999      109
+hyd-999       108
+Name: count, dtype: int64
+examples nonstandard: ['THM008', 'PMP-55', 'BSS-38', 'PTC-32', 'HYD_006', ' HYD-041', 'ELA011', 'PMP_015', ' PTC-068', 'ELA062', 'PTC_045', ' THM-004', 'PTC004', 'PMP_065', ' BSS-017', 'css-035', 'CSS050', 'PMP046', 'THM042', 'HYD046']
+distinct SKU raw: 2659  after strip/upper: 1826
+SKU prefix counts: {'HYD': 38138, 'PTC': 36360, 'PMP': 36342, 'CSS': 35639, 'BSS': 35225, 'ELA': 33695, 'THM': 32849}
+family per prefix:
+SKU_c
+BSS    1
+CSS    1
+ELA    1
+HYD    1
+PMP    1
+PTC    1
+THM    1
+Name: Product_Family, dtype: int64
+
+====================================================================================================
+train: numeric columns
+====================================================================================================
+
+Units_Sold: null 3362, non-numeric 262 e.g. ['9,600', '-', '1,060', '1,080', '3,100', '15,100', '1,150', '8,800', '1,130', '2,040']
+count    244624.000000
+mean         49.198856
+std          95.587473
+min        -398.000000
+1%            0.000000
+5%            0.000000
+25%          16.000000
+50%          36.000000
+75%          63.000000
+95%         139.000000
+99%         262.000000
+99.9%       593.754000
+max       10700.000000
+Name: Units_Sold, dtype: float64
+negatives: 497  zeros: 35805  non-integer: 3624
+
+Unit_Price_USD: null 0, non-numeric 0 e.g. []
+count    248248.000000
+mean        932.318558
+std        5088.283637
+min           0.000000
+1%            0.000000
+5%            0.000000
+25%         350.950000
+50%         629.180000
+75%         986.750000
+95%        1810.530000
+99%        2793.380000
+99.9%     80814.849000
+max      646712.000000
+Name: Unit_Price_USD, dtype: float64
+negatives: 0  zeros: 36777  non-integer: 
+
+Revenue_USD: null 383, non-numeric 0 e.g. []
+count    2.478650e+05
+mean     3.559656e+04
+std      4.704886e+04
+min     -2.741719e+05
+1%       0.000000e+00
+5%       0.000000e+00
+25%      1.035120e+04
+50%      2.480313e+04
+75%      4.638100e+04
+95%      1.069394e+05
+99%      1.939388e+05
+99.9%    4.756746e+05
+max      3.337437e+06
+Name: Revenue_USD, dtype: float64
+negatives: 497  zeros: 36729  non-integer: 
+
+zero share of Units_Sold: 14.42 %
+
+====================================================================================================
+train: Units x Price vs Revenue
+====================================================================================================
+rows with all three: 244624  mismatching: 1594
+ratio R/(U*P) on mismatches describe:
+ count    1594.000000
+mean        2.925499
+std         4.378720
+min         0.010000
+25%         0.010000
+50%         0.100000
+75%        10.000000
+max        10.000000
+dtype: float64
+ratio rounded value counts top:
+ 0.01     671
+10.00    437
+0.10     279
+0.99      18
+1.01      15
+1.02      13
+0.98      12
+0.97       7
+0.95       6
+1.04       6
+0.94       5
+1.07       4
+0.83       4
+0.93       4
+1.03       3
+Name: count, dtype: int64
+
+====================================================================================================
+train: price consistency per SKU-year
+====================================================================================================
+rows with price/median(SKU,year) ratio:
+  [0,0.005): 0
+  [0.005,0.02): 0
+  [0.02,0.5): 0
+  [0.5,0.95): 5258
+  [0.95,1.05): 199569
+  [1.05,2): 5649
+  [2,50): 387
+  [50,150): 608
+  [150,1000000000.0): 0
+most common off ratios:
+ P
+1.06      5648
+0.94      4761
+100.00     546
+10.00      387
+0.89       206
+0.84       186
+0.86       104
+94.34       28
+106.00      19
+102.91       9
+97.09        6
+0.91         1
+1.09         1
+Name: count, dtype: int64
+SKU-years with >1 distinct price: 1085 of 6128
+SKU-year-month medians differing from Jan by >0.5%: computed below
+count: 718 of 49710
+
+====================================================================================================
+train: key uniqueness Date-SKU-Region
+====================================================================================================
+distinct keys (raw region): 244563  keys with >1 row: 3685  max rows/key: 2
+rows after Record_ID dedup: 244566
+after dedup: distinct keys 244563  keys>1: 3
+
+====================================================================================================
+train: series and intermittency (after Record_ID dedup, raw labels stripped)
+====================================================================================================
+distinct SKU-Region series: 9169
+                 n         span  missing_in_span        zeros           nz
+count  9169.000000  9169.000000      9169.000000  9169.000000  9169.000000
+mean     26.672811    33.299378         6.626568     3.859745    22.813066
+std      37.648166    46.833446        27.523268    11.080056    33.633213
+min       1.000000     1.000000         0.000000     0.000000     0.000000
+25%       1.000000     1.000000         0.000000     0.000000     1.000000
+50%       1.000000     1.000000         0.000000     0.000000     1.000000
+75%      58.000000    67.000000         3.000000     1.000000    48.000000
+max      94.000000   526.000000       519.000000    62.000000    94.000000
+series ending before 2026-10: 6125
+series starting after 2019-01: 7178
+Syntetos-Boylan class counts (missing months treated as 0): {'insufficient': 5034, 'smooth': 1982, 'intermittent': 1555, 'erratic': 324, 'lumpy': 204}
+
+====================================================================================================
+train: monthly totals (dedup)
+====================================================================================================
+                 sum  size
+Date_p                    
+2019-01-01   94319.0  1991
+2019-02-01  103173.0  1992
+2019-03-01  124587.0  1991
+2019-04-01  119572.0  1991
+2019-05-01  122843.0  1989
+2019-06-01  110475.0  1987
+2019-07-01  118811.0  1993
+2019-08-01  104288.0  1989
+2019-09-01  115670.0  1985
+2019-10-01  113871.0  1991
+2019-11-01  105561.0  1992
+2019-12-01   99057.0  2004
+2020-01-01   98991.0  2004
+2020-02-01   89604.0  2014
+2020-03-01  100404.0  2030
+2020-04-01   51416.0  2027
+2020-05-01   53074.0  2042
+2020-06-01   62852.0  2052
+2020-07-01   75072.0  2067
+2020-08-01   76979.0  2074
+2020-09-01  107237.0  2080
+2020-10-01  114588.0  2101
+2020-11-01  118264.0  2103
+2020-12-01  125798.0  2137
+2021-01-01  124759.0  2143
+2021-02-01  118975.0  2150
+2021-03-01  148158.0  2164
+2021-04-01  151460.0  2176
+2021-05-01  156306.0  2176
+2021-06-01  137673.0  2191
+2021-07-01  137450.0  2208
+2021-08-01  122521.0  2218
+2021-09-01  125002.0  2215
+2021-10-01  114974.0  2215
+2021-11-01  107332.0  2227
+2021-12-01  104051.0  2245
+2022-01-01  106413.0  2719
+2022-02-01  106768.0  2725
+2022-03-01  120520.0  2725
+2022-04-01  122059.0  2740
+2022-05-01  121996.0  2738
+2022-06-01  127508.0  2740
+2022-07-01  118513.0  2754
+2022-08-01  107367.0  2759
+2022-09-01  132544.0  2774
+2022-10-01  131022.0  2797
+2022-11-01  132656.0  2801
+2022-12-01  141718.0  2815
+2023-01-01  107256.0  2813
+2023-02-01  121218.0  2819
+2023-03-01  129545.0  2827
+2023-04-01  125738.0  2832
+2023-05-01  138362.0  2840
+2023-06-01  129261.0  2849
+2023-07-01  132674.0  2860
+2023-08-01  117320.0  2874
+2023-09-01  137434.0  2886
+2023-10-01  135354.0  2900
+2023-11-01  131400.0  2914
+2023-12-01  119174.0  2932
+2024-01-01  128859.0  2938
+2024-02-01  119603.0  2941
+2024-03-01  145582.0  2945
+2024-04-01  146664.0  2953
+2024-05-01  150314.0  2951
+2024-06-01  137320.0  2961
+2024-07-01  147370.0  2962
+2024-08-01  137370.0  2963
+2024-09-01  160222.0  2984
+2024-10-01  161106.0  2974
+2024-11-01  153380.0  2978
+2024-12-01  141934.0  2986
+2025-01-01  146471.0  2999
+2025-02-01  142099.0  3015
+2025-03-01  156474.0  3018
+2025-04-01  162056.0  3025
+2025-05-01  161844.0  3023
+2025-06-01  134658.0  3032
+2025-07-01  132905.0  3026
+2025-08-01  122163.0  3030
+2025-09-01  149965.0  3031
+2025-10-01  150229.0  3022
+2025-11-01  144955.0  3025
+2025-12-01  118999.0  3029
+2026-01-01  127006.0  3028
+2026-02-01  119746.0  3025
+2026-03-01  144411.0  3020
+2026-04-01  153888.0  3036
+2026-05-01  156092.0  3030
+2026-06-01  142620.0  3035
+2026-07-01  144521.0  3043
+2026-08-01  133213.0  3040
+2026-09-01  159671.0  3044
+2026-10-01  163822.0  3037
+2062-01-01      48.0     2
+2062-02-01     113.0     3
+2062-03-01     186.0     4
+2062-05-01     378.0     5
+2062-06-01     101.0     3
+2062-07-01     113.0     2
+2062-08-01     278.0     2
+2062-09-01     278.0     4
+2062-10-01     134.0     5
+
+annual units: {2019: 1332227.0, 2020: 1074279.0, 2021: 1548661.0, 2022: 1469084.0, 2023: 1524736.0, 2024: 1729724.0, 2025: 1722818.0, 2026: 1444990.0, 2062: 1629.0}
+
+units by region: {'MEA': 4342.0, 'ME&A': 4705.0, 'Middle East and Africa': 5131.0, 'NA': 9871.0, 'north america': 10686.0, 'Latin-America': 11196.0, 'europe': 11262.0, 'LatAm': 11555.0, 'Latin america': 12572.0, 'LATAM': 12841.0, 'N. America': 12907.0, 'Asia-Pacific': 13169.0, 'asia pacific': 13337.0, 'NORTH AMERICA': 14551.0, 'EU': 15894.0, 'EUROPE': 16940.0, 'APAC': 17212.0, 'INDIA': 20019.0, 'india': 21311.0, '': 35052.0, 'Middle East & Africa': 658126.0, 'Latin America': 1970947.0, 'India': 2160565.0, 'Asia Pacific': 2229840.0, 'Europe': 2262883.0, 'North America': 2291234.0}
+first month by region: {'': Timestamp('2019-01-01 00:00:00'), 'APAC': Timestamp('2019-01-01 00:00:00'), 'Asia Pacific': Timestamp('2019-01-01 00:00:00'), 'Asia-Pacific': Timestamp('2019-01-01 00:00:00'), 'EU': Timestamp('2019-01-01 00:00:00'), 'EUROPE': Timestamp('2019-02-01 00:00:00'), 'Europe': Timestamp('2019-01-01 00:00:00'), 'INDIA': Timestamp('2019-01-01 00:00:00'), 'India': Timestamp('2019-01-01 00:00:00'), 'LATAM': Timestamp('2019-01-01 00:00:00'), 'LatAm': Timestamp('2019-01-01 00:00:00'), 'Latin America': Timestamp('2019-01-01 00:00:00'), 'Latin america': Timestamp('2019-01-01 00:00:00'), 'Latin-America': Timestamp('2019-01-01 00:00:00'), 'ME&A': Timestamp('2022-01-01 00:00:00'), 'MEA': Timestamp('2022-02-01 00:00:00'), 'Middle East & Africa': Timestamp('2022-01-01 00:00:00'), 'Middle East and Africa': Timestamp('2022-01-01 00:00:00'), 'N. America': Timestamp('2019-01-01 00:00:00'), 'NA': Timestamp('2019-01-01 00:00:00'), 'NORTH AMERICA': Timestamp('2019-02-01 00:00:00'), 'North America': Timestamp('2019-01-01 00:00:00'), 'asia pacific': Timestamp('2019-02-01 00:00:00'), 'europe': Timestamp('2019-01-01 00:00:00'), 'india': Timestamp('2019-01-01 00:00:00'), 'north america': Timestamp('2019-01-01 00:00:00')}
+
+====================================================================================================
+train: outliers (units > 10x series median of nonzero)
+====================================================================================================
+rows >5x median: 547  >10x: 191  >100x: 26
+           Date   SKU_ID         Region            Customer_Name       U    med
+735     2019-01  ELA-012  North America  Crestline Manufacturing   190.0   11.5
+3757    2019-02  BSS-066         Europe        Nexon Motor Group   750.0   67.5
+7295    2019-04  ELA-078  Latin America       Solaris Automotive   166.0   16.0
+8614    2019-05  BSS-039  North America    Quantum Drive Systems   740.0   43.0
+10137   2019-06  ELA-033         Europe          Orion Driveline   490.0   47.0
+12531   2019-07  PMP-046         Europe            Apex Tier One   630.0   56.0
+13208   2019-07  THM-056         Europe        Helios Auto Parts  8200.0   71.0
+13596   2019-07  CSS-043   Asia Pacific        Helios Auto Parts   720.0   38.0
+14486  Aug 2019  HYD-036   Asia Pacific       Solaris Automotive   450.0   37.0
+15529   2019-08  CSS-056          India    Quantum Drive Systems   430.0   35.0
+15957   2019-08  PTC-084  Latin America    Quantum Drive Systems  4500.0   31.0
+16178   09-2019  CSS-040  Latin America    Quantum Drive Systems   450.0   38.0
+20039  Oct 2019  PTC-020          India            Apex Tier One   550.0   43.5
+22877   2019-12  ELA-041         Europe            Apex Tier One   600.0   57.5
+23197   2019-12  CSS-001         Europe          Orion Driveline  1900.0  185.0
+
+====================================================================================================
+train vs sku_master
+====================================================================================================
+train SKUs not in master: 1228 ['BSS-10', 'BSS-11', 'BSS-14', 'BSS-15', 'BSS-17', 'BSS-2', 'BSS-20', 'BSS-23', 'BSS-25', 'BSS-27', 'BSS-28', 'BSS-3', 'BSS-30', 'BSS-31', 'BSS-32', 'BSS-33', 'BSS-34', 'BSS-35', 'BSS-36', 'BSS-38']
+master SKUs not in train: 3 ['PMP-020', 'PTC-029', 'THM-012']
+rows with sales after EOL: 0  SKUs: 0
+rows with sales before Launch: 15  SKUs: 1
+rows where train family != master family (raw): 3402
+
+====================================================================================================
+test.csv: shape (58219, 10)
+====================================================================================================
+Date               object
+Year               object
+Month              object
+Product_Family     object
+Business_Unit      object
+SKU_ID             object
+SKU_Description    object
+Customer_Name      object
+Sales_Channel      object
+Region             object
+dtype: object
+
+nulls:
+ Date               0
+Year               0
+Month              0
+Product_Family     0
+Business_Unit      0
+SKU_ID             0
+SKU_Description    0
+Customer_Name      0
+Sales_Channel      0
+Region             0
+dtype: int64
+
+nunique:
+ Date                19
+Year                 3
+Month               12
+Product_Family       7
+Business_Unit        5
+SKU_ID             595
+SKU_Description    595
+Customer_Name       12
+Sales_Channel        4
+Region               6
+dtype: int64
+
+head:
+       Date  Year Month          Product_Family        Business_Unit   SKU_ID                                SKU_Description       Customer_Name       Sales_Channel         Region
+0  2026-11  2026    11  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America
+1  2026-12  2026    12  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America
+2  2027-01  2027     1  Brake & Safety Systems  Safety & Compliance  BSS-001  Industrial 100 mm Disc Brake Caliper Assembly  Solaris Automotive  Tier-1 Distributor  North America
+date min/max: 2026-11-01 00:00:00 2028-05-01 00:00:00  months: 19
+duplicate Date-SKU-Region: 0
+SKU-Region series: 3068  rows/series describe:
+ count    3068.000000
+mean       18.976206
+std         0.444237
+min         8.000000
+25%        19.000000
+50%        19.000000
+75%        19.000000
+max        19.000000
+dtype: float64
+distinct SKUs: 595  regions: {'Middle East & Africa': 9831, 'India': 9816, 'Europe': 9755, 'Asia Pacific': 9705, 'Latin America': 9668, 'North America': 9444}
+channels: {'Direct OEM': 21627, 'Tier-1 Distributor': 18507, 'Aftermarket': 9421, 'Export': 8664}
+families: {'Hydraulic Systems': 8873, 'Chassis & Structural': 8531, 'Precision Machined Parts': 8370, 'Electrical Assemblies': 8341, 'Powertrain Components': 8253, 'Brake & Safety Systems': 8132, 'Thermal Management': 7719}
+rows per month:
+ Date
+2026-11    3058
+2026-12    3058
+2027-01    3058
+2027-02    3058
+2027-03    3061
+2027-04    3061
+2027-05    3061
+2027-06    3065
+2027-07    3065
+2027-08    3065
+2027-09    3065
+2027-10    3068
+2027-11    3068
+2027-12    3068
+2028-01    3068
+2028-02    3068
+2028-03    3068
+2028-04    3068
+2028-05    3068
+test series with no train history (exact clean labels): 10
+test series with <12 months train history: 18
+test series whose train history ends before 2026-01: 0
+test SKUs not in train: 3 ['PMP-020', 'PTC-029', 'THM-012']
+test SKUs not in master: 0
+test customers: 12  not in raw train: []
+test regions not in raw train: set()
+test series with >1 customer over horizon: 0
+
+====================================================================================================
+sample_submission.csv: shape (5, 4)
+====================================================================================================
+Date                   object
+SKU_ID                 object
+Region                 object
+Units_Sold_Forecast     int64
+dtype: object
+
+nulls:
+ Date                   0
+SKU_ID                 0
+Region                 0
+Units_Sold_Forecast    0
+dtype: int64
+
+nunique:
+ Date                   5
+SKU_ID                 1
+Region                 1
+Units_Sold_Forecast    1
+dtype: int64
+
+head:
+       Date   SKU_ID         Region  Units_Sold_Forecast
+0  2026-11  BSS-001  North America                   50
+1  2026-12  BSS-001  North America                   50
+2  2027-01  BSS-001  North America                   50
+      Date   SKU_ID         Region  Units_Sold_Forecast
+0  2026-11  BSS-001  North America                   50
+1  2026-12  BSS-001  North America                   50
+2  2027-01  BSS-001  North America                   50
+3  2027-02  BSS-001  North America                   50
+4  2027-03  BSS-001  North America                   50
+
+====================================================================================================
+sku_master.csv: shape (601, 11)
+====================================================================================================
+SKU_ID                    object
+Product_Family            object
+Business_Unit             object
+SKU_Description           object
+Size_Class                object
+Powertrain_Application    object
+Launch_Date               object
+EOL_Date                  object
+Replaces_SKU              object
+Lifecycle_Status          object
+SKU_c                     object
+dtype: object
+
+nulls:
+ SKU_ID                      0
+Product_Family              0
+Business_Unit               0
+SKU_Description             0
+Size_Class                  0
+Powertrain_Application      0
+Launch_Date                 0
+EOL_Date                  592
+Replaces_SKU              592
+Lifecycle_Status            0
+SKU_c                       0
+dtype: int64
+
+nunique:
+ SKU_ID                    601
+Product_Family              7
+Business_Unit               5
+SKU_Description           601
+Size_Class                  5
+Powertrain_Application      3
+Launch_Date               183
+EOL_Date                    9
+Replaces_SKU                9
+Lifecycle_Status            4
+SKU_c                     601
+dtype: int64
+
+head:
+     SKU_ID          Product_Family        Business_Unit                                SKU_Description      Size_Class Powertrain_Application Launch_Date EOL_Date Replaces_SKU Lifecycle_Status    SKU_c
+0  BSS-001  Brake & Safety Systems  Safety & Compliance  Industrial 100 mm Disc Brake Caliper Assembly  Industrial 100              Universal     2018-05      NaN          NaN           Active  BSS-001
+1  BSS-002  Brake & Safety Systems  Safety & Compliance              Compact 12 mm ABS Actuator Module      Compact 12              Universal     2017-01      NaN          NaN           Active  BSS-002
+2  BSS-003  Brake & Safety Systems  Safety & Compliance                   Standard 25 mm Brake Pad Set     Standard 25              Universal     2014-03      NaN          NaN           Active  BSS-003
+duplicate SKU_ID: 0 Empty DataFrame
+Columns: [SKU_ID, Product_Family, Business_Unit, SKU_Description, Size_Class, Powertrain_Application, Launch_Date, EOL_Date, Replaces_SKU, Lifecycle_Status, SKU_c]
+Index: []
+
+Product_Family: {'Hydraulic Systems': 89, 'Electrical Assemblies': 87, 'Chassis & Structural': 87, 'Powertrain Components': 87, 'Precision Machined Parts': 87, 'Brake & Safety Systems': 84, 'Thermal Management': 80}
+
+Business_Unit: {'Advanced Manufacturing': 173, 'Fluid Control Group': 169, 'Power & Drive Systems': 88, 'Electronics & Controls': 87, 'Safety & Compliance': 84}
+
+Powertrain_Application: {'Universal': 440, 'ICE': 93, 'EV': 68}
+
+Lifecycle_Status: {'Active': 589, 'Discontinued': 6, 'EOL Announced': 3, 'Planned Launch': 3}
+
+Size_Class: {'Large 45': 126, 'Standard 25': 123, 'Compact 12': 122, 'Industrial 100': 118, 'Heavy-Duty 70': 112}
+
+family x powertrain:
+ Powertrain_Application    EV  ICE  Universal
+Product_Family                              
+Brake & Safety Systems     4    0         80
+Chassis & Structural      11    5         71
+Electrical Assemblies     22   18         47
+Hydraulic Systems          0    1         88
+Powertrain Components      7   27         53
+Precision Machined Parts  11   23         53
+Thermal Management        13   19         48
+launch min/max: 2009-01-01 00:00:00 2027-10-01 00:00:00  unparseable launch: 0
+EOL min/max: 2021-06-01 00:00:00 2027-12-01 00:00:00  EOL non-null: 9
+launch in forecast window: 3       SKU_ID Launch_Date Replaces_SKU Lifecycle_Status
+366  PMP-020     2027-06      PMP-003   Planned Launch
+462  PTC-029     2027-03      PTC-005   Planned Launch
+532  THM-012     2027-10      THM-001   Planned Launch
+EOL in forecast window: 3
+EOL before 2026-11: 6
+Replaces_SKU non-null: 9
+Replaces_SKU not in master: 0
+chains (replaced SKU itself replaces something): 0
+status vs dates crosstab:
+has_EOL          False True       
+EOL_past         False False True 
+Lifecycle_Status                  
+Active             589     0     0
+Discontinued         0     0     6
+EOL Announced        0     3     0
+Planned Launch       3     0     0
+launch_future     False  True 
+Lifecycle_Status              
+Active              589      0
+Discontinued          6      0
+EOL Announced         3      0
+Planned Launch        0      3
+test rows after EOL: 156  before launch: 0
+SKU description variants in train differing from master: 456
+
+====================================================================================================
+inventory_stockouts.csv: shape (5830, 11)
+====================================================================================================
+Date                  object
+SKU_ID                object
+Region                object
+Requested_Units        int64
+Carried_In_Units       int64
+Shipped_Units          int64
+Backordered_Units      int64
+Lost_Units             int64
+Fill_Rate_Pct        float64
+Stockout_Days          int64
+Reason                object
+dtype: object
+
+nulls:
+ Date                 0
+SKU_ID               0
+Region               0
+Requested_Units      0
+Carried_In_Units     0
+Shipped_Units        0
+Backordered_Units    0
+Lost_Units           0
+Fill_Rate_Pct        0
+Stockout_Days        0
+Reason               0
+dtype: int64
+
+nunique:
+ Date                  94
+SKU_ID               520
+Region                 6
+Requested_Units      257
+Carried_In_Units      43
+Shipped_Units        183
+Backordered_Units     68
+Lost_Units           125
+Fill_Rate_Pct        823
+Stockout_Days         25
+Reason                 5
+dtype: int64
+
+head:
+       Date   SKU_ID         Region  Requested_Units  Carried_In_Units  Shipped_Units  Backordered_Units  Lost_Units  Fill_Rate_Pct  Stockout_Days             Reason
+0  2019-01  BSS-053  Latin America               43                 0             14                 11          18           33.5             20    Logistics delay
+1  2019-01  BSS-083          India               72                 0             37                 14          21           51.8             14    Logistics delay
+2  2019-01  CSS-036         Europe              105                 0             53                 20          32           50.7             15  Tooling breakdown
+date min/max: 2019-01-01 00:00:00 2026-10-01 00:00:00  unparseable: 0
+dup Date-SKU-Region: 0
+Lost_Units formula mismatches: 0
+Fill_Rate mismatches (>0.15pp): 4645
+Reason: {'Semiconductor allocation': 4314, 'Logistics delay': 391, 'Supplier quality hold': 381, 'Capacity constraint': 377, 'Tooling breakdown': 367}
+by year: {2019: 152, 2020: 159, 2021: 2198, 2022: 2448, 2023: 186, 2024: 225, 2025: 264, 2026: 198}
+by region: {'Europe': 1084, 'Latin America': 1070, 'Asia Pacific': 1056, 'India': 1050, 'North America': 979, 'Middle East & Africa': 591}
+by family prefix: {'ELA': 4496, 'HYD': 248, 'PMP': 241, 'THM': 229, 'PTC': 221, 'CSS': 203, 'BSS': 192}
+totals: requested 235319  shipped 140554  lost 81827  backordered 16886
+fill rate describe:
+ count    5830.000000
+mean       61.702487
+std        19.624482
+min        15.000000
+25%        47.900000
+50%        62.600000
+75%        77.200000
+max        98.000000
+Name: Fill_Rate_Pct, dtype: float64
+reason x year:
+ Dp                        2019  2020  2021  2022  2023  2024  2025  2026
+Reason                                                                  
+Capacity constraint         30    34    35    45    44    60    76    53
+Logistics delay             47    32    45    47    49    49    71    51
+Semiconductor allocation     0     0  2043  2271     0     0     0     0
+Supplier quality hold       40    46    31    47    39    69    59    50
+Tooling breakdown           35    47    44    38    54    47    58    44
+stockout rows with no matching train row: 185
+matching rows where Shipped == train units: 5516 of 5645
+next-month carried-in == prev backordered check:
+  consecutive pairs: 3108  carried_in_n == backordered: 3108
+rows with Carried_In>0: 315
+
+====================================================================================================
+events_calendar.csv: shape (68, 7)
+====================================================================================================
+Event_ID       object
+Start_Date     object
+End_Date       object
+Scope_Type     object
+Scope_Value    object
+Event_Type     object
+Description    object
+dtype: object
+
+nulls:
+ Event_ID       0
+Start_Date     0
+End_Date       1
+Scope_Type     0
+Scope_Value    0
+Event_Type     0
+Description    0
+dtype: int64
+
+nunique:
+ Event_ID       68
+Start_Date     61
+End_Date       62
+Scope_Type      5
+Scope_Value    12
+Event_Type     11
+Description    26
+dtype: int64
+
+head:
+   Event_ID  Start_Date    End_Date Scope_Type           Scope_Value    Event_Type                                        Description
+0   EV-001     2019-01     2019-01     Global                   All  Price Change  Annual list-price increase of about 2.0% effec...
+1   EV-002  2019-02-05  2019-02-14     Region          Asia Pacific       Holiday                      Lunar New Year holiday period
+2   EV-003  2019-05-06  2019-06-04     Region  Middle East & Africa       Holiday                                            Ramadan
+Start_Date formats: {'9999-99': 48, '9999-99-99': 20}
+End_Date formats: {'9999-99': 47, '9999-99-99': 20, '<NA>': 1}
+Event_Type: {'Holiday': 39, 'Price Change': 11, 'Disruption': 5, 'Customer Event': 3, 'Corporate': 2, 'System': 2, 'Marketing': 2, 'Announcement': 1, 'Market Entry': 1, 'Supply Constraint': 1, 'Logistics': 1}
+Scope_Type: {'Region': 48, 'Global': 15, 'Customer': 3, 'Product_Family': 1, 'Channel': 1}
+events touching forecast window: 10
+   Event_ID  Start_Date    End_Date Scope_Type                      Scope_Value      Event_Type                                                                              Description
+51   EV-052     2025-09         NaN   Customer        Helios Auto Parts | India  Customer Event  Helios Auto Parts commissions second Indian assembly line (permanent capacity increase)
+58   EV-059     2027-01     2027-01     Global                              All    Price Change                             Annual list-price increase of about 4.5% effective 1 January
+59   EV-060  2027-02-06  2027-02-15     Region                     Asia Pacific         Holiday                                                            Lunar New Year holiday period
+60   EV-061  2027-02-08  2027-03-09     Region             Middle East & Africa         Holiday                                                                                  Ramadan
+61   EV-062     2027-07     2027-08   Customer  Orion Driveline | North America  Customer Event                      Planned retooling shutdown at Orion Driveline North American plants
+62   EV-063     2027-07     2027-07     Region                    North America         Holiday                                                    North American summer retooling weeks
+63   EV-064     2027-08     2027-08     Region                           Europe         Holiday                                                          European summer plant shutdowns
+64   EV-065     2028-01     2028-01     Global                              All    Price Change                             Annual list-price increase of about 4.0% effective 1 January
+65   EV-066  2028-01-26  2028-02-04     Region                     Asia Pacific         Holiday                                                            Lunar New Year holiday period
+66   EV-067  2028-01-28  2028-02-26     Region             Middle East & Africa         Holiday                                                                                  Ramadan
+
+ALL EVENTS:
+   Event_ID  Start_Date    End_Date      Scope_Type                      Scope_Value         Event_Type                                                                              Description
+0    EV-001     2019-01     2019-01          Global                              All       Price Change                             Annual list-price increase of about 2.0% effective 1 January
+1    EV-002  2019-02-05  2019-02-14          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+2    EV-003  2019-05-06  2019-06-04          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+3    EV-004     2019-07     2019-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+4    EV-005     2019-08     2019-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+5    EV-006     2019-10     2019-10          Global                              All          Corporate                                                       Celeris rebrands product catalogue
+6    EV-007     2020-01     2020-01          Global                              All       Price Change                             Annual list-price increase of about 2.0% effective 1 January
+7    EV-008  2020-01-25  2020-02-03          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+8    EV-009     2020-02     2020-03          Region                     Asia Pacific         Disruption                                                    COVID-19 lockdowns and plant closures
+9    EV-010     2020-03     2020-05          Region                           Europe         Disruption                                                    COVID-19 lockdowns and plant closures
+10   EV-011     2020-04     2020-06          Region                            India         Disruption                                                    COVID-19 lockdowns and plant closures
+11   EV-012     2020-04     2020-06          Region                    Latin America         Disruption                                                    COVID-19 lockdowns and plant closures
+12   EV-013     2020-04     2020-06          Region                    North America         Disruption                                                    COVID-19 lockdowns and plant closures
+13   EV-014  2020-04-24  2020-05-23          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+14   EV-015     2020-07     2020-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+15   EV-016     2020-08     2020-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+16   EV-017     2021-01     2021-01          Global                              All       Price Change                             Annual list-price increase of about 2.5% effective 1 January
+17   EV-018  2021-02-12  2021-02-21          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+18   EV-019     2021-03     2022-09  Product_Family            Electrical Assemblies  Supply Constraint        Global semiconductor shortage - Celeris shipments allocated below customer demand
+19   EV-020  2021-04-13  2021-05-12          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+20   EV-021     2021-07     2021-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+21   EV-022     2021-08     2021-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+22   EV-023     2022-01     2022-01          Global                              All       Price Change                             Annual list-price increase of about 5.0% effective 1 January
+23   EV-024     2022-01     2022-01          Region             Middle East & Africa       Market Entry                                          Celeris opens Middle East & Africa sales region
+24   EV-025  2022-02-01  2022-02-10          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+25   EV-026  2022-04-02  2022-05-01          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+26   EV-027     2022-07     2022-12          Global                              All       Price Change                                      Temporary 6% raw-material surcharge on all invoices
+27   EV-028     2022-07     2022-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+28   EV-029     2022-08     2022-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+29   EV-030     2022-11     2022-11          Global                              All       Announcement                2023 price increase (about 9%) announced to customers on 15 November 2022
+30   EV-031     2023-01     2023-01          Global                              All       Price Change                             Annual list-price increase of about 9.0% effective 1 January
+31   EV-032  2023-01-22  2023-01-31          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+32   EV-033     2023-03     2023-05          Region                    Latin America             System                     ERP migration in Latin America - some transactions were not migrated
+33   EV-034  2023-03-23  2023-04-21          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+34   EV-035     2023-07     2023-07          Region                     Asia Pacific          Corporate                                                    New regional sales director appointed
+35   EV-036     2023-07     2023-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+36   EV-037     2023-08     2023-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+37   EV-038     2023-10     2023-11        Customer       Nexon Motor Group | Europe     Customer Event                              Labour strike at Nexon Motor Group European assembly plants
+38   EV-039     2024-01     2024-03         Channel                           Export          Logistics                    Red Sea shipping disruption delays export shipments to Europe and MEA
+39   EV-040     2024-01     2024-01          Global                              All       Price Change                             Annual list-price increase of about 4.5% effective 1 January
+40   EV-041  2024-02-10  2024-02-19          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+41   EV-042  2024-03-11  2024-04-09          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+42   EV-043     2024-04     2024-04          Global                              All          Marketing                                                  Hannover Messe trade fair participation
+43   EV-044     2024-07     2024-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+44   EV-045     2024-08     2024-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+45   EV-046     2025-01     2025-01          Global                              All       Price Change                             Annual list-price increase of about 3.7% effective 1 January
+46   EV-047  2025-01-29  2025-02-07          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+47   EV-048     2025-02     2025-02          Global                              All             System                                                                     CRM platform upgrade
+48   EV-049  2025-03-01  2025-03-30          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+49   EV-050     2025-07     2025-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+50   EV-051     2025-08     2025-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+51   EV-052     2025-09         NaN        Customer        Helios Auto Parts | India     Customer Event  Helios Auto Parts commissions second Indian assembly line (permanent capacity increase)
+52   EV-053     2026-01     2026-01          Global                              All       Price Change                             Annual list-price increase of about 3.7% effective 1 January
+53   EV-054  2026-02-17  2026-02-26          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+54   EV-055  2026-02-18  2026-03-19          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+55   EV-056     2026-07     2026-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+56   EV-057     2026-08     2026-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+57   EV-058     2026-09     2026-09          Region                            India          Marketing                                                                  Dealer conference, Pune
+58   EV-059     2027-01     2027-01          Global                              All       Price Change                             Annual list-price increase of about 4.5% effective 1 January
+59   EV-060  2027-02-06  2027-02-15          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+60   EV-061  2027-02-08  2027-03-09          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+61   EV-062     2027-07     2027-08        Customer  Orion Driveline | North America     Customer Event                      Planned retooling shutdown at Orion Driveline North American plants
+62   EV-063     2027-07     2027-07          Region                    North America            Holiday                                                    North American summer retooling weeks
+63   EV-064     2027-08     2027-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+64   EV-065     2028-01     2028-01          Global                              All       Price Change                             Annual list-price increase of about 4.0% effective 1 January
+65   EV-066  2028-01-26  2028-02-04          Region                     Asia Pacific            Holiday                                                            Lunar New Year holiday period
+66   EV-067  2028-01-28  2028-02-26          Region             Middle East & Africa            Holiday                                                                                  Ramadan
+67   EV-068     2028-08     2028-08          Region                           Europe            Holiday                                                          European summer plant shutdowns
+
+====================================================================================================
+macro_indicators.csv: shape (114, 11)
+====================================================================================================
+Date                        object
+Year                        object
+Month                       object
+ISM_Manufacturing_PMI       object
+Auto_Production_YoY_Pct     object
+Vehicle_Inventory_Days      object
+Raw_Material_Cost_Index     object
+New_Vehicle_Orders_Index    object
+Industrial_Util_Rate_Pct    object
+Fuel_Price_Index            object
+EV_Adoption_Index           object
+dtype: object
+
+nulls:
+ Date                        0
+Year                        0
+Month                       0
+ISM_Manufacturing_PMI       0
+Auto_Production_YoY_Pct     0
+Vehicle_Inventory_Days      1
+Raw_Material_Cost_Index     0
+New_Vehicle_Orders_Index    1
+Industrial_Util_Rate_Pct    1
+Fuel_Price_Index            1
+EV_Adoption_Index           1
+dtype: int64
+
+nunique:
+ Date                        113
+Year                         10
+Month                        12
+ISM_Manufacturing_PMI        79
+Auto_Production_YoY_Pct      80
+Vehicle_Inventory_Days       95
+Raw_Material_Cost_Index     100
+New_Vehicle_Orders_Index     81
+Industrial_Util_Rate_Pct     62
+Fuel_Price_Index            102
+EV_Adoption_Index            96
+dtype: int64
+
+head:
+       Date  Year Month ISM_Manufacturing_PMI Auto_Production_YoY_Pct Vehicle_Inventory_Days Raw_Material_Cost_Index New_Vehicle_Orders_Index Industrial_Util_Rate_Pct Fuel_Price_Index EV_Adoption_Index
+0  2019-01  2019     1                  54.0                  -0.015                   68.0                    91.7                     98.0                     79.5             82.0              40.0
+1  2019-02  2019     2                  52.9                  -0.023                   67.9                    93.1                     96.8                     79.4             83.0              40.3
+2  2019-03  2019     3                  52.7                  -0.032                   69.4                    95.0                     94.7                     79.0             83.6              40.8
+Date formats: {'9999-99': 114}
+date min/max: 2019-01-01 00:00:00 2028-05-01 00:00:00  distinct: 113  dup dates: 1
+missing months: []
+
+ISM_Manufacturing_PMI: null 0, non-numeric 0 []
+   {'count': 114.0, 'mean': 51.877, 'std': 6.127, 'min': 4.79, '25%': 49.4, '50%': 51.8, '75%': 53.575, 'max': 63.6}
+   spikes vs rolling median: [['2020-04', '41.1'], ['2020-05', '42.9'], ['2023-05', '4.79']]
+
+Auto_Production_YoY_Pct: null 0, non-numeric 0 []
+   {'count': 114.0, 'mean': 0.756, 'std': 9.623, 'min': -45.4, '25%': -0.014, '50%': 2.35, '75%': 3.9, 'max': 36.9}
+   spikes vs rolling median: [['2020-03', '-26.6'], ['2020-04', '-45.4'], ['2020-05', '-36.4'], ['2021-04', '25.0'], ['2021-05', '36.9'], ['2021-09', '-22.9'], ['2021-10', '-19.8']]
+
+Vehicle_Inventory_Days: null 1, non-numeric 0 []
+   {'count': 113.0, 'mean': 52.22, 'std': 12.406, 'min': 24.6, '25%': 46.2, '50%': 52.7, '75%': 59.2, 'max': 85.7}
+   spikes vs rolling median: [['2020-02', '82.1'], ['2020-03', '85.7']]
+
+Raw_Material_Cost_Index: null 0, non-numeric 0 []
+   {'count': 114.0, 'mean': 103.974, 'std': 15.646, 'min': 82.8, '25%': 93.025, '50%': 99.6, '75%': 108.125, 'max': 149.3}
+   spikes vs rolling median: []
+
+New_Vehicle_Orders_Index: null 1, non-numeric 0 []
+   {'count': 113.0, 'mean': 101.549, 'std': 7.948, 'min': 60.1, '25%': 98.9, '50%': 101.5, '75%': 106.3, 'max': 116.4}
+   spikes vs rolling median: [['2020-04', '60.1'], ['2020-05', '69.8']]
+
+Industrial_Util_Rate_Pct: null 1, non-numeric 0 []
+   {'count': 113.0, 'mean': 78.193, 'std': 3.081, 'min': 64.9, '25%': 77.2, '50%': 78.8, '75%': 79.8, 'max': 83.8}
+   spikes vs rolling median: [['2020-04', '64.9']]
+
+Fuel_Price_Index: null 1, non-numeric 0 []
+   {'count': 113.0, 'mean': 95.979, 'std': 15.724, 'min': 56.6, '25%': 86.9, '50%': 95.6, '75%': 101.5, 'max': 142.8}
+   spikes vs rolling median: []
+
+EV_Adoption_Index: null 1, non-numeric 0 []
+   {'count': 113.0, 'mean': 74.157, 'std': 18.452, 'min': 40.0, '25%': 57.6, '50%': 81.0, '75%': 90.8, 'max': 94.6}
+   spikes vs rolling median: []
+
+Auto_Production_YoY_Pct |x|<1 (fraction-like): 21  |x|>=1: 93
+                             0        6        12       18       24       30       36       42       48       54       60       66       72       78       84       90       96       102      108
+Date                     2019-01  2019-07  2020-01  2020-07  2021-01  2021-07  2022-01  2022-06  2022-12  2023-06  2023-12  2024-06  2024-12  2025-06  2025-12  2026-06  2026-12  2027-06  2027-12
+Auto_Production_YoY_Pct   -0.015   -0.013     -6.4     -6.9      9.8     -8.8    -10.6      3.2      4.5     10.5      3.5      4.2      2.9      0.6      1.4      2.7      1.8      1.6      2.5
+
+full macro table:
+        Date  Year Month ISM_Manufacturing_PMI Auto_Production_YoY_Pct Vehicle_Inventory_Days Raw_Material_Cost_Index New_Vehicle_Orders_Index Industrial_Util_Rate_Pct Fuel_Price_Index EV_Adoption_Index
+0    2019-01  2019     1                  54.0                  -0.015                   68.0                    91.7                     98.0                     79.5             82.0              40.0
+1    2019-02  2019     2                  52.9                  -0.023                   67.9                    93.1                     96.8                     79.4             83.0              40.3
+2    2019-03  2019     3                  52.7                  -0.032                   69.4                    95.0                     94.7                     79.0             83.6              40.8
+3    2019-04  2019     4                  52.0                  -0.019                   68.7                    91.9                     95.3                     79.2             83.9              41.3
+4    2019-05  2019     5                  51.8                  -0.014                   68.9                    90.1                     98.1                     79.5             86.8              42.1
+5    2019-06  2019     6                  50.1                  -0.018                   69.3                    89.8                     98.1                     78.5             89.0              42.5
+6    2019-07  2019     7                  49.3                  -0.013                    NaN                    91.3                     97.9                     78.1             87.3              43.0
+7    2019-08  2019     8                  48.7                  -0.043                   70.1                    88.8                     97.0                     77.5             86.9              43.4
+8    2019-09  2019     9                  48.9                  -0.057                   70.4                    88.8                     98.1                     77.3             87.5              44.3
+9    2019-10  2019    10                  48.8                  -0.035                   69.6                    87.0                     96.3                     77.2             86.2              44.8
+10   2019-11  2019    11                  48.6                  -0.033                   69.4                    86.2                     96.5                     76.8             83.5              44.9
+11   2019-12  2019    12                  48.4                  -0.049                   70.1                    85.9                     96.5                     76.8             86.8              44.9
+12   2020-01  2020     1                  49.4                    -6.4                   75.8                    85.1                     94.4                     76.2             79.1              45.4
+13   2020-02  2020     2                  51.1                    -9.7                   82.1                    84.2                     93.7                     75.7             71.8              46.1
+14   2020-03  2020     3                  45.4                   -26.6                   85.7                    83.1                     76.2                     75.3             65.3              46.6
+15   2020-04  2020     4                  41.1                   -45.4                   71.8                    82.8                     60.1                     64.9             56.6              47.4
+16   2020-05  2020     5                  42.9                   -36.4                   59.6                    85.5                     69.8                     66.7             62.0              48.0
+17   2020-06  2020     6                  47.0                   -21.6                   57.4                    87.3                     79.6                     68.7             64.1              49.1
+18   2020-07  2020     7                  53.6                    -6.9                   54.2                    91.1                     85.5                     69.7             66.5              49.8
+19   2020-08  2020     8                  54.6                    -3.8                   50.9                    92.4                     91.2                     71.1             69.0              50.7
+20   2020-09  2020     9                  57.1                    -0.6                   49.3                    93.6                     95.9                     72.0              NaN              51.4
+21   2020-10  2020    10                  57.7                     2.4                   46.2                    96.6                    103.9                     72.4             72.8              51.9
+22   2020-11  2020    11                  58.7                     4.8                   46.9                    98.0                    105.7                     73.3             76.6              52.5
+23   2020-12  2020    12                  60.5                     7.3                   42.9                    97.1                    106.7                     73.7             80.1              52.9
+24   2021-01  2021     1                  60.5                     9.8                   44.8                   102.0                    109.0                     74.2             85.1              53.5
+25   2021-02  2021     2                  62.3                    11.6                   45.6                   114.2                    110.7                      NaN             84.3              54.5
+26   2021-03  2021     3                  63.6                    15.7                   45.7                   120.3                    113.8                     75.6             87.9              55.2
+27   2021-04  2021     4                  62.9                    25.0                   41.4                   124.9                    116.4                     76.5             90.8              56.5
+28   2021-05  2021     5                  62.5                    36.9                   37.2                   134.3                    115.3                     76.5             92.0              57.6
+29   2021-06  2021     6                  62.2                    15.2                   34.4                   142.1                    113.1                     76.9             94.6              58.1
+30   2021-07  2021     7                  61.7                    -8.8                   33.6                   144.3                    112.7                     77.3             96.0              58.2
+31   2021-08  2021     8                  61.0                   -15.4                   28.0                   145.1                    113.8                     77.8             98.2              59.5
+32   2021-09  2021     9                  60.6                   -22.9                   26.5                   143.7                    113.7                     78.0             98.0              60.6
+33   2021-10  2021    10                  59.9                   -19.8                   26.5                   144.2                    112.7                     77.8             99.0              61.3
+34   2021-11  2021    11                  59.1                   -16.8                   24.6                   147.7                    110.7                     78.5            100.5              62.3
+35   2021-12  2021    12                  58.3                   -14.6                   25.1                   149.3                    109.5                     78.9            100.2              63.2
+36   2022-01  2022     1                  57.9                   -10.6                   27.4                   123.6                    110.4                     79.1            111.7              63.7
+37   2022-02  2022     2                  57.0                    -8.0                   28.9                   128.5                    108.5                     79.5            122.3              64.7
+38   2022-03  2022     3                  55.6                    -4.0                   30.0                   131.2                    106.3                     79.0            131.8              65.8
+39   2022-04  2022     4                  53.4                     0.0                   29.3                   134.5                    105.7                     79.6            134.9              66.3
+40   2022-05  2022     5                  53.5                     1.0                   31.5                   131.3                    104.8                     79.8            138.3              67.4
+41   2022-06  2022     6                  53.9                     3.2                   33.9                   127.9                    102.9                     80.0            142.8              68.6
+42   2022-06  2022     6                  52.7                     3.2                   33.9                   127.9                    104.3                     80.0            142.8              68.6
+43   2022-07  2022     7                  52.2                     3.4                   35.6                   122.9                    103.8                     79.7            138.0              69.3
+44   2022-08  2022     8                  51.5                     7.7                   35.5                   120.9                    101.5                     79.0            129.7              70.2
+45   2022-09  2022     9                  52.4                     7.0                   38.2                   117.1                    101.7                     79.6            125.5              71.1
+46   2022-10  2022    10                  51.8                     6.1                   40.5                   110.9                    100.3                     80.0            121.6              72.1
+47   2022-11  2022    11                  50.0                     4.7                   40.4                   110.6                    100.1                     79.0            116.8              73.1
+48   2022-12  2022    12                  48.8                     4.5                   41.4                   109.4                     99.2                     78.6            111.3              74.4
+49   2023-01  2023     1                  48.9                     5.1                   43.9                   107.9                     98.9                     79.1            108.4              75.2
+50   2023-02  2023     2                  47.9                     6.4                   45.3                   109.4                     99.7                     78.9            105.8              76.3
+51   2023-03  2023     3                  47.7                     8.7                   48.0                   106.7                    101.6                     78.8            104.0              77.1
+52   2023-04  2023     4                  47.2                     8.8                   49.8                   105.8                    101.8                     78.9            104.9              77.8
+53   2023-05  2023     5                  4.79                     7.9                   48.3                   105.6                    102.1                     78.2            101.0              78.4
+54   2023-06  2023     6                  46.1                    10.5                   47.8                   105.3                     99.6                     78.0            100.2              79.5
+55   2023-07  2023     7                  47.1                     6.2                   48.3                   103.1                     99.9                     77.7            101.1              80.4
+56   2023-08  2023     8                  47.2                     4.1                   51.4                   103.7                      NaN                     77.7            101.5              81.0
+57   2023-09  2023     9                  48.3                     4.9                   53.4                   103.0                    100.1                     77.4            102.2              81.6
+58   2023-10  2023    10                  49.4                     4.7                   55.6                   102.3                    100.0                     77.5            100.7              82.8
+59   2023-11  2023    11                  49.9                     4.5                   55.9                    99.7                    100.7                     77.5             98.5              83.5
+60   2023-12  2023    12                  50.8                     3.5                   57.5                    99.0                    101.8                     77.3             97.5              84.4
+61   2024-01  2024     1                  51.9                     3.1                   58.9                   100.0                    102.3                     77.4             97.0              85.0
+62   2024-02  2024     2                  52.4                     3.6                   61.1                   103.0                    103.5                     78.4            100.3              86.2
+63   2024-03  2024     3                  52.8                     3.5                   62.9                   104.4                    106.3                     79.2            103.6              86.2
+64   2024-04  2024     4                  53.0                     4.4                   63.3                   106.8                    107.2                     79.7            106.3              86.4
+65   2024-05  2024     5                  53.7                     4.2                   63.8                   107.6                    108.1                     79.5            106.1              86.2
+66   2024-06  2024     6                  53.5                     4.2                   63.6                   106.8                    109.5                     80.2            105.4              87.7
+67   2024-07  2024     7                  54.2                     4.4                   62.8                   105.9                    109.0                     80.8            103.2              89.0
+68   2024-08  2024     8                  54.1                     4.0                   61.1                   105.3                    108.2                     80.5             97.9              90.3
+69   2024-09  2024     9                  54.2                     3.5                   59.2                   103.8                    107.6                     80.9             95.3              91.0
+70   2024-10  2024    10                  54.0                     2.9                   56.8                   100.7                    106.4                     80.5             92.2              91.7
+71   2024-11  2024    11                  54.2                     2.7                   54.1                    98.8                    104.4                     80.9             88.2               NaN
+72   2024-12  2024    12                  53.3                     2.9                   52.7                    96.3                    102.9                     80.6             85.9              92.3
+73   2025-01  2025     1                  52.8                     2.4                   51.7                    94.4                    101.3                     79.8             85.7              91.9
+74   2025-02  2025     2                  52.2                     1.6                   51.8                    93.0                    100.4                     79.5             86.2              91.6
+75   2025-03  2025     3                  51.9                     1.3                   51.8                    91.0                     98.4                     78.8             88.1              91.3
+76   2025-04  2025     4                  51.1                     0.7                   52.2                    90.9                     97.2                     78.0             89.6              90.8
+77   2025-05  2025     5                  50.5                     0.4                   53.3                    90.8                     97.5                     77.3             94.1              91.0
+78   2025-06  2025     6                  49.7                     0.6                   54.2                    93.2                     98.7                     76.6             98.1              90.6
+79   2025-07  2025     7                  49.2                     0.3                   56.8                    95.6                     98.2                     76.3            101.7              90.3
+80   2025-08  2025     8                  48.9                     0.4                   58.2                    98.0                     99.4                     76.1            102.0              90.0
+81   2025-09  2025     9                  48.3                     0.4                   59.4                    99.7                     99.9                     76.0            104.8              90.2
+82   2025-10  2025    10                  48.4                     0.6                   60.6                   102.2                    100.7                     76.5            104.2              89.8
+83   2025-11  2025    11                  48.5                     1.2                   62.0                   104.6                    101.6                     76.2            101.6              89.5
+84   2025-12  2025    12                  48.6                     1.4                   62.0                   105.5                    102.8                     76.3            100.8              89.6
+85   2026-01  2026     1                  49.0                     1.8                   60.8                   108.4                    104.7                     77.0             96.9              88.9
+86   2026-02  2026     2                  49.1                     2.3                   59.0                   109.2                    106.2                     77.2             91.4              88.7
+87   2026-03  2026     3                  49.4                     2.6                   57.5                   110.2                    107.1                     78.4             87.7              89.0
+88   2026-04  2026     4                  49.6                     2.6                   55.3                   108.2                    107.3                     79.4             82.8              89.7
+89   2026-05  2026     5                  50.1                     2.6                   52.8                   107.8                    107.3                     80.1             83.3              90.0
+90   2026-06  2026     6                  50.8                     2.7                   50.8                   104.5                    106.9                     81.1             83.6              90.2
+91   2026-07  2026     7                  51.2                     2.7                   49.8                   101.5                    106.6                     81.6             84.9              91.2
+92   2026-08  2026     8                  51.7                     3.4                   50.0                    99.5                    105.2                     81.9             89.4              91.7
+93   2026-09  2026     9                  52.1                     2.4                   49.4                    97.4                    103.9                     82.7             91.3              92.3
+94   2026-10  2026    10                  52.4                     2.2                   49.7                    93.8                    102.5                     83.4             95.8              93.1
+95   2026-11  2026    11                  52.6                     1.9                   50.6                    91.8                    101.1                     83.8             96.5              93.8
+96   2026-12  2026    12                  53.0                     1.8                   51.1                    92.1                    100.0                     83.8             97.9              94.3
+97   2027-01  2027     1                  53.1                     1.8                   51.6                    92.2                     99.4                     83.3             98.6              94.6
+98   2027-02  2027     2                  53.0                     1.8                   52.3                    92.9                     99.4                     82.6             98.7              94.6
+99   2027-03  2027     3                  52.6                     1.7                   52.1                    92.9                     98.8                     82.0             97.2              94.4
+100  2027-04  2027     4                  52.4                     1.7                   50.9                    93.0                     98.8                     81.5             94.7              94.0
+101  2027-05  2027     5                  52.0                     1.6                   51.2                    92.9                     99.1                     81.3             92.7              93.5
+102  2027-06  2027     6                  51.8                     1.6                   51.0                    93.4                    100.1                     80.8             92.7              93.0
+103  2027-07  2027     7                  51.6                     1.9                   51.6                    93.3                    100.9                     80.5             92.6              92.7
+104  2027-08  2027     8                  51.4                     2.2                   53.0                    93.2                    101.5                     80.2             92.8              92.1
+105  2027-09  2027     9                  51.3                     2.4                   54.3                    94.3                    101.5                     79.8             93.7              91.3
+106  2027-10  2027    10                  51.1                     2.4                   55.9                    95.9                    101.4                     79.5             94.1              91.1
+107  2027-11  2027    11                  51.0                     2.4                   56.9                    96.9                    101.5                     79.1             94.3              90.8
+108  2027-12  2027    12                  51.1                     2.5                   57.4                    98.2                    101.4                     79.1             94.4              90.7
+109  2028-01  2028     1                  51.0                     2.6                   56.8                    97.6                    101.4                     78.9             94.7              91.1
+110  2028-02  2028     2                  50.8                     2.5                   56.6                    97.8                    101.5                     78.8             95.6              91.4
+111  2028-03  2028     3                  50.6                     2.5                   56.4                    97.3                    101.8                     78.6             97.1              91.5
+112  2028-04  2028     4                  50.6                     2.3                   56.3                    95.9                    101.5                     78.6             95.6              91.6
+113  2028-05  2028     5                  50.3                     2.4                   55.8                    95.9                    101.6                     78.4             96.0              91.9
