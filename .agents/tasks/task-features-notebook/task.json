@@ -1,0 +1,24 @@
+{
+  "task_id": "task-features-notebook",
+  "task_description": "Create notebooks/04_features.ipynb, a fully executed, well-documented feature-engineering notebook (Purpose/Result markdown before every code cell, 03_eda style, no em/en dashes) that builds the features listed in the 03_eda summary as a direct multi-horizon design (features frozen at each forecast origin, h = 1..19), recomputes every history-derived feature at each origin, proves no leakage, and saves data/processed/features_train.parquet (quarterly origins 2021-06..2026-09), features_test.parquet (58,219 test rows, origin 2026-10), features_pc_uplift.parquet, cold_start_base.csv and reports/features/ tables for 05_modeling.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "summary": "nbconvert execute of 04_features.ipynb finished without error (51 cells, 20 code, about 25 s). verify_features_notebook.py OK (train 1,040,076 rows x 94 cols, 22 origins; test 58,219 rows aligned with test.csv; pc_uplift 155,017 rows covering ELA at all 22 origins + test origin; dictionary 94 columns; 498 values independently recomputed). EDA and cleaning verifiers still OK. Leakage test replaces post-origin y with noise and asserts the targets changed while all 92 feature columns stay identical. Semantic review v1 NEEDS_CHANGES (4 issues, all fixed); v2 APPROVED (2026-11-25-001612-review.md)."
+  },
+  "open_minor_issues": [],
+  "resolved_minor_issues": [
+    {
+      "issue": "results.py line 94 (summary Intermittency row) quotes 'too_few_orders 25; 41 dormant' at 2026-10 for all 3,083 history series; the test table has 0 too_few_orders and 16 dormant series. Label as all-series counts or add the test counts.",
+      "resolution": "Summary row, hist_features Result and the dormant / too_few_orders bullet now label the 2026-10 counts as all 3,083 history series and add the test-table counts (3,068 series: smooth 2,213, intermittent 763, erratic 68, lumpy 14, too_few_orders 0, no_history 10, 16 dormant). The 25 too_few_orders series and 25 of the 41 dormant ones are the 25 series whose grid ends before 2026-10 (none in test.csv); too_few_orders occurs on 348 training series-origins. Verified against features_test.parquet / features_train.parquet; the verifier asserts these counts and the summary text."
+    },
+    {
+      "issue": "Verifier does not independently recompute the per-origin seasonal index, the customer-event scoping, or a leakage test of the x1.28 uplift path.",
+      "resolution": "verify_features_notebook.py now (a) recomputes si_region_t and si_famreg_t with pandas from clean_monthly at 2021-06, 2023-03, 2025-03, 2026-09 (train) and 2026-10 (test), 4,116 values within 1e-4, and checks one index value per origin, group and calendar month; (b) checks that Customer_Name is the customer at the origin (first grid month for later launches, test.csv for cold start) and that orion_na_shutdown, helios_india_line2, nexon_strike and red_sea_export are 1 exactly on the scoped customer/region/channel rows in the event months (orion 0 train / 124 test, nexon 597 train); (c) execs the notebook definition cells, rebuilds the ELA uplift rows at 2021-06, 2022-06 and 2023-03 (22,087 rows), asserts they equal features_pc_uplift.parquet, then replaces y_hist_pc and y after the origin with noise and asserts all 40 uplift columns stay identical while y changes. Mutation checks (dropping the pre-buy exclusion, letting hist_features read one month past the origin, removing the customer condition) each make the verifier fail. Verifier runtime about 11 s."
+    }
+  ]
+}

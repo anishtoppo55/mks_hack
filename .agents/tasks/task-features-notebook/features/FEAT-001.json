@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Confirm the environment and inputs for 04_features: venv imports work, the 02_cleaning and 03_eda outputs load with the expected shapes, and the existing cleaning and EDA verifiers still pass. Create reports/features/ and the task tooling (dev_run.py, dump_outputs.py) repointed to the features builder/notebook.",
+  "status": "completed",
+  "steps": [
+    "From the workspace root run `venv/bin/python -c \"import pandas, numpy, matplotlib, seaborn, pyarrow, nbformat; print(pandas.__version__, numpy.__version__)\"` and `venv/bin/jupyter nbconvert --version`.",
+    "Load and confirm: data/processed/clean_monthly.parquet 245,537 x 34 with 3,083 (SKU_ID, Region) series, Date 2019-01-01..2026-10-01, unique (Date, SKU_ID, Region); series_profile.parquet 3,093 rows (10 with Has_History False); macro_clean 113 rows 2019-01..2028-05 with no NaN; sku_master_clean 601; events_clean 68; events_monthly 150; student_data/test.csv 58,219 rows, 3,068 series, Date strings 2026-11..2028-05; reports/eda/*.csv (7 files: seasonal_index_region 72 rows, seasonal_index_family_region 504, intermittency_by_series 3,083, macro_best_lag 56 with 21 Survives True, launch_curves 366). Record any deviation in findings.",
+    "Run `venv/bin/python .agents/tasks/task-cleaning-notebook/verify_cleaning_notebook.py` and `venv/bin/python .agents/tasks/task-eda-notebook/verify_eda_notebook.py`; both must print OK. Do not re-run or modify 02_cleaning.ipynb or 03_eda.ipynb.",
+    "Create reports/features/ (os.makedirs, exist_ok).",
+    "Copy .agents/tasks/task-eda-notebook/dev_run.py and dump_outputs.py into .agents/tasks/task-features-notebook/, changing the builder file name to build_features_notebook.py and the default notebook to notebooks/04_features.ipynb."
+  ],
+  "acceptance_criteria": [
+    "All imports succeed in venv and nbconvert is available",
+    "verify_cleaning_notebook.py and verify_eda_notebook.py print OK",
+    "Input shapes match the numbers above (deviations recorded in findings)",
+    "reports/features/ exists and dev_run.py / dump_outputs.py exist in .agents/tasks/task-features-notebook/"
+  ],
+  "verification": [
+    "venv/bin/python .agents/tasks/task-cleaning-notebook/verify_cleaning_notebook.py",
+    "venv/bin/python .agents/tasks/task-eda-notebook/verify_eda_notebook.py",
+    "venv/bin/jupyter nbconvert --version"
+  ],
+  "blocked_reason": null,
+  "findings": "All inputs match the plan, no deviations. pandas 2.3.3, numpy 2.2.6, nbconvert 7.17.2. clean_monthly 245,537 x 34, 3,083 series, Date 2019-01-01..2026-10-01 (datetime), 0 duplicate (Date, SKU_ID, Region). series_profile 3,093 x 34 (10 Has_History False). macro_clean 113 x 11, 2019-01..2028-05, 0 NaN. sku_master_clean 601 x 10, events_clean 68 x 11, events_monthly 150 x 9, stockouts_clean 5,830 x 11. test.csv 58,219 x 10, 3,068 series, Date object strings 2026-11..2028-05. reports/eda: seasonal_index_region 72 x 4, seasonal_index_family_region 504 x 5, intermittency_by_series 3,083 x 14, macro_best_lag 56 x 16 (21 Survives True), launch_curves 366 x 6, plus macro_lag_correlations 392 x 11 and powertrain_trend 171 x 10. Both verifiers print OK (cleaning: 90 cells/44 code; eda: 77 cells/33 code/13 charts). reports/features/ created. dev_run.py and dump_outputs.py copied into task-features-notebook with only the builder name (build_features_notebook.py) and default notebook (notebooks/04_features.ipynb) changed. MPLCONFIGDIR=/tmp/mpl must be set or matplotlib warns about the home config dir."
+}

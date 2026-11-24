@@ -1,0 +1,563 @@
+
+######## cell 2 (code #0) first line: import os
+
+######## cell 4 (code #1) first line: cm = pd.read_parquet(DATA + "clean_monthly.parquet")
+clean_monthly: 245,537 rows x 40 columns
+sku_master_clean: 601 rows x 10 columns
+stockouts_clean: 5,830 rows x 11 columns
+macro_clean: 113 rows x 11 columns
+events_monthly: 150 rows x 9 columns
+events_clean: 68 rows x 11 columns
+test: 58,219 rows x 10 columns
+
+History series: 3,083; test series: 3,068; test series without history: 10
+
+                cells  share_pct
+Demand_Status                   
+observed       208046     84.731
+zero_order      35566     14.485
+unknown_units     979      0.399
+missing_row       946      0.385
+
+######## cell 6 (code #2) first line: lzo = cm["Likely_Zero_Order"]
+Likely_Zero_Order cells: 600 | Demand_Status: {'unknown_units': 600}
+Also Is_ERP_Migration: 3
+Price and revenue of these cells: {'Unit_Price_USD': 6188.37, 'Revenue_USD': 0.0}
+Series with at least one such cell: 442
+
+Date                  2019  2020  2021  2022  2023  2024  2025  2026  All
+Region                                                                   
+Asia Pacific            12     7    14     8    11    13    13    11   89
+Europe                   9    26    11    16    11    16    19    14  122
+India                   10    16    12    17    23    11    11     8  108
+Latin America           13    23    14    12    12    14    16     5  109
+Middle East & Africa     0     0     0    15    11    19    14     8   67
+North America            9    11    21    13    10    12    16    13  105
+All                     53    83    72    81    78    85    89    59  600
+Cells per 1,000 grid cells by region:
+Region
+Asia Pacific           2.040
+Europe                 2.790
+India                  2.460
+Latin America          2.510
+Middle East & Africa   2.330
+North America          2.490
+
+
+######## cell 8 (code #3) first line: pos = cm["Units_Demand"] > 0
+                      cells  series_zero_rate_pct  prev_zero_pct  prev_positive_pct  next_zero_pct  next_positive_pct  both_neighbours_positive_pct  cells_in_2_or_3_cycle_series  on_order_phase_pct
+group                                                                                                                                                                                                
+Likely_Zero_Order       600                45.300         18.700             78.800         20.700             78.000                        58.000                           391               0.500
+zero_order            35566                45.600         17.800             79.800         17.800             80.300                        61.300                         23282               0.200
+observed (positive)  208046                 9.300         13.700             84.400         13.600             84.400                        77.600                         17632              99.400
+Overall zero rate of known cells: 14.6%
+
+
+######## cell 10 (code #4) first line: cm["y"] = cm["Units_Demand"]
+Cells set to 0: 600
+Known y cells: 244,212 (99.46% of 245,537)
+Still unknown: 1325 | by reason: {'Is_ERP_Migration': 379, 'missing_row': 946, 'other unknown_units': 0}
+Zero rate of known y: 14.81% (Units_Demand: 14.60%)
+
+
+######## cell 13 (code #5) first line: mt = cm.groupby("Date").agg(cells=("y", "size"), known_cells=("y", "count"),
+<Figure size 1400x500 with 2 Axes>
+Lowest coverage months:
+
+            cells  known_cells  coverage_pct           y    y_scaled
+Date                                                                
+2023-03-01   2841         2701        95.100 130,444.000 137,205.300
+2023-05-01   2850         2712        95.200 133,826.000 140,635.700
+2023-04-01   2841         2707        95.300 128,470.000 134,829.400
+2024-12-01   3006         2986        99.300 138,829.000 139,758.900
+
+######## cell 15 (code #6) first line: ela = cm[cm["Product_Family"] == "Electrical Assemblies"]
+<Figure size 1400x450 with 2 Axes>
+Shortage window 2021-03..2022-09: Units_Sold 154,747, y 210,635, gap 55,888 (36.1%)
+Possible_Constraint cells: 1,925; Is_Stockout cells: 4,314
+
+
+######## cell 17 (code #7) first line: ym = mt["y_scaled"].copy()
+           2019        2020  change_pct
+Mar 127,441.900 102,170.300     -19.800
+Apr 122,256.300  51,295.700     -58.000
+May 123,538.900  53,285.700     -56.900
+Jun 112,644.100  64,043.300     -43.100
+Jul 111,146.600  75,896.700     -31.700
+Aug 100,822.900  77,573.900     -23.100
+COVID 2020-03..06 vs 2019-03..06: -44.3%; 2020-03..08 vs 2019: -39.2%
+
+         actual_ratio  expected_ratio  uplift_pct  extra_units           reference_years
+month                                                                                   
+2022-11         1.091           0.956      14.113   16,415.414  2019,2021,2023,2024,2025
+2022-12         1.136           0.862      31.742   33,281.886  2019,2021,2023,2024,2025
+2023-01         0.828           0.907      -8.708  -10,352.527  2019,2021,2024,2025,2026
+2023-12         0.918           0.848       8.280    9,202.733       2019,2021,2024,2025
+2024-01         0.869           0.916      -5.159   -6,822.724       2019,2021,2025,2026
+2024-12         0.968           0.835      15.935   19,209.567       2019,2021,2023,2025
+2025-01         1.026           0.877      16.991   21,230.863       2019,2021,2024,2026
+2025-12         0.852           0.864      -1.390   -1,711.792       2019,2021,2023,2024
+2026-01         0.870           0.916      -4.985   -6,727.240       2019,2021,2024,2025
+      months    Units_Sold             y  coverage_pct      y_scaled  YoY_pct
+Year                                                                         
+2019      12 1,329,112.000 1,332,346.000        99.600 1,337,141.400      NaN
+2020      12 1,065,247.000 1,067,708.000        99.600 1,072,111.600  -19.800
+2021      12 1,525,284.000 1,562,270.000        99.600 1,568,083.400   46.300
+2022      12 1,447,552.000 1,473,113.000        99.600 1,478,453.900   -5.700
+2023      12 1,511,581.000 1,514,268.000        98.500 1,536,914.300    4.000
+2024      12 1,706,503.000 1,710,190.000        99.600 1,717,312.000   11.700
+2025      12 1,675,198.000 1,679,473.000        99.600 1,685,769.200   -1.800
+2026      10 1,444,417.000 1,447,857.000        99.600 1,453,911.800    1.800
+2026 YoY compares Jan..Oct 2026 with Jan..Oct 2025.
+
+
+######## cell 20 (code #8) first line: W13 = np.r_[0.5, np.ones(11), 0.5] / 12
+<Figure size 1300x400 with 2 Axes>
+Range of the index per region (max minus min, % points):
+Region
+Asia Pacific           45.500
+Europe                 65.700
+India                  24.100
+Latin America          40.100
+Middle East & Africa   15.600
+North America          47.600
+
+
+######## cell 22 (code #9) first line: rf = ratio_to_ma(cm, ["Product_Family", "Region"])
+<Figure size 1300x400 with 2 Axes>
+Family-region index rows: 504 | family-region pairs: 42
+Spread of the index across families (std, % points), mean per region:
+Region
+Asia Pacific           9.600
+Europe                 8.100
+India                  9.500
+Latin America          6.900
+Middle East & Africa   6.100
+North America          7.500
+
+
+######## cell 24 (code #10) first line: HOL = {"Asia Pacific": "Lunar New Year", "Middle East & Africa": "Ramadan", "North America": "NA July retooling", "Europe": "EU August shutdown"}
+                                         Holiday  holiday_months  ratio_holiday  ratio_other  dip_pct  corr_ratio_share
+Region                                                                                                                 
+Asia Pacific                      Lunar New Year               5          0.745        1.029  -27.597            -0.756
+Middle East & Africa                     Ramadan               7          0.921        1.016   -9.374            -0.471
+North America                  NA July retooling               5          0.641        1.036  -38.133            -0.852
+Europe                        EU August shutdown               5          0.495        1.048  -52.819            -0.877
+control               July outside North America              24          1.090        0.994    9.644               NaN
+control                    August outside Europe              24          1.008        1.002    0.512               NaN
+Lunar New Year, Asia Pacific (2023-01 is left out as a pre-buy month):
+
+Month  ratio_m1  ratio_m2  ratio_m3  share_m1  share_m2  share_m3
+Year                                                             
+2021        NaN       NaN     1.125       NaN       NaN     0.000
+2022      1.012     0.636     1.058     0.000     0.360     0.000
+2023        NaN     0.782     1.106       NaN     0.000     0.000
+2024      1.012     0.664     1.031     0.000     0.340     0.000
+2025      1.014     0.771     1.084     0.100     0.250     0.000
+2026      1.011     0.639     1.017     0.000     0.360     0.000
+Ramadan, Middle East & Africa:
+
+Month  ratio_m1  ratio_m2  ratio_m3  ratio_m4  ratio_m5  share_m1  share_m2  share_m3  share_m4  share_m5
+Year                                                                                                     
+2023        NaN     1.023     0.998     0.842     1.071       NaN     0.000     0.290     0.700     0.000
+2024      0.857     0.913     1.101     0.911     1.051     0.000     0.000     0.680     0.300     0.000
+2025      1.082     1.050     0.820     1.036     1.135     0.000     0.000     0.970     0.000     0.000
+2026      0.965     0.917     0.856     1.038       NaN     0.000     0.390     0.610     0.000       NaN
+<Figure size 1400x450 with 3 Axes>
+
+######## cell 27 (code #11) first line: span = cm[yk].copy()
+Series classified: 3083 of 3083 | series with a single demand month: 0
+Order_Cycle (modal gap, months): {1: 2549, 2: 295, 3: 239}
+Months_Since_Last_Order at 2026-10: {'mean': 0.6, '50%': 0.0, 'max': 64.0}
+Series with no order in the last 6 months or more: 41 (in test: 16)
+
+               ADI   CV2  zero_share  n_months
+SB_Class                                      
+erratic      1.000 0.620       0.000    88.000
+intermittent 1.979 0.178       0.495    92.000
+lumpy        1.750 0.651       0.429    92.000
+smooth       1.000 0.171       0.000    93.000
+
+######## cell 29 (code #12) first line: COLORS = {"smooth": "tab:green", "erratic": "tab:orange", "intermittent": "tab:blue", "lumpy": "tab:red"}
+<Figure size 1500x550 with 2 Axes>
+              series        volume        last12  series_pct  volume_pct  last12_volume_pct
+SB_Class                                                                                   
+smooth          2198 8,548,527.000 1,222,284.000      71.300      72.500             71.700
+erratic          102   260,817.000    41,598.000       3.300       2.200              2.400
+intermittent     744 2,839,646.000   418,020.000      24.100      24.100             24.500
+lumpy             39   138,235.000    22,417.000       1.300       1.200              1.300
+Intermittent series in the vertical ADI bands: {'ADI 1.5': 218, 'ADI 2.0': 248, 'ADI 2.9 or 3.0': 219} of 744 | median CV2 of intermittent series: 0.18
+
+
+######## cell 31 (code #13) first line: pm = pd.Series({"smooth": 1936, "erratic": 360, "intermittent": 689, "lumpy": 98}, name="problem_md")
+              problem_md  this_run  difference
+smooth              1936      2198         262
+erratic              360       102        -258
+intermittent         689       744          55
+lumpy                 98        39         -59
+              test_series  test_rows
+SB_Class                            
+smooth               2181      41439
+intermittent          739      14041
+erratic               100       1900
+lumpy                  38        722
+no_history             10        117
+History series not in test: 25
+
+Order_Cycle      1    2    3   All
+SB_Class                          
+erratic        102    0    0   102
+intermittent   231  281  232   744
+lumpy           18   14    7    39
+smooth        2198    0    0  2198
+All           2549  295  239  3083
+SB_Class                  erratic  intermittent  lumpy  smooth
+Product_Family                                                
+Brake & Safety Systems      0.900        21.300  0.900  76.900
+Chassis & Structural        3.600        24.900  1.300  70.200
+Electrical Assemblies       4.700        23.300  2.000  70.000
+Hydraulic Systems           5.300        25.600  0.600  68.500
+Powertrain Components       2.500        23.700  1.100  72.700
+Precision Machined Parts    2.000        25.600  1.600  70.700
+Thermal Management          3.900        24.400  1.200  70.500
+
+######## cell 34 (code #14) first line: cm["Year"] = cm["Date"].dt.year
+                             Units                           Coverage_pct                  Share_pct                    YoY_pct                   Active_SKUs                  Units_per_SKU                    
+Powertrain_Application          EV         ICE     Universal           EV    ICE Universal        EV    ICE Universal        EV     ICE Universal          EV    ICE Universal            EV       ICE Universal
+Year                                                                                                                                                                                                            
+2019                        36.000 323,049.800 1,014,213.300      100.000 99.600    99.700     0.000 24.200    75.800       NaN     NaN       NaN       3.000 86.000   374.000        12.000 3,756.400 2,711.800
+2020                     3,486.800 235,431.500   833,123.900       99.200 99.600    99.600     0.300 22.000    77.700 9,585.700 -27.100   -17.900      20.000 88.000   388.000       174.300 2,675.400 2,147.200
+2021                    23,231.600 319,413.000 1,225,384.800       99.600 99.600    99.600     1.500 20.400    78.100   566.300  35.700    47.100      34.000 89.000   402.000       683.300 3,588.900 3,048.200
+2022                    45,504.200 271,752.300 1,161,356.400       99.800 99.700    99.600     3.100 18.400    78.500    95.900 -14.900    -5.200      49.000 90.000   408.000       928.700 3,019.500 2,846.500
+2023                    92,098.700 239,460.400 1,206,512.000       98.100 99.000    98.500     6.000 15.600    78.400   102.400 -11.900     3.900      61.000 89.000   420.000     1,509.800 2,690.600 2,872.600
+2024                   158,428.500 238,346.000 1,320,501.500       99.700 99.600    99.600     9.200 13.900    76.900    72.000  -0.500     9.400      62.000 89.000   432.000     2,555.300 2,678.000 3,056.700
+2025                   167,035.000 219,987.800 1,298,725.900       99.700 99.500    99.600     9.900 13.000    77.000     5.400  -7.700    -1.600      63.000 87.000   438.000     2,651.300 2,528.600 2,965.100
+2026                   143,299.400 188,896.900 1,121,761.300       99.500 99.700    99.600     9.900 13.000    77.200     1.100   2.000     1.900      66.000 87.000   439.000     2,171.200 2,171.200 2,555.300
+<Figure size 1500x450 with 2 Axes>
+EV_Adoption_Index annual mean: {2019: 42.7, 2020: 49.3, 2021: 58.4, 2022: 68.9, 2023: 79.8, 2024: 88.7, 2025: 90.6, 2026: 91.1, 2027: 92.7, 2028: 91.5}
+
+
+######## cell 36 (code #15) first line: pfm = scaled_units(["Year", "Product_Family", "Powertrain_Application"])
+Year                                                   2019        2023        2025  CAGR_2019_2025_pct  CAGR_2023_2025_pct  YoY_JanOct_2026_pct
+Product_Family           Powertrain_Application                                                                                                 
+Brake & Safety Systems   EV                             NaN   9,585.600  15,200.500                 NaN              25.900                2.300
+                         Universal              218,021.200 295,432.000 298,734.000               5.400               0.600                2.800
+Chassis & Structural     EV                             NaN  19,703.400  31,505.600                 NaN              26.500                6.200
+                         ICE                     21,637.100  17,340.000  14,037.000              -7.000             -10.000               -4.100
+                         Universal              172,354.100 188,038.400 213,985.300               3.700               6.700                1.200
+Electrical Assemblies    EV                          28.000  20,667.500  43,345.200             240.100              44.800                2.600
+                         ICE                     26,324.500  23,552.400  24,362.000              -1.300               1.700                7.900
+                         Universal               74,671.900  92,684.600  96,035.000               4.300               1.800                7.200
+Hydraulic Systems        ICE                      2,953.200   1,782.000         NaN                 NaN                 NaN                  NaN
+                         Universal              153,316.700 165,821.900 200,665.400               4.600              10.000                1.900
+Powertrain Components    EV                             NaN   6,399.100  12,184.000                 NaN              38.000                7.000
+                         ICE                     89,376.000  69,916.100  60,423.900              -6.300              -7.000                9.800
+                         Universal              113,956.700 145,345.900 146,753.900               4.300               0.500                3.100
+Precision Machined Parts EV                           3.000  13,832.300  27,169.400             356.600              40.100               -9.100
+                         ICE                     85,363.600  63,285.000  61,082.600              -5.400              -1.800               -3.000
+                         Universal              147,137.300 174,059.300 179,615.600               3.400               1.600                0.200
+Thermal Management       EV                           5.000  21,995.300  37,669.800             342.800              30.900               -0.200
+                         ICE                     97,229.700  63,512.400  60,121.500              -7.700              -2.700               -1.800
+                         Universal              134,820.800 145,620.400 162,943.400               3.200               5.800               -1.200
+Total ICE units (coverage-scaled): {2019: 323050, 2020: 235431, 2021: 319413, 2022: 271752, 2023: 239460, 2024: 238346, 2025: 219988, 2026: 188897} | CAGR 2023 to 2025: -4.2% | Jan to Oct 2026 vs 2025: +2.0%
+powertrain_trend.csv rows: 171
+
+
+######## cell 39 (code #16) first line: cm["y_lag12"] = cm.groupby(SERIES)["y"].shift(12)
+Demand growth months: 2020-01-01 to 2026-10-01 (82 months, 7 families)
+Indicator change months: 2020-01-01 to 2028-05-01
+Lowest and highest demand growth per family (log change x 100):
+
+                             min min_month     max max_month
+Product_Family                                              
+Brake & Safety Systems   -82.500   2020-05 112.500   2021-05
+Chassis & Structural     -85.900   2020-05 104.600   2021-04
+Electrical Assemblies    -88.300   2020-04 110.300   2021-04
+Hydraulic Systems        -87.300   2020-05 109.400   2021-05
+Powertrain Components    -93.200   2020-04 101.900   2021-04
+Precision Machined Parts -94.900   2020-04  99.700   2021-04
+Thermal Management       -88.600   2020-04 106.600   2021-05
+<Figure size 1400x400 with 1 Axes>
+
+######## cell 41 (code #17) first line: WIN = {"Full": lambda i: np.ones(len(i), bool),
+Rows: 392 | N_Full range: 76 to 82 | N_ExCOVID range: 64 to 64
+Thresholds 2/sqrt(n): full 0.229, ex-COVID 0.250 | N_2021H2_2022 range: 18 to 18 | N_2023_2026 range: 46 to 46
+Mean |corr| by indicator (all families and lags):
+
+                          Corr_Full  Corr_ExCOVID  Corr_2021H2_2022  Corr_2023_2026
+Indicator                                                                          
+Auto_Production_YoY_Pct       0.524         0.463             0.541           0.329
+EV_Adoption_Index             0.114         0.084             0.405           0.317
+Fuel_Price_Index              0.169         0.234             0.318           0.257
+ISM_Manufacturing_PMI         0.549         0.480             0.564           0.497
+Industrial_Util_Rate_Pct      0.353         0.330             0.450           0.527
+New_Vehicle_Orders_Index      0.544         0.469             0.540           0.501
+Raw_Material_Cost_Index       0.287         0.361             0.350           0.336
+Vehicle_Inventory_Days        0.270         0.265             0.331           0.306
+
+######## cell 43 (code #18) first line: def best(df, col):
+<Figure size 1800x500 with 4 Axes>
+Pairs significant ex-COVID: 42 of 56 | also same sign in full period and both windows: 30 | surviving (also |corr| >= 0.3 in both windows): 21
+Dropped by the 0.3 floor:
+
+              Product_Family                 Indicator  Best_Lag_ExCOVID  Corr_ExCOVID  Corr_2021H2_2022  Corr_2023_2026
+3     Brake & Safety Systems     ISM_Manufacturing_PMI                 6        -0.386            -0.308          -0.222
+5     Brake & Safety Systems  New_Vehicle_Orders_Index                 6        -0.444            -0.430          -0.038
+6     Brake & Safety Systems   Raw_Material_Cost_Index                 6        -0.613            -0.852          -0.110
+13      Chassis & Structural  New_Vehicle_Orders_Index                 6        -0.340            -0.141          -0.182
+16     Electrical Assemblies   Auto_Production_YoY_Pct                 4         0.591             0.745           0.294
+22     Electrical Assemblies   Raw_Material_Cost_Index                 0         0.342             0.510           0.022
+39     Powertrain Components    Vehicle_Inventory_Days                 0        -0.336            -0.416          -0.147
+40  Precision Machined Parts   Auto_Production_YoY_Pct                 3         0.603             0.814           0.219
+53        Thermal Management  New_Vehicle_Orders_Index                 0         0.470             0.620           0.230
+Best ex-COVID lag of surviving pairs: {0: 4, 1: 2, 2: 7, 3: 6, 4: 1, 6: 1}
+
+              Product_Family                 Indicator  Best_Lag_ExCOVID  Corr_ExCOVID  Corr_Full_Same_Lag  Corr_2021H2_2022  Corr_2023_2026
+27         Hydraulic Systems     ISM_Manufacturing_PMI                 2         0.929               0.835             0.986           0.921
+29         Hydraulic Systems  New_Vehicle_Orders_Index                 3         0.893               0.760             0.976           0.905
+37     Powertrain Components  New_Vehicle_Orders_Index                 3         0.793               0.744             0.834           0.628
+19     Electrical Assemblies     ISM_Manufacturing_PMI                 2         0.782               0.755             0.830           0.719
+21     Electrical Assemblies  New_Vehicle_Orders_Index                 2         0.778               0.824             0.813           0.761
+8       Chassis & Structural   Auto_Production_YoY_Pct                 3         0.774               0.645             0.804           0.731
+48        Thermal Management   Auto_Production_YoY_Pct                 3         0.755               0.588             0.814           0.423
+28         Hydraulic Systems  Industrial_Util_Rate_Pct                 1         0.741               0.725             0.887           0.797
+43  Precision Machined Parts     ISM_Manufacturing_PMI                 2         0.733               0.706             0.741           0.730
+2     Brake & Safety Systems          Fuel_Price_Index                 0        -0.700              -0.054            -0.643          -0.792
+35     Powertrain Components     ISM_Manufacturing_PMI                 3         0.694               0.636             0.846           0.341
+0     Brake & Safety Systems   Auto_Production_YoY_Pct                 2         0.683               0.624             0.775           0.457
+45  Precision Machined Parts  New_Vehicle_Orders_Index                 3         0.674               0.627             0.700           0.706
+14      Chassis & Structural   Raw_Material_Cost_Index                 6        -0.670              -0.356            -0.714          -0.414
+32     Powertrain Components   Auto_Production_YoY_Pct                 4         0.657               0.653             0.787           0.343
+30         Hydraulic Systems   Raw_Material_Cost_Index                 1         0.635               0.628             0.811           0.416
+44  Precision Machined Parts  Industrial_Util_Rate_Pct                 2         0.588               0.533             0.590           0.887
+51        Thermal Management     ISM_Manufacturing_PMI                 0         0.587               0.729             0.598           0.549
+36     Powertrain Components  Industrial_Util_Rate_Pct                 2         0.583               0.618             0.722           0.837
+20     Electrical Assemblies  Industrial_Util_Rate_Pct                 0         0.562               0.767             0.548           0.824
+31         Hydraulic Systems    Vehicle_Inventory_Days                 0        -0.536              -0.437            -0.750          -0.331
+Strongest surviving pair per family:
+
+                                         Indicator  Best_Lag_ExCOVID  Corr_ExCOVID
+Product_Family                                                                    
+Hydraulic Systems            ISM_Manufacturing_PMI                 2         0.929
+Powertrain Components     New_Vehicle_Orders_Index                 3         0.793
+Electrical Assemblies        ISM_Manufacturing_PMI                 2         0.782
+Chassis & Structural       Auto_Production_YoY_Pct                 3         0.774
+Thermal Management         Auto_Production_YoY_Pct                 3         0.755
+Precision Machined Parts     ISM_Manufacturing_PMI                 2         0.733
+Brake & Safety Systems            Fuel_Price_Index                 0        -0.700
+
+######## cell 46 (code #19) first line: stock["Year"] = stock["Date"].dt.year
+      Requested_Units  Carried_In_Units  Shipped_Units  Backordered_Units  Lost_Units  rows
+Year                                                                                       
+2019             8925               441           4093               2053        3220   152
+2020             6233               451           2611               1571        2502   159
+2021            98598               504          60768               2203       36131  2198
+2022            82822               492          55829               1958       25527  2448
+2023             8049               355           3683               1823        2898   186
+2024             9333               483           3992               2255        3569   225
+2025            11923               770           5360               2827        4506   264
+2026             9436               452           4218               2196        3474   198
+                          Requested_Units  Carried_In_Units  Shipped_Units  Backordered_Units  Lost_Units
+Reason                                                                                                   
+Semiconductor allocation           163173                60         108096                  0       55137
+Logistics delay                     19419               797           8632               4489        7095
+Capacity constraint                 17743               962           7943               4174        6588
+Supplier quality hold               17237              1068           7661               4116        6528
+Tooling breakdown                   17747              1061           8222               4107        6479
+                          Requested_Units  Carried_In_Units  Shipped_Units  Backordered_Units  Lost_Units
+Product_Family                                                                                           
+Electrical Assemblies              168750               285         110439               1312       57284
+Thermal Management                  15072               834           7062               3453        5391
+Brake & Safety Systems              12616               655           5448               3065        4758
+Precision Machined Parts            11823               550           5121               2816        4436
+Powertrain Components                9206               565           4176               2155        3440
+Chassis & Structural                 9308               492           4244               2151        3405
+Hydraulic Systems                    8544               567           4064               1934        3113
+<Figure size 1400x400 with 1 Axes>
+Lost units 81,827 = 0.69% of all demand y (11,787,225); requested minus shipped 94,765
+
+
+######## cell 48 (code #20) first line: both = cm["Units_Sold"].notna() & cm["Units_Demand"].notna()
+        Units_Sold  Units_Demand  difference  difference_pct
+Year                                                        
+2019 1,329,112.000 1,332,346.000   3,234.000           0.240
+2020 1,065,247.000 1,067,708.000   2,461.000           0.230
+2021 1,525,284.000 1,562,270.000  36,986.000           2.420
+2022 1,447,552.000 1,473,113.000  25,561.000           1.770
+2023 1,511,581.000 1,514,268.000   2,687.000           0.180
+2024 1,706,503.000 1,710,190.000   3,687.000           0.220
+2025 1,675,198.000 1,679,473.000   4,275.000           0.260
+2026 1,444,417.000 1,447,857.000   3,440.000           0.240
+All years: demand minus sold = 82,331 units (0.70%)
+Is_Stockout: 5,830 cells, demand minus sold 95,613
+Backorder_Adjusted: 1,048 cells, demand minus sold -13,282
+
+
+######## cell 50 (code #21) first line: semi = stock[stock["Reason"] == "Semiconductor allocation"]
+Listed semiconductor rows: 4,314; requested / shipped = 1.510; requested / (shipped + backordered) = 1.510
+Series with Possible_Constraint cells: 369 (1,925 cells); with a positive reference level: 369
+Median ratio to the series' pre/post level: Possible_Constraint cells 0.728, listed stockout cells 1.108
+Volume-weighted: Possible_Constraint units / reference units = 0.782, so the implied uplift is 27.9% (13234 units)
+Volume-weighted: listed stockout units / reference units = 1.192; uplift if Possible_Constraint cells were like listed cells: 52.4%
+
+       pc_ratio  stockout_ratio
+count   369.000         367.000
+mean      0.760           1.101
+std       0.551           0.410
+min       0.000           0.000
+25%       0.519           0.846
+50%       0.728           1.108
+75%       0.941           1.299
+max       8.571           3.499
+
+######## cell 52 (code #22) first line: bo = stock[(stock["Date"] == LAST_MONTH) & (stock["Backordered_Units"] > 0)][
+     SKU_ID                Region  Requested_Units  Shipped_Units  Backordered_Units  Lost_Units                 Reason
+0   CSS-006                Europe              157             74                 33          50  Supplier quality hold
+1   ELA-008                 India              167             76                 36          55    Capacity constraint
+2   ELA-009         Latin America               21             10                  4           7      Tooling breakdown
+3   ELA-031         Latin America               32             16                  6          10      Tooling breakdown
+4   ELA-042  Middle East & Africa               10              1                  3           6        Logistics delay
+5   ELA-051          Asia Pacific               20              4                 10          16    Capacity constraint
+6   ELA-066                 India               61             12                 19          30        Logistics delay
+7   HYD-013         North America               35              9                 10          16        Logistics delay
+8   HYD-053          Asia Pacific               45             23                  8          14  Supplier quality hold
+9   HYD-066         Latin America               71             54                 12          19  Supplier quality hold
+10  PMP-006         Latin America               22             13                  3           6    Capacity constraint
+11  PMP-033          Asia Pacific               21             11                  4           6      Tooling breakdown
+12  PTC-058          Asia Pacific               62             27                 14          21  Supplier quality hold
+13  PTC-062  Middle East & Africa               20             12                  3           5        Logistics delay
+14  PTC-081  Middle East & Africa               16              8                  3           5  Supplier quality hold
+15  THM-059  Middle East & Africa               39             12                 10          17    Capacity constraint
+Rows: 16 | back-ordered units: 178 | in test 2026-11: 16
+
+
+######## cell 55 (code #23) first line: pairs = sku[sku["Replaces_SKU"].notna()][["SKU_ID", "Replaces_SKU", "Launch_Date"]].rename(columns={"SKU_ID": "succ", "Replaces_SKU": "pred"})
+                      launch    pred_EOL  first_sale  overlap_months  pred_level_12m  succ_first12_mean  first12_ratio  months13_24_ratio  plateau_month  succ_regions  regions_shared  region_customer_shared_pct
+pair                                                                                                                                                                                                              
+ELA-014->ELA-015  2023-03-01  2023-06-01  2023-03-01               4          68.667             77.000          1.121              2.313             16             5               4                      20.000
+HYD-020->HYD-021  2024-06-01  2024-09-01  2024-06-01               4         142.500            104.000          0.730              0.750              6             4               4                       0.000
+PMP-017->PMP-018  2022-01-01  2022-03-01  2022-01-01               3         157.333            221.250          1.406              1.548              6             6               3                       0.000
+PTC-025->PTC-027  2021-03-01  2021-06-01  2021-03-01               4         110.417             44.333          0.402              0.771             20             4               2                       0.000
+PTC-026->PTC-028  2023-12-01  2024-03-01  2023-12-01               4          97.083            122.000          1.257              1.679              9             5               3                      20.000
+THM-009->THM-010  2022-09-01  2022-12-01  2022-09-01               4         199.917            138.583          0.693              1.406             20             6               5                      33.333
+launch_curves.csv rows: 366
+
+<Figure size 1600x700 with 6 Axes>
+
+######## cell 57 (code #24) first line: nc = launch_curves[launch_curves["months_since_launch"].between(0, 23)].pivot(index="months_since_launch", columns="pair", values="normalised")
+<Figure size 1200x450 with 1 Axes>
+Mean ramp months 1-3, 4-6, 7-12, 13-24: [0.44, 0.915, 1.192, 1.411]
+Predecessor units / its level, by months since successor launch (mean over pairs): {'-24 to -13': 1.275, '-12 to -4': 1.018, '-3 to -1': 0.947, '0 to 3': 0.593}
+Predecessor sales after month 3: 0 pair-months
+
+
+######## cell 59 (code #25) first line: plan = pairs[~pairs["succ"].isin(hist_skus)].sort_values("succ")
+          predecessor      launch    pred_EOL  months_launch_to_EOL  test_series  test_rows                                       test_regions  same_region_customer_channel_as_pred  pred_series  pred_last12_units  \
+successor                                                                                                                                                                                                              
+PMP-020       PMP-003  2027-06-01  2027-08-01                     2            4         48  India, Latin America, Middle East & Africa, No...                                     0            6          3,781.000   
+PTC-029       PTC-005  2027-03-01  2027-05-01                     2            3         45  Asia Pacific, Latin America, Middle East & Africa                                     0            6          3,775.000   
+THM-012       THM-001  2027-10-01  2027-12-01                     2            3         24               Europe, Latin America, North America                                     0            6          4,368.000   
+
+                                       pred_last12_by_region  
+successor                                                     
+PMP-020    {'Asia Pacific': 946, 'Europe': 629, 'India': ...  
+PTC-029    {'Asia Pacific': 644, 'Europe': 470, 'India': ...  
+THM-012    {'Asia Pacific': 1193, 'Europe': 1026, 'India'...  
+          origin_window_vs_launch  pred_level_origin  hist_pred_ratio_same_window  launch_base_estimate
+successor                                                                                              
+PMP-020                 -19 to -8            315.083                        1.160               271.650
+PTC-029                 -16 to -5            314.583                        1.105               284.650
+THM-012                -23 to -12            364.000                        1.263               288.162
+Test rows of the predecessors after their EOL month: 156
+
+
+######## cell 62 (code #26) first line: wn = cm["Was_Negative"]
+Cells: 491 | ratio to series median, quantiles: {0.1: 0.56, 0.25: 0.75, 0.5: 1.0, 0.75: 1.3, 0.9: 1.6}
+Share within 0.5x to 2x of the series median: 90.8%; of the neighbour mean: 78.6%
+Units kept by abs(): 26,645 = 0.226% of all demand; series affected: 458
+By year: {2019: 46, 2020: 52, 2021: 47, 2022: 61, 2023: 65, 2024: 74, 2025: 85, 2026: 61}
+
+
+######## cell 64 (code #27) first line: oo = cm[cm["Is_One_Off_Order"]]
+      Date  SKU_ID        Region  Units_Sold  Units_Demand  Revenue_USD   Customer_Name
+2021-03-01 THM-044 Latin America   1,498.000     1,498.000  667,373.980 Orion Driveline
+
+Series median 51.0, max of other months 271, one-off = 29.4x median, 22.3% of the series' total demand
+
+<Figure size 1300x350 with 1 Axes>
+
+######## cell 66 (code #28) first line: cs = cm[cm["Customer_Name"].notna()][SERIES + ["Date", "Customer_Name", "y"]].copy()
+     SKU_ID         Region  switches last_switch                     from                       to  mean_12m_before  mean_12m_after  after_vs_before_pct  test_customer_is_latest
+0   BSS-001   Asia Pacific         1  2022-09-01        Helios Auto Parts  Crestline Manufacturing           60.700          53.200              -12.400                     True
+1   BSS-024   Asia Pacific         1  2024-04-01       Solaris Automotive        Meridian Assembly           44.000          93.200              111.700                     True
+2   BSS-081  North America         1  2025-01-01        Nexon Motor Group            Apex Tier One           51.700          29.900              -42.100                     True
+3   CSS-066  Latin America         1  2024-12-01        Helios Auto Parts            Apex Tier One           25.400          47.200               85.900                     True
+4   CSS-085          India         1  2022-07-01  Crestline Manufacturing        Helios Auto Parts           26.100          23.200              -10.900                     True
+5   ELA-023         Europe         1  2024-11-01            Apex Tier One    Quantum Drive Systems           25.000          34.700               38.700                     True
+6   ELA-063          India         1  2024-06-01    Quantum Drive Systems            Apex Tier One            8.300          11.300               36.000                     True
+7   HYD-001   Asia Pacific         1  2024-05-01        Meridian Assembly          Orion Driveline           13.200          23.900               81.600                     True
+8   HYD-009         Europe         1  2024-05-01        Nexon Motor Group            Apex Tier One           43.200          35.000              -19.100                     True
+9   HYD-013  North America         1  2022-10-01        Nexon Motor Group  Crestline Manufacturing           42.100          22.800              -45.900                     True
+10  HYD-055   Asia Pacific         1  2022-09-01          Orion Driveline        Helios Auto Parts           22.900          35.900               56.700                     True
+11  HYD-059          India         1  2024-10-01  Crestline Manufacturing             Vantara Auto           14.700          31.500              114.800                     True
+12  PMP-015         Europe         1  2025-04-01  Crestline Manufacturing            Apex Tier One           83.500          58.400              -30.100                     True
+13  PMP-032         Europe         1  2023-09-01       Solaris Automotive    Quantum Drive Systems           53.900          66.900               24.100                     True
+14  PMP-047  North America         1  2023-01-01             Vantara Auto       Solaris Automotive          101.200          53.000              -47.600                     True
+15  PMP-074  Latin America         1  2023-12-01          Orion Driveline            Apex Tier One           38.000          52.300               37.700                     True
+16  PTC-034          India         1  2024-05-01        Nexon Motor Group        Meridian Assembly           63.800          52.400              -17.800                     True
+17  PTC-050         Europe         1  2025-05-01        Helios Auto Parts    Quantum Drive Systems           40.000          24.700              -38.300                     True
+18  THM-003  Latin America         1  2025-01-01        Meridian Assembly       Solaris Automotive           12.700          18.700               47.400                     True
+19  THM-017         Europe         1  2023-01-01       Solaris Automotive        Nexon Motor Group           30.900          47.900               55.000                     True
+20  THM-020          India         1  2025-01-01          Orion Driveline  Crestline Manufacturing           84.200          63.400              -24.700                     True
+21  THM-026  Latin America         1  2023-05-01             Vantara Auto    Quantum Drive Systems           61.800          99.500               60.900                     True
+22  THM-047          India         1  2025-01-01            Apex Tier One        Helios Auto Parts           32.700          55.800               70.700                     True
+Series with a customer switch: 23 | test customer equals latest: {True: 23}
+Median change of the 12-month mean after the switch: 36.0%
+
+
+######## cell 68 (code #29) first line: pp = cm[cm["y"] > 0][SERIES + ["mi", "Date"]]
+Series compared: 2765 | cycle changed: 92 (3.3%)
+
+cycle_2023_2026     1    2    3   All
+cycle_2019_2022                      
+1                2223    6    3  2232
+2                  65  249    0   314
+3                  18    0  201   219
+All              2306  255  204  2765
+
+######## cell 70 (code #30) first line: def lvl(mask, a, b):
+MEA mean monthly demand by year: {2022: 7143.0, 2023: 11262.0, 2024: 13048.0, 2025: 13002.0, 2026: 13039.0}
+MEA mean monthly demand by quarter, 2022 to 2023: {'2022Q1': 3273.0, '2022Q2': 5841.0, '2022Q3': 8417.0, '2022Q4': 11043.0, '2023Q1': 10524.0, '2023Q2': 10765.0, '2023Q3': 11762.0, '2023Q4': 11995.0}
+MEA series starting 2022-01: 458
+         Scope_Type                 Scope_Value     Scope_Customer Scope_Region
+Event_ID                                                                       
+EV-038     Customer  Nexon Motor Group | Europe  Nexon Motor Group       Europe
+EV-039      Channel                      Export               None         None
+EV-052     Customer   Helios Auto Parts | India  Helios Auto Parts        India
+
+    event                   group      before  during_or_after  change_pct
+0  EV-052    Helios India (scope)   3,274.200        3,974.900      21.400
+1  EV-052    Helios other regions  12,637.000       12,125.400      -4.000
+2  EV-052   Other customers India  22,873.000       22,159.500      -3.100
+3  EV-038    Nexon Europe (scope)   2,427.200          570.500     -76.500
+4  EV-038  Other customers Europe  20,797.800       23,525.500      13.100
+5  EV-039          Export (scope)  15,157.000       14,165.700      -6.500
+6  EV-039   Export Europe and MEA   7,604.500        6,756.700     -11.100
+7  EV-039          Other channels 120,289.200      116,430.000      -3.200
+
+######## cell 73 (code #31) first line: flags = ["Was_Negative", "Likely_Zero_Order", "Is_ERP_Migration", "Possible_Constraint", "Is_Stockout", "Backorder_Adjusted",
+series_profile: (3093, 34) | SB_Class: {'smooth': 2198, 'intermittent': 744, 'erratic': 102, 'lumpy': 39, 'no_history': 10}
+
+Files in reports/eda/:
+  intermittency_by_series.csv: 3,083 rows
+  launch_curves.csv: 366 rows
+  macro_best_lag.csv: 56 rows
+  macro_lag_correlations.csv: 392 rows
+  powertrain_trend.csv: 171 rows
+  seasonal_index_family_region.csv: 504 rows
+  seasonal_index_region.csv: 72 rows
+
+
+######## cell 75 (code #32) first line: it = pd.read_csv(OUT + "intermittency_by_series.csv")
+All checks passed.
+

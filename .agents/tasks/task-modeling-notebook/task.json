@@ -1,0 +1,7 @@
+{
+  "task_id": "task-modeling-notebook",
+  "task_description": "Create notebooks/05_modeling.ipynb, a fully executed, well-documented modeling notebook (Purpose/Result markdown before every code cell, 04_features style, no em/en dashes): rolling-origin 19-month backtest harness with WAPE and bias by family, region, horizon and demand class; seasonal naive and 12-month mean baselines; Croston/SBA/TSB on intermittent and lumpy series; a global LightGBM direct multi-horizon model with the experiments handed over from 03/04; cold start, EOL, Orion shutdown and dormant rules; P10/P50/P90; hierarchy-consistent integer forecasts; outputs/submission.csv in test.csv order; reports/modeling/ tables; and a final summary of the finalized model for the pipeline step.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

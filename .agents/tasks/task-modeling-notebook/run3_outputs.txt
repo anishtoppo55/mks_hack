@@ -1,0 +1,412 @@
+
+######## cell 2 (code #0) first line: import os
+lightgbm 4.7.0 | numpy 2.2.6 | pandas 2.3.3
+Backtest folds: ['2023-03', '2023-09', '2024-03'] | holdout fold: 2025-03
+
+
+######## cell 4 (code #1) first line: tr = pd.read_parquet(DATA + "features_train.parquet")
+features_train: 1,040,076 rows x 94 columns, 301 MB, 22 origins 2021-06 to 2026-09
+features_test: 58,219 rows x 89 columns, origin 2026-10
+Columns per group: {'calendar': 3, 'event': 13, 'history': 23, 'intermittency': 9, 'key': 5, 'lifecycle': 11, 'macro': 13, 'seasonal': 6, 'static': 6, 'target': 5}
+Model features: 85 (8 categorical: Product_Family, Business_Unit, Size_Class, Powertrain_Application, Sales_Channel, Customer_Name, SB_Class_24, Region)
+dtypes: {'float32': 60, 'int8': 23, 'category': 9, 'datetime64[ns]': 2}
+
+
+######## cell 6 (code #2) first line: def wape(a, f):
+             role  train_rows  train_origins last_train_date  score_rows  excluded_rows             targets   actual_units
+fold                                                                                                                      
+2023-03  backtest      217222              7         2023-03       55210            460  2023-04 to 2024-10 2,581,652.0000
+2023-09  backtest      324117              9         2023-09       56343            220  2023-10 to 2025-04 2,686,411.0000
+2024-03  backtest      435381             11         2024-03       56937            217  2024-04 to 2025-10 2,741,414.0000
+2025-03   holdout      661752             15         2025-03       57614            232  2025-04 to 2026-10 2,687,388.0000
+Assert passed: no training row of any fold has Date > fold origin.
+Scored rows over the 4 folds: 226,104 (10,696,865 units); backtest folds 168,490
+
+
+######## cell 8 (code #3) first line: bt["f_snaive"] = bt["y_same_month"].fillna(bt["roll_mean_12"]).fillna(0).astype(np.float32)
+WAPE per fold:
+
+          2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive   0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
+f_ma12     0.5186   0.5124   0.5029   0.5094           0.5112      0.5107
+Bias per fold:
+
+          2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive  -0.0876  -0.0882  -0.0858   0.0416          -0.0872     -0.0548
+f_ma12    -0.0860  -0.0847  -0.0912   0.0407          -0.0873     -0.0552
+Seasonal naive fallbacks: y_same_month missing on 12,956 rows, roll_mean_12 also missing on 4,695
+Pooled WAPE (all 4 folds) by horizon bucket:
+
+          f_snaive  f_ma12
+h_bucket                  
+1-3         0.3752  0.4783
+4-6         0.3830  0.5225
+7-12        0.3803  0.5174
+13-19       0.3928  0.5137
+Pooled WAPE (all 4 folds) by family:
+
+                          f_snaive  f_ma12
+Product_Family                            
+Brake & Safety Systems      0.3691  0.4820
+Chassis & Structural        0.3787  0.4885
+Electrical Assemblies       0.4257  0.5387
+Hydraulic Systems           0.4089  0.5568
+Powertrain Components       0.3726  0.5026
+Precision Machined Parts    0.3815  0.5125
+Thermal Management          0.3780  0.5178
+
+######## cell 11 (code #4) first line: cm = pd.read_parquet(DATA + "clean_monthly.parquet", columns=["Date", "SKU_ID", "Region", "Product_Family", "Units_Demand",
+               WAPE_backtest          bias_backtest         
+variant                 flat seasonal          flat seasonal
+method  alpha                                               
+croston 0.1000        1.0144   1.0039       -0.0993  -0.0942
+        0.2000        1.0138   1.0035       -0.0893  -0.0842
+        0.3000        1.0144   1.0043       -0.0876  -0.0826
+sba     0.1000        1.0093   0.9990       -0.1444  -0.1395
+        0.2000        1.0046   0.9948       -0.1803  -0.1758
+        0.3000        1.0016   0.9923       -0.2244  -0.2202
+tsb     0.1000        1.0089   0.9991       -0.1397  -0.1348
+        0.2000        1.0159   1.0060       -0.1045  -0.0995
+        0.3000        1.0214   1.0115       -0.1007  -0.0958
+Chosen per method on the backtest folds: {'croston': (0.2, 'seasonal'), 'sba': (0.3, 'seasonal'), 'tsb': (0.1, 'seasonal')} | computed in 1.0s
+Intermittent and lumpy rows, WAPE per fold:
+
+           2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive    0.4047   0.3825   0.3654   0.3557           0.3836      0.3765
+f_ma12      1.0160   1.0169   1.0137   1.0544           1.0155      1.0254
+f_croston   1.0049   1.0034   1.0024   1.0327           1.0035      1.0109
+f_sba       0.9907   0.9937   0.9925   1.0175           0.9923      0.9987
+f_tsb       1.0010   0.9981   0.9983   1.0236           0.9991      1.0053
+Intermittent and lumpy rows, bias per fold:
+
+           2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive   -0.0617  -0.0766  -0.1020   0.0434          -0.0807     -0.0492
+f_ma12     -0.0599  -0.0750  -0.1082   0.0445          -0.0818     -0.0497
+f_croston  -0.0524  -0.0896  -0.1080   0.0152          -0.0842     -0.0590
+f_sba      -0.1945  -0.2228  -0.2411  -0.1193          -0.2202     -0.1946
+f_tsb      -0.1101  -0.1429  -0.1496  -0.0560          -0.1348     -0.1148
+Pooled WAPE over all 4 folds by class (erratic shown as a side table):
+
+              f_snaive  f_ma12  f_croston  f_sba  f_tsb
+SB_Class_24                                            
+erratic         0.5620  0.3972     0.3858 0.3753 0.3812
+intermittent    0.3677  1.0265     1.0127 1.0005 1.0072
+lumpy           0.6538  0.9904     0.9560 0.9410 0.9459
+Why flat methods struggle here: 50.6% of intermittent and lumpy target months have an order (a flat forecast of the right level then gives WAPE near 2 x (1 - 0.51) = 0.99); order vs no-order matches the same month a year earlier on 99.4% of these rows | mean actual 48.6, mean TSB forecast 43.1
+
+
+######## cell 14 (code #5) first line: BASE_PARAMS = dict(learning_rate=0.1, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8,
+                  WAPE_pooled_backtest  bias_pooled_backtest  2023-03  2023-09  2024-03
+objective rounds                                                                       
+tweedie   100                   0.2926               -0.0628   0.3041   0.2955   0.2788
+          150                   0.2930               -0.0609   0.3052   0.2954   0.2790
+          200                   0.2933               -0.0596   0.3061   0.2953   0.2792
+          250                   0.2936               -0.0577   0.3067   0.2953   0.2795
+          300                   0.2939               -0.0571   0.3068   0.2959   0.2799
+poisson   100                   0.2955               -0.0608   0.3064   0.2991   0.2818
+          150                   0.2930               -0.0599   0.3044   0.2960   0.2794
+          200                   0.2926               -0.0583   0.3046   0.2953   0.2786
+          250                   0.2923               -0.0566   0.3046   0.2949   0.2782
+          300                   0.2922               -0.0562   0.3045   0.2947   0.2780
+l2_log1p  100                   0.3009               -0.1339   0.3117   0.3062   0.2856
+          150                   0.2995               -0.1278   0.3110   0.3040   0.2843
+          200                   0.2992               -0.1241   0.3106   0.3035   0.2841
+          250                   0.2987               -0.1187   0.3099   0.3031   0.2837
+          300                   0.2988               -0.1171   0.3100   0.3037   0.2836
+Chosen: objective poisson, 300 rounds (pooled backtest WAPE 0.2922, bias -0.0562) | 9 fits in 525s
+
+<Figure size 900x400 with 1 Axes>
+
+######## cell 17 (code #6) first line: out, booster_ho = fit_predict(HOLDOUT, FEATURES, OBJ, ROUNDS)
+WAPE per fold:
+
+          2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive   0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
+f_ma12     0.5186   0.5124   0.5029   0.5094           0.5112      0.5107
+f_gbm      0.3045   0.2947   0.2780   0.2940           0.2922      0.2926
+Bias per fold:
+
+          2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive  -0.0876  -0.0882  -0.0858   0.0416          -0.0872     -0.0548
+f_ma12    -0.0860  -0.0847  -0.0912   0.0407          -0.0873     -0.0552
+f_gbm     -0.0473  -0.0756  -0.0456   0.0649          -0.0562     -0.0258
+                        gain share
+y_same_month_mean2          0.5478
+nz_mean_12                  0.2130
+y_same_month                0.0884
+Powertrain_Application      0.0127
+Product_Family              0.0087
+family_lead_macro           0.0076
+series_age                  0.0074
+Customer_Name               0.0073
+level_si_3                  0.0070
+zero_share_24               0.0069
+months_since_launch         0.0058
+Total_Demand                0.0054
+roll_max_12                 0.0051
+yoy_12                      0.0046
+phase_on                    0.0046
+Holdout fit: 661,752 training rows in 105.9s | features with zero gain: 8
+
+
+######## cell 19 (code #7) first line: EXPERIMENTS = []
+                 WAPE    bias    rows                                               decision
+variant                                                                                     
+mask (default) 0.2922 -0.0562  168490     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+x1.28 uplift   0.2923 -0.0616  168490  dropped (WAPE 0.2923 vs default 0.2922, diff +0.0001)
+Electrical Assemblies rows only: mask 0.3091 (bias -0.0784), uplift 0.3091 (bias -0.0952) | 184s
+
+
+######## cell 22 (code #8) first line: t0 = time.time()
+                            WAPE    bias    rows                                               decision
+variant                                                                                                
+all macro (default)       0.2922 -0.0562  168490     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+no macro                  0.2952 -0.0441  168490  dropped (WAPE 0.2952 vs default 0.2922, diff +0.0031)
+macro without family lead 0.2925 -0.0597  168490  dropped (WAPE 0.2925 vs default 0.2922, diff +0.0003)
+Pooled backtest WAPE by family:
+
+                          f_gbm  f_gbm_nomacro  f_gbm_nolead
+Product_Family                                              
+Brake & Safety Systems   0.2889         0.2970        0.2864
+Chassis & Structural     0.2937         0.2928        0.2937
+Electrical Assemblies    0.3091         0.3180        0.3136
+Hydraulic Systems        0.2956         0.3090        0.3012
+Powertrain Components    0.2816         0.2817        0.2803
+Precision Machined Parts 0.2909         0.2916        0.2911
+Thermal Management       0.2915         0.2859        0.2900
+6 fits in 347s
+
+
+######## cell 25 (code #9) first line: t0 = time.time()
+                     WAPE    bias    rows                                               decision
+variant                                                                                         
+year off (default) 0.2922 -0.0562  168490     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+year on            0.2921 -0.0577  168490  dropped (WAPE 0.2921 vs default 0.2922, diff -0.0001)
+Pooled backtest WAPE by horizon bucket:
+
+          f_gbm  f_gbm_year
+h_bucket                   
+1-3      0.2752      0.2746
+4-6      0.2875      0.2869
+7-12     0.2893      0.2894
+13-19    0.3031      0.3033
+3 fits in 180s
+
+
+######## cell 28 (code #10) first line: t0 = time.time()
+                       WAPE    bias   rows                                               decision
+variant                                                                                          
+ramadan on (default) 0.3673 -0.0366  28506     kept (WAPE 0.3673 vs default 0.3673, diff +0.0000)
+ramadan off          0.3679 -0.0362  28506  dropped (WAPE 0.3679 vs default 0.3673, diff +0.0006)
+MEA rows with ramadan_share > 0.3: 2,499 | WAPE on, off: 0.3794, 0.3997 | bias on, off: -0.0364, +0.0311
+All rows WAPE on, off: 0.2922, 0.2923 | 174s
+
+
+######## cell 31 (code #11) first line: pt_map = pd.read_parquet(DATA + "sku_master_clean.parquet", columns=["SKU_ID", "Powertrain_Application"]).set_index("SKU_ID")["Powertrain_Application"]
+Chassis & Structural ICE trend ratio per fold: {'2023-03': 0.963, '2023-09': 1.2, '2024-03': 0.987, '2025-03': 0.896}
+
+                      WAPE   bias  rows                                               decision
+variant                                                                                       
+no trend (default)  0.2827 0.0118  1641     kept (WAPE 0.2827 vs default 0.2827, diff +0.0000)
+full trend r^(h/12) 0.3044 0.0528  1641  dropped (WAPE 0.3044 vs default 0.2827, diff +0.0217)
+half trend r^(h/24) 0.2903 0.0309  1641  dropped (WAPE 0.2903 vs default 0.2827, diff +0.0076)
+Holdout check on the same rows: {'f_gbm': 'WAPE 0.2956, bias +0.0093', 'f_gbm_trend': 'WAPE 0.2996, bias -0.0774', 'f_gbm_trend_half': 'WAPE 0.2946, bias -0.0353'}
+
+                                      f_gbm  f_gbm_trend  f_gbm_trend_half         actual  bias_gbm
+fp                                                                                                 
+Brake & Safety Systems | Universal   0.2856       0.3019            0.2895 1,379,246.0000   -0.0140
+Chassis & Structural | Universal     0.2881       0.2982            0.2894   974,980.0000   -0.0806
+Hydraulic Systems | Universal        0.2952       0.3195            0.3044   957,773.0000   -0.0755
+Precision Machined Parts | Universal 0.2842       0.2839            0.2839   881,435.0000   -0.0217
+Thermal Management | Universal       0.2797       0.2909            0.2835   763,695.0000   -0.1182
+Powertrain Components | Universal    0.2697       0.2786            0.2729   734,276.0000    0.0172
+Electrical Assemblies | Universal    0.2852       0.2982            0.2887   488,829.0000   -0.0484
+Precision Machined Parts | ICE       0.2794       0.2994            0.2852   313,840.0000   -0.0425
+Powertrain Components | ICE          0.2930       0.2853            0.2855   309,221.0000    0.0576
+Thermal Management | ICE             0.2768       0.2949            0.2821   294,194.0000   -0.0712
+Electrical Assemblies | EV           0.3756       0.3547            0.3602   187,545.0000   -0.2011
+Thermal Management | EV              0.3728       0.3421            0.3531   164,817.0000   -0.2460
+Chassis & Structural | EV            0.3416       0.3269            0.3290   131,525.0000   -0.1606
+Electrical Assemblies | ICE          0.3022       0.3233            0.3046   119,873.0000   -0.0088
+Precision Machined Parts | EV        0.3755       0.3390            0.3527   112,483.0000   -0.2239
+Chassis & Structural | ICE           0.2827       0.3044            0.2903    73,089.0000    0.0118
+Brake & Safety Systems | EV          0.3638       0.3438            0.3477    62,096.0000   -0.1723
+Powertrain Components | EV           0.3753       0.3730            0.3679    55,795.0000   -0.1461
+Hydraulic Systems | ICE              0.3852       0.3617            0.3702     4,765.0000    0.0554
+
+######## cell 34 (code #12) first line: feats_final = list(FEATURES)
+{'objective': 'poisson', 'params': {'learning_rate': 0.1, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.8, 'bagging_fraction': 0.8, 'bagging_freq': 1, 'lambda_l2': 1.0, 'max_bin': 127, 'seed': 0, 'num_threads': 8, 'deterministic': True, 'force_col_wise': True, 'verbose': -1, 'objective': 'poisson'}, 'rounds': 300, 'uplift': False, 'trend_chassis_ice': None}
+Features: 85 | dropped from the 04 list: ['year']
+
+             2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive      0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
+f_ma12        0.5186   0.5124   0.5029   0.5094           0.5112      0.5107
+f_gbm         0.3045   0.2947   0.2780   0.2940           0.2922      0.2926
+f_gbm_final   0.3045   0.2947   0.2780   0.2940           0.2922      0.2926
+
+######## cell 36 (code #13) first line: bt["f_zero"] = np.float32(0.0)
+too_few_orders: 852 backtest rows, 27,056 units, 132 holdout rows
+
+                           WAPE    bias  rows                                               decision
+variant                                                                                             
+model forecast (default) 0.7776 -0.1190   852     kept (WAPE 0.7776 vs default 0.7776, diff +0.0000)
+zero forecast            1.0000 -1.0000   852  dropped (WAPE 1.0000 vs default 0.7776, diff +0.2224)
+  holdout: {'f_gbm_final': 'WAPE 0.8184, bias -0.2236', 'f_zero': 'WAPE 1.0000, bias -1.0000'}
+Dormant rows per origin in the training table: {'2021-06': 57, '2021-09': 38, '2021-12': 57, '2022-03': 57, '2022-06': 57, '2022-09': 19, '2025-09': 13, '2025-12': 30, '2026-03': 35, '2026-06': 64, '2026-09': 16}
+
+dormant rows at origins 2025-09 to 2026-09: 158 rows of 16 series, actual 0 units, model forecast 9,134.0 units | absolute error model 9,134.0, zero 0.0
+
+                          rows  actual                                                              decision
+variant                                                                                                     
+model forecast (default)   158  0.0000  dropped (absolute error 9,134.0 units, forecast 9,134.0 vs actual 0)
+zero forecast              158  0.0000             kept (absolute error 0.0 units, forecast 0.0 vs actual 0)
+Zero rules kept: {'too_few_orders': False, 'dormant': True}
+
+
+######## cell 39 (code #14) first line: wn = cm.loc[cm["Was_Negative"], ["Date", "SKU_ID", "Region"]].assign(wn=1)
+                          WAPE    bias    rows         actual                                      decision
+variant                                                                                                    
+included (abs, default) 0.2922 -0.0562  168490 8,009,477.0000                    kept abs as in 02_cleaning
+excluded (mask)         0.2922 -0.0562  168141 7,990,820.0000  not used: changes the score by +0.00002 only
+Was_Negative target cells in the scored rows: 472 (backtest 349), 25,215 units = 0.24% of scored units; WAPE on these cells 0.2926
+THM-044 Latin America: 0 training rows target 2021-03 (the first origin is 2021-06); its history features hide the order at origins 2021-06 to 2023-02 (133 rows); scored rows 76, WAPE 0.5023, bias -0.1203, series mean demand 48.7
+
+
+######## cell 42 (code #15) first line: CLASS_METHOD = {}
+intermittent: 38,685 backtest rows, 1,923,022 units
+
+                  WAPE    bias   rows                                               decision
+variant                                                                                     
+GBM (default)   0.3019 -0.0828  38685     kept (WAPE 0.3019 vs default 0.3019, diff +0.0000)
+Croston         1.0055 -0.0871  38685  dropped (WAPE 1.0055 vs default 0.3019, diff +0.7036)
+SBA             0.9944 -0.2238  38685  dropped (WAPE 0.9944 vs default 0.3019, diff +0.6925)
+TSB             1.0011 -0.1364  38685  dropped (WAPE 1.0011 vs default 0.3019, diff +0.6992)
+blend GBM + sba 0.5892 -0.1533  38685  dropped (WAPE 0.5892 vs default 0.3019, diff +0.2873)
+  holdout WAPE: {'GBM (default)': 0.2937, 'Croston': 1.0334, 'SBA': 1.0184, 'TSB': 1.0248, 'blend GBM + sba': 0.5605}
+lumpy: 1,982 backtest rows, 69,660 units
+
+                  WAPE    bias  rows                                               decision
+variant                                                                                    
+GBM (default)   0.3747 -0.0210  1982     kept (WAPE 0.3747 vs default 0.3747, diff +0.0000)
+Croston         0.9496 -0.0048  1982  dropped (WAPE 0.9496 vs default 0.3747, diff +0.5749)
+SBA             0.9363 -0.1189  1982  dropped (WAPE 0.9363 vs default 0.3747, diff +0.5616)
+TSB             0.9430 -0.0912  1982  dropped (WAPE 0.9430 vs default 0.3747, diff +0.5683)
+blend GBM + sba 0.5902 -0.0699  1982  dropped (WAPE 0.5902 vs default 0.3747, diff +0.2155)
+  holdout WAPE: {'GBM (default)': 0.3311, 'Croston': 0.993, 'SBA': 0.9679, 'TSB': 0.9626, 'blend GBM + sba': 0.5841}
+Method per class: {'intermittent': 'f_gbm_final', 'lumpy': 'f_gbm_final'}
+
+
+######## cell 45 (code #16) first line: bt["f_final"] = bt["f_gbm_final"]
+                      WAPE    bias    rows                                                                        decision
+variant                                                                                                                   
+unrounded           0.2922 -0.0562  168490                                                        reference (model output)
+rounded to integers 0.2918 -0.0566  168490  kept: the submission must be integers; plain rounding changes WAPE by -0.00039
+Rows rounded down to 0: 28,629 (12.7%), their actual units 10,526
+WAPE per fold:
+
+               2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive        0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
+f_ma12          0.5186   0.5124   0.5029   0.5094           0.5112      0.5107
+f_croston       0.5048   0.5068   0.4946   0.4973           0.5020      0.5008
+f_sba           0.5166   0.5245   0.5117   0.4930           0.5176      0.5114
+f_tsb           0.5154   0.5087   0.4987   0.4900           0.5074      0.5031
+f_gbm           0.3045   0.2947   0.2780   0.2940           0.2922      0.2926
+f_final         0.3045   0.2947   0.2780   0.2940           0.2922      0.2926
+f_final_round   0.3041   0.2943   0.2776   0.2936           0.2918      0.2922
+Bias per fold:
+
+               2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
+f_snaive       -0.0876  -0.0882  -0.0858   0.0416          -0.0872     -0.0548
+f_ma12         -0.0860  -0.0847  -0.0912   0.0407          -0.0873     -0.0552
+f_croston      -0.0770  -0.0960  -0.0890   0.0356          -0.0875     -0.0565
+f_sba          -0.2139  -0.2282  -0.2210  -0.1111          -0.2212     -0.1935
+f_tsb          -0.0925  -0.1170  -0.1057  -0.0009          -0.1052     -0.0790
+f_gbm          -0.0473  -0.0756  -0.0456   0.0649          -0.0562     -0.0258
+f_final        -0.0473  -0.0756  -0.0456   0.0649          -0.0562     -0.0258
+f_final_round  -0.0476  -0.0760  -0.0460   0.0645          -0.0566     -0.0261
+
+######## cell 48 (code #17) first line: LOSSES = {}
+                          f_final  f_snaive  f_ma12  bias_final         actual  final_loses
+Product_Family                                                                             
+Brake & Safety Systems     0.2818    0.3691  0.4820     -0.0118 1,945,102.0000        False
+Chassis & Structural       0.2930    0.3787  0.4885     -0.0511 1,596,221.0000        False
+Electrical Assemblies      0.3185    0.4257  0.5387     -0.0275 1,061,187.0000        False
+Hydraulic Systems          0.2957    0.4089  0.5568     -0.0386 1,279,579.0000        False
+Powertrain Components      0.2883    0.3726  0.5026      0.0403 1,453,587.0000        False
+Precision Machined Parts   0.2931    0.3815  0.5125     -0.0114 1,724,967.0000        False
+Thermal Management         0.2891    0.3780  0.5178     -0.0806 1,636,222.0000        False
+                      f_final  f_snaive  f_ma12  bias_final         actual  final_loses
+Region                                                                                 
+Asia Pacific           0.2783    0.3679  0.5030     -0.0225 1,972,922.0000        False
+Europe                 0.2676    0.3512  0.5262     -0.0320 2,033,256.0000        False
+India                  0.3062    0.3928  0.5095     -0.0253 1,935,661.0000        False
+Latin America          0.3180    0.4262  0.5174     -0.0340 1,744,744.0000        False
+Middle East & Africa   0.3672    0.4788  0.5544     -0.0071   976,670.0000        False
+North America          0.2610    0.3463  0.4773     -0.0252 2,033,612.0000        False
+          f_final  f_snaive  f_ma12  bias_final         actual  final_loses
+h_bucket                                                                   
+1-3        0.2703    0.3752  0.4783      0.0074 1,647,807.0000        False
+4-6        0.2868    0.3830  0.5225      0.0032 1,615,713.0000        False
+7-12       0.2931    0.3803  0.5174     -0.0146 3,320,058.0000        False
+13-19      0.3034    0.3928  0.5137     -0.0595 4,113,287.0000        False
+                f_final  f_snaive  f_ma12  bias_final         actual  final_loses
+SB_Class_24                                                                      
+smooth           0.2809    0.3677  0.3232     -0.0161 7,566,852.0000        False
+erratic          0.2967    0.5620  0.3972     -0.0190   295,660.0000        False
+intermittent     0.2998    0.3677  1.0265     -0.0487 2,588,925.0000        False
+lumpy            0.3682    0.6538  0.9904     -0.0115    81,827.0000        False
+too_few_orders   0.7847    0.9352  0.9487     -0.1371    32,709.0000        False
+no_history       0.6497    1.0000  1.0000     -0.1269   130,892.0000        False
+Groups where a baseline beats the final candidate: {'Product_Family': [], 'Region': [], 'h_bucket': [], 'SB_Class_24': []}
+Horizons where a baseline beats the final candidate: [] | final WAPE from 0.2643 (h = 1) to 0.3164 (h = 16)
+Customers where a baseline beats the final candidate: []
+
+Absolute bias per fold (final vs best baseline): {'2023-03': '0.0473 vs 0.0860', '2023-09': '0.0756 vs 0.0847', '2024-03': '0.0456 vs 0.0858', '2025-03': '0.0649 vs 0.0407'}
+
+
+######## cell 50 (code #18) first line: plot_models = {"f_snaive": "seasonal naive", "f_ma12": "12-month mean", "f_tsb": "TSB", "f_gbm": "GBM", "f_final": "final candidate"}
+<Figure size 1100x450 with 1 Axes>
+<Figure size 1200x450 with 1 Axes>
+<Figure size 1200x450 with 1 Axes>
+Holdout monthly totals: actual 121,018 to 163,631 | final forecast 131,469 to 172,725 | largest monthly miss 15,175 units in 2026-01
+
+
+######## cell 52 (code #19) first line: MODELS = ["f_snaive", "f_ma12", "f_croston", "f_sba", "f_tsb", "f_gbm_tweedie", "f_gbm_poisson", "f_gbm_l2_log1p", "f_gbm",
+backtest_metrics.csv: 2,838 rows, 12 models, levels ['overall', 'Product_Family', 'Region', 'h', 'h_bucket', 'SB_Class_24']
+experiments.csv: 31 rows, 12 experiments | gbm_fits.csv: 25 fits, 1515s of LightGBM in total
+backtest_predictions.parquet: 226,104 rows x 26 columns, 11.61 MB
+
+                            experiment                    variant   WAPE    bias                                                                               decision
+0              (a) Possible_Constraint             mask (default) 0.2922 -0.0562                                     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+1              (a) Possible_Constraint               x1.28 uplift 0.2923 -0.0616                                  dropped (WAPE 0.2923 vs default 0.2922, diff +0.0001)
+2                   (b) macro features        all macro (default) 0.2922 -0.0562                                     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+3                   (b) macro features                   no macro 0.2952 -0.0441                                  dropped (WAPE 0.2952 vs default 0.2922, diff +0.0031)
+4                   (b) macro features  macro without family lead 0.2925 -0.0597                                  dropped (WAPE 0.2925 vs default 0.2922, diff +0.0003)
+5                     (c) year feature         year off (default) 0.2922 -0.0562                                     kept (WAPE 0.2922 vs default 0.2922, diff +0.0000)
+6                     (c) year feature                    year on 0.2921 -0.0577                                  dropped (WAPE 0.2921 vs default 0.2922, diff -0.0001)
+7                    (d) ramadan_share       ramadan on (default) 0.3673 -0.0366                                     kept (WAPE 0.3673 vs default 0.3673, diff +0.0000)
+8                    (d) ramadan_share                ramadan off 0.3679 -0.0362                                  dropped (WAPE 0.3679 vs default 0.3673, diff +0.0006)
+9   (e) Chassis & Structural ICE trend         no trend (default) 0.2827  0.0118                                     kept (WAPE 0.2827 vs default 0.2827, diff +0.0000)
+10  (e) Chassis & Structural ICE trend        full trend r^(h/12) 0.3044  0.0528                                  dropped (WAPE 0.3044 vs default 0.2827, diff +0.0217)
+11  (e) Chassis & Structural ICE trend        half trend r^(h/24) 0.2903  0.0309                                  dropped (WAPE 0.2903 vs default 0.2827, diff +0.0076)
+12             (f) too_few_orders rule   model forecast (default) 0.7776 -0.1190                                     kept (WAPE 0.7776 vs default 0.7776, diff +0.0000)
+13             (f) too_few_orders rule              zero forecast 1.0000 -1.0000                                  dropped (WAPE 1.0000 vs default 0.7776, diff +0.2224)
+14                    (f) dormant rule   model forecast (default)    NaN     NaN                   dropped (absolute error 9,134.0 units, forecast 9,134.0 vs actual 0)
+15                    (f) dormant rule              zero forecast    NaN     NaN                              kept (absolute error 0.0 units, forecast 0.0 vs actual 0)
+16            (g) Was_Negative scoring    included (abs, default) 0.2922 -0.0562                                                             kept abs as in 02_cleaning
+17            (g) Was_Negative scoring            excluded (mask) 0.2922 -0.0562                                           not used: changes the score by +0.00002 only
+18           (g) THM-044 one-off order    exclude (02/04 default) 0.5023 -0.1203  kept exclude: no scored target is 2021-03 and the cap variant would need a 04 rebuild
+19         (h) method for intermittent              GBM (default) 0.3019 -0.0828                                     kept (WAPE 0.3019 vs default 0.3019, diff +0.0000)
+20         (h) method for intermittent                    Croston 1.0055 -0.0871                                  dropped (WAPE 1.0055 vs default 0.3019, diff +0.7036)
+21         (h) method for intermittent                        SBA 0.9944 -0.2238                                  dropped (WAPE 0.9944 vs default 0.3019, diff +0.6925)
+22         (h) method for intermittent                        TSB 1.0011 -0.1364                                  dropped (WAPE 1.0011 vs default 0.3019, diff +0.6992)
+23         (h) method for intermittent            blend GBM + sba 0.5892 -0.1533                                  dropped (WAPE 0.5892 vs default 0.3019, diff +0.2873)
+24                (h) method for lumpy              GBM (default) 0.3747 -0.0210                                     kept (WAPE 0.3747 vs default 0.3747, diff +0.0000)
+25                (h) method for lumpy                    Croston 0.9496 -0.0048                                  dropped (WAPE 0.9496 vs default 0.3747, diff +0.5749)
+26                (h) method for lumpy                        SBA 0.9363 -0.1189                                  dropped (WAPE 0.9363 vs default 0.3747, diff +0.5616)
+27                (h) method for lumpy                        TSB 0.9430 -0.0912                                  dropped (WAPE 0.9430 vs default 0.3747, diff +0.5683)
+28                (h) method for lumpy            blend GBM + sba 0.5902 -0.0699                                  dropped (WAPE 0.5902 vs default 0.3747, diff +0.2155)
+29                (i) integer rounding                  unrounded 0.2922 -0.0562                                                               reference (model output)
+30                (i) integer rounding        rounded to integers 0.2918 -0.0566         kept: the submission must be integers; plain rounding changes WAPE by -0.00039
+Notebook runtime so far: 25.5 minutes
+

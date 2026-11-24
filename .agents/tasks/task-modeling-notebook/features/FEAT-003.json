@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Second half of notebooks/05_modeling.ipynb: fit the finalized model on all training data, produce the test forecast with the special cases (cold start from predecessors, EOL zeros, Orion Driveline NA shutdown adjustment, dormant rule, no back-order carry-over), P10/P50/P90, hierarchy consistency, write outputs/submission.csv and outputs/forecast_quantiles.csv, a verifier, and the final summary of finalized model and settings for the pipeline step.",
+  "status": "pending",
+  "steps": [
+    "Read FEAT-002 findings and the Decision lines in .agents/tasks/task-modeling-notebook/results.py; extend build_modeling_notebook.py (same md()/code()/concl() pattern) after the experiment section.",
+    "Cold start cell: leave-one-pair-out on the 6 historical pairs (reports/eda/launch_curves.csv) comparing base_taper, base_plain and base_family_norm style bases (ramp x base x cold_split_share, see data/processed/cold_start_base.csv ramp_m1_3..ramp_m13_24 and the lifecycle columns cold_split_share, pred_taper in features_test). Pick the base by LOPO WAPE, record Decision. Also decide whether the GBM or the rule forecasts successor series and predecessor taper months (pred_taper about 0.6) and check family totals stay smooth around each launch.",
+    "Final fit cell: train the finalized LightGBM configuration (objective, features, mask/uplift choice, rounds from FEAT-002) on all training rows (Date <= 2026-10) and predict features_test.parquet (58,219 rows, test.csv order). Apply the per-class choice from FEAT-002 (Croston/SBA/TSB for the classes where it won, computed at origin 2026-10).",
+    "Special-case cell(s), each counted and printed: after_eol == 1 rows (156) set to 0; 10 cold-start series from the chosen rule; dormant rule from FEAT-002; Orion Driveline NA 2027-07/08 (orion_na_shutdown == 1, 124 rows): explicit multiplicative adjustment calibrated on historical shutdown dips in the data (e.g. NA retooling July or EU shutdown August effect on affected series, from clean_monthly) and documented with the factor used; confirm no 2026-11 add for the 178 back-ordered 2026-10 units; price changes 2027-01 +4.5% / 2028-01 +4.0% handled via existing features with no pre-buy bump (problem.md section 9) unless backtests said otherwise.",
+    "Quantiles cell: P10/P50/P90 via LightGBM quantile objective (alpha 0.1/0.5/0.9) or via backtest residual quantiles by horizon bucket and class (choose and justify; check empirical coverage on the backtest folds: share of actuals below P10 and below P90, and pinball loss). Enforce P10 <= P50 <= P90 and >= 0. The submitted point forecast is the model chosen on WAPE (state whether it is the P50 or the mean model; P50 column in the quantile file must equal the submission value).",
+    "Hierarchy cell: rows are SKU x Region, so family, region and total forecasts are bottom-up sums and consistent by construction; show the totals by family and region per year vs history (2024, 2025 actuals vs 2027 forecast) as a sanity check, and quantify the integer rounding effect on totals. Apply largest-remainder or plain rounding (decide, keep non-negative integers).",
+    "Submission cell: outputs/submission.csv with columns Date, SKU_ID, Region, Units_Sold_Forecast, Date as 'YYYY-MM' string, exactly the 58,219 rows of student_data/test.csv in the same order, non-negative int, no blanks; assert all of that in the notebook. outputs/forecast_quantiles.csv (or .parquet) with keys + P10, P50, P90 (+ Product_Family, Customer_Name, Sales_Channel for the dashboard). Chart: monthly total history 2019-01..2026-10 plus forecast 2026-11..2028-05 with P10-P90 band, and per-family panels.",
+    "Summary cell '## Summary for the pipeline step': finalized model (objective, hyperparameters, rounds, feature list or groups dropped, mask vs uplift, per-class method), special-case rules with counts, quantile method and coverage, backtest pooled WAPE/bias vs baselines and per family/horizon, output files list, and open risks. Real numbers only.",
+    "Write .agents/tasks/task-modeling-notebook/verify_modeling_notebook.py following verify_features_notebook.py: structure checks (title starts with '# 05 Modeling' and has Goal/Inputs/Outputs/How to read; Purpose/Result before every code cell; no Pending; no U+2014/U+2013 in markdown; all code executed; no error outputs; at least 4 images; last markdown is the summary), submission checks (row count, columns, keys and order == test.csv, ints >= 0, no NaN, matches sample_submission format), quantile file checks (monotone, P50 == submission), after_eol rows == 0, and an independent recomputation of pooled WAPE/bias for at least two models and one family from data/processed/backtest_predictions.parquet against reports/modeling/backtest_metrics.csv. Include a mutation-style sanity check where practical (e.g. confirm the WAPE recomputation would fail if forecasts were perturbed). Print OK at the end.",
+    "Fill results.py Result text with real numbers via dump_outputs.py, rebuild, re-execute, run all verifiers."
+  ],
+  "acceptance_criteria": [
+    "build_command executes notebooks/05_modeling.ipynb end to end without errors",
+    "outputs/submission.csv has 58,219 rows, columns Date,SKU_ID,Region,Units_Sold_Forecast, same keys and order as student_data/test.csv, non-negative integers, no blanks",
+    "outputs/forecast_quantiles.(csv|parquet) has P10 <= P50 <= P90, P50 equal to the submission, with backtest coverage reported in the notebook",
+    "The 156 after-EOL test rows are 0; the 10 cold-start series and the 124 Orion rows are handled by documented rules with the numbers shown",
+    "The final summary cell names the finalized model and settings with real backtest numbers",
+    "verify_modeling_notebook.py prints OK, and the features, EDA and cleaning verifiers still print OK"
+  ],
+  "verification": [
+    "Run build_command from context.json",
+    "Run test_command from context.json; all four verifiers print OK"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

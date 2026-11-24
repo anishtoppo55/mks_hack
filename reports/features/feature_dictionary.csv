@@ -1,0 +1,95 @@
+column,group,dtype,description,computed_from,leakage_safe
+Origin,key,datetime64[ns],forecast origin month (features use data up to and including it),key,not a feature
+Date,key,datetime64[ns],target month,key,not a feature
+SKU_ID,key,category,SKU,key,not a feature
+Region,key,category,region,key,not a feature
+h,key,int8,"months ahead, Date minus Origin (1..19)",key,not a feature
+y,target,float32,"target: Units_Demand with Likely_Zero_Order = 0, NaN if unknown",target (not a feature),not a feature
+y_pc_uplift,target,float32,"target, Possible_Constraint cells x1.28",target (not a feature),not a feature
+w_train,target,int8,"1 if y known and not COVID, one-off or Possible_Constraint (mask treatment)",target (not a feature),not a feature
+w_train_pc,target,int8,1 if y known and not COVID or one-off (uplift treatment),target (not a feature),not a feature
+Is_PC_target,target,int8,target cell is Possible_Constraint,target (not a feature),not a feature
+Product_Family,static,category,product family,static,yes
+Business_Unit,static,category,business unit,static,yes
+Size_Class,static,category,size class,static,yes
+Powertrain_Application,static,category,"EV, ICE or Universal",static,yes
+Sales_Channel,static,category,sales channel,static,yes
+Customer_Name,static,category,customer at the origin,static,yes
+lag_0,history,float32,y_hist at the origin month,origin history,yes
+lag_1,history,float32,y_hist 1 month before the origin,origin history,yes
+lag_2,history,float32,y_hist 2 months before the origin,origin history,yes
+lag_5,history,float32,y_hist 5 months before the origin,origin history,yes
+lag_11,history,float32,y_hist 11 months before the origin,origin history,yes
+roll_mean_3,history,float32,mean of y_hist over the last 3 months,origin history,yes
+roll_mean_6,history,float32,mean over the last 6 months,origin history,yes
+roll_mean_12,history,float32,mean over the last 12 months,origin history,yes
+roll_mean_24,history,float32,mean over the last 24 months,origin history,yes
+roll_median_6,history,float32,median over the last 6 months,origin history,yes
+roll_median_12,history,float32,median over the last 12 months,origin history,yes
+roll_std_12,history,float32,std over the last 12 months,origin history,yes
+roll_max_12,history,float32,max over the last 12 months,origin history,yes
+n_known_12,history,float32,known y_hist cells in the last 12 months (post-switch months only for switched series),origin history,yes
+nz_mean_12,history,float32,mean of non-zero months in the last 12 (order size),origin history,yes
+ewma_03,history,float32,"exponential level, alpha 0.3, known months to the origin",origin history,yes
+momentum_3_12,history,float32,roll_mean_3 / roll_mean_12,origin history,yes
+yoy_12,history,float32,roll_mean_12 / mean of the 12 months before,origin history,yes
+Total_Demand,history,float32,sum of y_hist to the origin,origin history,yes
+Last12_Demand,history,float32,sum of y_hist over the last 12 months,origin history,yes
+series_age,history,float32,months since the first known month,origin history,yes
+has_history,history,int8,any known y_hist to the origin,origin history,yes
+months_since_customer_switch,history,float32,target month minus the customer switch month (switch at or before the origin),origin history,yes
+zero_share_24,intermittency,float32,"share of zero months in the last 24, from the first order month",origin history,yes
+ADI_24,intermittency,float32,"average demand interval, last 24 months",origin history,yes
+CV2_24,intermittency,float32,"squared CV of non-zero sizes, last 24 months",origin history,yes
+SB_Class_24,intermittency,category,"Syntetos-Boylan class, last 24 months (too_few_orders: under 2 order months; no_history: no known month)",origin history,yes
+Order_Cycle_24,intermittency,float32,"modal gap between order months, last 24 months (1..12)",origin history,yes
+months_since_last_order,intermittency,float32,origin minus the last positive month,origin history,yes
+dormant,intermittency,int8,months_since_last_order >= 6,origin history,yes
+months_from_last_order_t,intermittency,float32,target month minus the last positive month,origin history,yes
+phase_on,intermittency,int8,months_from_last_order_t is a multiple of Order_Cycle_24,origin history,yes
+si_region_t,seasonal,float32,"region seasonal index of the target month, at the origin",origin history + target month,yes
+si_famreg_t,seasonal,float32,"family x region index (shrunk), target month",origin history + target month,yes
+level_si_12,seasonal,float32,roll_mean_12 x si_famreg_t,origin history + target month,yes
+level_si_3,seasonal,float32,deseasonalised roll_mean_3 x si_famreg_t,origin history + target month,yes
+y_same_month,seasonal,float32,"y_hist in the latest month with the target's calendar month, at or before the origin",origin history + target month,yes
+y_same_month_mean2,seasonal,float32,mean of y_same_month and the same month one year earlier,origin history + target month,yes
+month,calendar,int8,target calendar month,target month,yes
+quarter,calendar,int8,target quarter,target month,yes
+year,calendar,float32,target year,target month,"yes; but test years 2027 and 2028 never occur in training (extrapolation), see the section 10 decision"
+ramadan_share,event,float32,share of the target month in Ramadan (MEA rows only),target month,yes
+lny_share,event,float32,share in Lunar New Year (Asia Pacific rows only),target month,yes
+na_retooling,event,int8,North America July retooling (NA rows),target month,yes
+eu_shutdown,event,int8,Europe August shutdown (Europe rows),target month,yes
+orion_na_shutdown,event,int8,EV-062 Orion Driveline NA shutdown 2027-07/08,target month,yes
+helios_india_line2,event,int8,"EV-052 Helios Auto Parts India second line, from 2025-09",target month,yes
+nexon_strike,event,int8,EV-038 Nexon Motor Group Europe strike 2023-10/11,target month,yes
+red_sea_export,event,int8,"EV-039 Red Sea disruption, Export to Europe or MEA, 2024-01..03",target month,yes
+prebuy,event,int8,pre-buy months 2022-11 and 2022-12,target month,yes
+post_prebuy_dip,event,int8,dip month 2023-01,target month,yes
+price_change_pct,event,float32,January list-price increase in %,target month,yes
+price_announce_large,event,int8,"large price increase announced (EV-030, 2022-11)",target month,yes
+months_since_region_entry,event,float32,months since the region opened (MEA 2022-01),target month,yes
+pmi_d12_lag2,macro,float32,ISM PMI 12-month change at t-2,target month,yes; values in the test window are projections
+pmi_d12_lag3,macro,float32,ISM PMI 12-month change at t-3,target month,yes; values in the test window are projections
+nvo_d12_lag2,macro,float32,new vehicle orders 12-month change at t-2,target month,yes; values in the test window are projections
+nvo_d12_lag3,macro,float32,new vehicle orders 12-month change at t-3,target month,yes; values in the test window are projections
+autoprod_yoy_lag2,macro,float32,auto production YoY % at t-2,target month,yes; values in the test window are projections
+autoprod_yoy_lag3,macro,float32,auto production YoY % at t-3,target month,yes; values in the test window are projections
+util_d12_lag0,macro,float32,industrial utilisation 12-month change at t,target month,yes; values in the test window are projections
+util_d12_lag1,macro,float32,at t-1,target month,yes; values in the test window are projections
+util_d12_lag2,macro,float32,at t-2,target month,yes; values in the test window are projections
+ev_index,macro,float32,EV adoption index at t,target month,yes; values in the test window are projections
+ev_index_d12,macro,float32,EV adoption index 12-month change at t,target month,yes; values in the test window are projections
+family_lead_macro,macro,float32,family lead indicator (macro_best_lag.csv) 12-month change at its lag,target month,yes; values in the test window are projections; lag chosen on full history
+family_lead_sign,macro,int8,sign of that correlation,target month,yes; values in the test window are projections; lag chosen on full history
+months_since_launch,lifecycle,float32,target minus Launch_Date (First_Date if launched before 2019),static + target month + origin history,yes
+months_to_eol,lifecycle,float32,EOL month minus target,static + target month + origin history,yes
+after_eol,lifecycle,int8,target after the EOL month,static + target month + origin history,yes
+is_successor,lifecycle,int8,SKU replaces another SKU,static + target month + origin history,yes
+is_predecessor,lifecycle,int8,SKU is replaced by a successor,static + target month + origin history,yes
+pred_sku_level,lifecycle,float32,predecessor SKU mean monthly total over the 12 months to the origin,static + target month + origin history,yes
+months_since_successor_launch,lifecycle,float32,target minus the successor's launch (predecessors),static + target month + origin history,yes
+pred_taper,lifecycle,int8,target between the successor launch and own EOL,static + target month + origin history,yes
+frc_total_12,lifecycle,float32,"family-region-channel mean monthly y_hist, last 12 months",static + target month + origin history,yes
+frc_share,lifecycle,float32,"series share of its family-region-channel group, last 12 months",static + target month + origin history,yes
+cold_split_share,lifecycle,float32,split of the SKU total over its series without history (by frc_total_12),static + target month + origin history,yes

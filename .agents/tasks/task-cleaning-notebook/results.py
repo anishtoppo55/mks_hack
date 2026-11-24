@@ -98,7 +98,7 @@ All counts come from this run on de-duplicated rows unless "raw" is stated. Issu
 | 5, 6, 8, 9 | Label variants | SKU 3,683, region 6,117, channel 3,683, customer 2,455 | Explicit maps; customers by normalising and fuzzy match |
 | 7 | Missing region | 737 | 722 gap matches, 15 SKU + customer fallbacks; the 1 fallback that landed on an existing key was dropped and logged |
 | 10, 11 | Family / description missing | 1,228 / 982 | Filled from sku_master |
-| 12, 21 | Missing units / revenue | 3,544 / 380 | 2,545 rebuilt, 20 from stockouts, 979 left missing (383 ERP migration, flagged) |
+| 12, 21 | Missing units / revenue | 3,544 / 380 | 2,545 rebuilt, 20 from stockouts, 979 left missing (382 ERP migration and 600 likely zero orders with price 0 and revenue 0, 3 in both; all flagged) |
 | 13 to 15 | Units format and scale | 44 commas, 75 x100, 293 x10 | Parsed and divided |
 | 16, 17, 19, 20 | Price errors | 614 x100, 385 India x10, 498 EUR, 295 zero | Divided or replaced by the list price, revenue recomputed |
 | 18 | Revenue does not reconcile | 609 | Recomputed as units x price |
