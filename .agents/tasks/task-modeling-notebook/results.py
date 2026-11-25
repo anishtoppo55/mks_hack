@@ -1,7 +1,7 @@
 RESULTS = {
     "title": """# 05 Modeling
 
-**Goal:** choose and test the forecasting method for monthly unconstrained demand per `Date`, `SKU_ID` and `Region` over a 19-month horizon. Every choice is taken on a rolling-origin backtest that copies the real situation: the model only sees data up to the forecast origin and is scored on the 19 months after it.
+**Goal:** choose and test the forecasting method for monthly unconstrained demand per `Date`, `SKU_ID` and `Region` over a 19-month horizon. Every choice is taken on a rolling-origin backtest that copies the real situation: the model only sees data up to the forecast origin and is scored on the 19 months after it. The chosen model is then trained on all data up to 2026-10, adjusted with business rules and written out as the submission with P10 / P50 / P90.
 
 **Inputs:**
 
@@ -9,6 +9,8 @@ RESULTS = {
 - `data/processed/features_pc_uplift.parquet` (history columns with `Possible_Constraint` cells at x1.28, for experiment (a))
 - `data/processed/clean_monthly.parquet` (history for Croston, SBA and TSB and the trend ratio) and `sku_master_clean.parquet`
 - `reports/features/feature_dictionary.csv` (feature groups)
+- `data/processed/cold_start_base.csv` and `reports/eda/launch_curves.csv` (cold-start bases and launch ramps)
+- `student_data/test.csv`, `sample_submission.csv` (row order and format) and `inventory_stockouts.csv` (back-order check)
 
 **Outputs:**
 
@@ -18,8 +20,12 @@ RESULTS = {
 | `reports/modeling/experiments.csv` | every experiment variant with its WAPE, bias and decision |
 | `reports/modeling/gbm_fits.csv` | one line per LightGBM fit (fold, objective, features, rows, seconds) |
 | `data/processed/backtest_predictions.parquet` | the 226,104 scored rows with keys, `y`, groups and every model forecast (float32) |
+| `outputs/submission.csv` | the 58,219 forecast rows in `test.csv` order: `Date` (YYYY-MM), `SKU_ID`, `Region`, `Units_Sold_Forecast` (integers) |
+| `outputs/forecast_quantiles.csv` | the same rows with `Product_Family`, `Customer_Name`, `Sales_Channel` and integer `P10`, `P50`, `P90` (`P50` equals the submission) |
 
-**How to read:** section 2 defines the folds and the metric, section 3 sets the baseline bars, section 4 tests the intermittent-demand methods, section 5 picks the LightGBM objective and rounds, section 6 runs the experiments (a) to (i), each closed by a **Decision:** line, and sections 7 and 8 break the final candidate down and save the tables. Every code cell has a **Purpose:** (what and why) and a **Result:** (what the executed output showed). The main number is the **pooled WAPE** over the scored rows of the backtest folds; lower is better. Bias is (forecast - actual) / actual, so a negative bias means under-forecasting.""",
+**How to read:** section 2 defines the folds and the metric, section 3 sets the baseline bars, section 4 tests the intermittent-demand methods, section 5 picks the LightGBM objective and rounds, section 6 runs the experiments (a) to (i), each closed by a **Decision:** line, and sections 7 and 8 break the final candidate down and save the tables. Section 9 trains the final model on all data up to 2026-10 and forecasts the test window, section 10 applies the business rules (EOL, cold start, predecessor taper, Orion shutdown, dormant series, back-orders), section 11 adds P10 and P90 from the backtest errors, section 12 rounds to whole units and checks that the totals add up, section 13 writes the submission and plots the forecast, and section 14 prints a summary of the run. Every code cell has a **Purpose:** (what and why) and a **Result:**. In sections 1 to 8 the Result notes quote the development run of these cells (with `RUN_EXPERIMENTS = True`, 25.5 minutes). Sections 9 onward have not been run yet, so their notes say "Not run yet" and list what to check when you run them. The main number is the **pooled WAPE** over the scored rows of the backtest folds; lower is better. Bias is (forecast - actual) / actual, so a negative bias means under-forecasting.
+
+**How to run and iterate:** run the notebook from `notebooks/` in Jupyter (Kernel, Restart and Run All) or from the command line with `cd notebooks && MPLCONFIGDIR=/tmp/mpl IPYTHONDIR=/tmp/ipy ../venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3 05_modeling.ipynb`. With `RUN_EXPERIMENTS = True` (26 LightGBM fits) expect about 30 minutes; with `False` (5 fits) about 8 to 10 minutes. The kernel needs about 2 GB of memory at its peak. To iterate, edit the run options cell after the setup: `RUN_EXPERIMENTS` (skip the slow comparisons once the decisions are settled), `DEFAULT_OBJ` and `DEFAULT_ROUNDS`, `EXTRA_PARAMS` (LightGBM parameters for every fit, so the backtest tables show the effect), `FINAL_ROUNDS`, `COLD_BASE`, `ORION_FACTOR`, `PRED_TAPER_FACTOR`, `QUANTILE_LEVELS`, `QUANTILE_BINS` and `QUANTILE_FIT`. The section 14 summary prints the backtest WAPE of the run next to the settings, so two runs are easy to compare.""",
 
     "setup": """lightgbm 4.7.0, numpy 2.2.6 and pandas 2.3.3 load. Backtest folds 2023-03, 2023-09 and 2024-03; holdout fold 2025-03.""",
 
@@ -102,4 +108,64 @@ RESULTS = {
 | Output | rounded to integers | 0.2918 vs 0.2922 |
 
 Holdout check (2025-03): 0.2936 for the rounded final candidate vs 0.3721 for seasonal naive. Points to watch: the over-forecast on the holdout (+6.5%), the under-forecast of EV groups (15% to 25%) and the weak `no_history` rows (0.65), which the cold-start rule should handle.""",
+
+    "run_options": """Not run yet. When you run it, check that the printed dictionary shows the settings you intended (by default `RUN_EXPERIMENTS = True`, Poisson with 300 rounds as the fallback defaults, no `EXTRA_PARAMS`, `None` for the cold-start base, the Orion factor and the taper factor, quantile levels 0.1 / 0.5 / 0.9 with 5 size bins fitted on the backtest folds, and the two output paths under `../outputs/`). An assert error here means a setting has a value the notebook does not know.""",
+
+    "final_fit": """Not run yet. When you run it, check that the final fit reports 22 training origins with the last training date 2026-10 and about 1.03 million training rows (all rows with `w_train = 1` and known `y`), 85 features and 300 rounds with the default settings. The fit should take roughly 1.5 times the holdout fit of section 5, because it has about 1.5 times as many rows. Expect 58,219 test rows of 3,068 series. The model forecast per month for 2027 should sit near the 2025 and 2026 actual levels; a jump of more than about 10% against the last full year is worth a look before you submit. The top features should be the same calendar-month and level features as in the holdout model (`y_same_month_mean2`, `nz_mean_12`, `y_same_month`).""",
+
+    "adj_eol": """Not run yet. When you run it, check that the table lists `PTC-005`, `PMP-003` and `THM-001` with first months 2027-06, 2027-09 and 2028-01 and 156 rows in total, and that the printed line shows 156 rows set from the model's units to 0. A different row count stops the cell with an assert.""",
+
+    "cold_lopo": """Not run yet. When you run it, check that the two asserts pass (the ramp and the predecessor ratios equal the 04 values in `cold_start_base.csv`), and read the pooled table: `oracle` gives the floor that a perfect base would reach with the averaged ramp, and the three real bases should be close to it. `base_plain` should over-forecast (positive bias), because the predecessor level at 2026-10 is higher than its level just before launch in the historical pairs. The printed choice line names the base used.""",
+
+    "concl_cold": """**Decision:** the cold-start base is the one with the lowest leave-one-pair-out WAPE if it beats the 04 default `base_taper` by more than 0.01, otherwise `base_taper`; the line above prints which one was used. The choice rests on 6 pairs and 3 windows, so treat the ranking as a weak signal. The ramp is shared by all three launches; the GBM line shows how the model alone does on new series in the backtest.""",
+
+    "adj_cold": """Not run yet. When you run it, check that the table has 3 launches: `PMP-020` with 4 series and 48 rows from 2027-06, `PTC-029` with 3 series and 45 rows from 2027-03 and `THM-012` with 3 series and 24 rows from 2027-10 (117 rows in total), and that the printed line shows 117 rows of 10 series. `rule_units` should be of the order of `base` x the number of months x the average ramp (the average ramp is 0.44 in months 1 to 3, 0.92 in months 4 to 6, 1.19 in months 7 to 12 and 1.41 in months 13 to 24); a GBM total far below the rule is the reason for this rule.""",
+
+    "pred_taper": """Not run yet. When you run it, check that the backtest line compares the model and the historical taper on the run-out rows of the three backtest folds (about a hundred rows) and that the test table has 54 rows over the 3 predecessors. The model's implied ratio should be well below 1 if it learned the run-out; a ratio near 1 means it did not, and the rule (or a `PRED_TAPER_FACTOR`) should take over. In the hand-over tables the `total` row should stay near the predecessor level through the launch months and fall to the successor alone after the EOL; a total that jumps at launch or drops to 0 means the taper or the cold-start level is off.""",
+
+    "adj_orion": """Not run yet. When you run it, check that two folds are used for the calibration (2023-03 and 2023-09, the folds trained before the strike), that the strike rows have a much lower actual / forecast ratio than the other months of the same series, and that the printed line shows 124 rows of 62 series multiplied by the factor. The monthly table should show 2027-07 and 2027-08 reduced and the months around them unchanged.""",
+
+    "concl_orion": """**Decision:** the Orion shutdown is applied as an explicit multiplier on the 124 Orion Driveline North America rows in 2027-07 and 2027-08, calibrated on the Nexon strike (customer-level stop of the same length, measured against backtest models that had never seen it). This is a judgement: a planned retooling is announced in advance and may be partly pre-built or caught up, which a strike is not. Set `ORION_FACTOR` in the run options to test another value; no catch-up is added after the shutdown.""",
+
+    "adj_dormant": """Not run yet. When you run it, check that 304 rows of 16 dormant series are found and, with the zero rule kept in (f), set to 0, and that there are 0 `too_few_orders` test rows.""",
+
+    "adj_backorders": """Not run yet. When you run it, check that the table has the 16 back-ordered series of 2026-10 (178 units), that their 2026-11 forecast is close to their 12-month mean and not 178 units higher, that the price changes are printed for 2027-01 (0.045) and 2028-01 (0.04) with 0 `price_announce_large` and `prebuy` rows, and that the adjustments table lists EOL, cold start, Orion, dormant and the back-order check.""",
+
+    "quantiles": """Not run yet. When you run it, check the calibration table first: on the holdout the share of actuals below P10 should be near 10% and below P90 near 90% in every horizon bucket. The development backtest over-forecast the holdout by about 6.5%, so expect the actuals to sit low in the band: somewhat more than 10% below P10 and more than 90% below P90. A gap of more than about 5 points suggests trying `QUANTILE_FIT = "all"` or more bins. The ratio table should have lower ratios below 1 and upper ratios above 1, with the widest spread in the smallest size bin. The file line should report 58,219 rows and totals with P10 < P50 < P90.""",
+
+    "hierarchy": """Not run yet. When you run it, check that rounding changes the total by much less than 1% (in the backtest rounding moved the bias by 0.0004), that the 2027 forecast per family and region is within a plausible distance of 2025 (the rounded final candidate had a bias of -5.7% pooled over the backtest folds and +6.5% on the holdout), and that the bottom-up line reports that all totals add up.""",
+
+    "submission": """Not run yet. When you run it, check that the file line reports 58,219 rows with the columns `Date`, `SKU_ID`, `Region`, `Units_Sold_Forecast`, and that the first rows show `2026-11`, `BSS-001`, `North America` as in `sample_submission.csv`. Every assert in this cell is a submission rule; an assert error means the file would be rejected or wrong.""",
+
+    "forecast_charts": """Not run yet. When you run it, check that the forecast continues the seasonal pattern of the history without a step at 2026-11, that 2027-07 and 2027-08 show the summer dip (and the Orion shutdown on top), and that no family jumps or falls at the origin. The printed line compares the last 12 months of history with the first 12 forecast months.""",
+
+    "final_summary": """Not run yet. When you run it, this cell gives the numbers of your run in one place: the configuration, the backtest WAPE of the rounded final candidate against seasonal naive (0.2918 against 0.3890 pooled over the backtest folds in the development run), the adjustments table, the holdout calibration, the forecast totals per year and the output files (58,219 rows each for the submission and the quantile file). Keep this output when you compare runs.""",
+
+    "summary": """## Summary for the pipeline step
+
+**Model (from the development run of sections 1 to 8, `RUN_EXPERIMENTS = True`):** one global LightGBM on the direct multi-horizon design (`h` as a feature), Poisson objective, 300 rounds, learning rate 0.1, 63 leaves, min 200 rows per leaf, feature and bagging fraction 0.8, L2 1, 127 bins, seed 0, 8 threads, deterministic. 85 features (the 04 list without `year`, plus `h` and `Region`), `Possible_Constraint` masked, all macro features, `ramadan_share` on, no trend term, the GBM for every intermittency class, zeros for dormant series and plain rounding.
+
+| Backtest (pooled WAPE) | Backtest folds 2023-03, 2023-09, 2024-03 | Holdout 2025-03 |
+|---|---|---|
+| Final candidate, rounded | 0.2918 (bias -0.057) | 0.2936 (bias +0.065) |
+| Seasonal naive | 0.3890 | 0.3721 |
+| 12-month mean | 0.5112 | 0.5094 |
+| Croston, SBA, TSB (intermittent and lumpy rows) | 0.99 to 1.00 | |
+
+**Final forecast (sections 9 to 13):** the model is trained on all rows up to 2026-10 and forecasts the 58,219 test rows. Rules applied after the model, in this order:
+
+1. EOL: the 156 rows after the EOL of `PTC-005`, `PMP-003` and `THM-001` are 0.
+2. Cold start: the 10 new series of `PMP-020`, `PTC-029` and `THM-012` get ramp x base x `cold_split_share`. The ramp is the mean curve of the 6 historical pairs, and the base is chosen by leave-one-pair-out (`COLD_BASE`).
+3. Predecessor run-out: the 54 predecessor rows between launch and EOL keep the model forecast unless the historical taper ratio x 12-month mean is better by more than 0.01 WAPE on the backtest run-out rows (`PRED_TAPER_FACTOR` forces a factor).
+4. Orion Driveline North America 2027-07/08: the 124 rows are multiplied by a factor calibrated on the 2023 Nexon strike (`ORION_FACTOR` overrides it).
+5. Dormant series: the 304 rows of 16 series are 0.
+6. Back-orders: the 178 back-ordered units of 2026-10 are not added to 2026-11. The price increases of 2027-01 and 2028-01 enter through `price_change_pct`, with no pre-buy bump.
+
+**Quantiles:** P50 is the adjusted point forecast. P10 and P90 are P50 times the 10% and 90% quantiles of actual / forecast in the backtest folds, per horizon bucket and forecast-size bin. They are checked for calibration and pinball loss on the holdout. The band is per row, so sums of P10 and P90 over many rows overstate the uncertainty of a total.
+
+**Outputs:** `outputs/submission.csv` (58,219 rows, `test.csv` order, integers) and `outputs/forecast_quantiles.csv` (P10 / P50 / P90 integers, P50 equal to the submission), plus the backtest tables of section 8.
+
+**Numbers that appear only after you run the notebook:** the final fit size and time, the forecast totals, the chosen cold-start base, the Orion factor, the quantile calibration and every number printed in sections 9 to 14. Section 14 prints them all in one place.
+
+**Open risks for the pipeline step:** the over-forecast on the holdout (+6.5%), the under-forecast of EV family x powertrain groups (15% to 25% in the backtest), the cold-start ramp built on only 6 pairs, the Orion factor taken from a different kind of event, the macro feature values in the test window (projections), and the interval method, which treats rows as independent and is not reconciled for totals.""",
 }
