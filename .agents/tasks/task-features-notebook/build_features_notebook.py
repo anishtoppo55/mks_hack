@@ -383,6 +383,83 @@ print("ELA series:", int(ela.sum()), "| other families identical:",
 ''')
 concl("concl_hist")
 
+code("group_trend", """
+Group level and trend features (r5_level), so the model can see whether a whole family x region, family or region is rising or falling at the origin. `group_features(Y, o, hf)` reads only `Y[:, :o+1]` and `G[:, :o+1]` (months `o-23` to `o`). Group monthly totals use the coverage scaling of the seasonal index (section 6): known total x grid cells / known cells, `NaN` when no cell of the group is known (for example the COVID months in `y_hist`). `fr_level_12` is the mean scaled family x region total over the 12 months to the origin; `fr_trend_12_24`, `fam_trend_12_24` and `reg_trend_12_24` divide that 12-month mean by the 24-month mean of the family x region, family and region totals (`NaN` if the 24-month mean is not positive, or if the group has no known month in `o-23` to `o-12`: both means would then cover the same months and read exactly 1.0, which is the case for Middle East & Africa at the 2022 origins after its 2022 entry). `fr_share_12` is the series' `Last12_Demand` over the unscaled family x region sum of the same 12 months (`NaN` without history), and `fr_share_change` divides it by the same share over months `o-23` to `o-12` (`NaN` when the series has no known month there or its share was 0). The function uses the `Y` it is given, so the uplift table recomputes the columns on `y_hist_pc`; `reg_trend_12_24` is left out of that swap (see the export cell). The demo lists the family and region trends at the four fold origins and the test origin, charts the family trend over all origins, and checks whether a trend persists: for every family x region at the 16 origins with all 19 horizons, the realised ratio is the scaled mean monthly `y_hist` total of the 19 target months over `fr_level_12`. This check reads target months and is a diagnostic only; the features never do.
+""", r'''
+GT_IDS = {"fr": (fr_id, NFAM * NREG), "fam": (fam_id, NFAM), "reg": (reg_id, NREG)}
+GT_H = {g: np.eye(n)[ids].T for g, (ids, n) in GT_IDS.items()}
+
+
+def group_totals(Y, Hg, a, b):
+    """Coverage-scaled monthly totals per group for months a..b (group x month)."""
+    Ys, Gs = Y[:, a:b + 1], G[:, a:b + 1]
+    kn = ~np.isnan(Ys) & Gs
+    tot, cells, known_ = Hg @ np.where(kn, Ys, 0.0), Hg @ Gs, Hg @ kn
+    return np.where(known_ > 0, tot * cells / np.maximum(known_, 1), np.nan)
+
+
+def group_features(Y, o, hf):
+    f = {}
+    for g, (ids, _) in GT_IDS.items():
+        ys = group_totals(Y, GT_H[g], o - 23, o)
+        m12, m24 = np.nanmean(ys[:, 12:], 1), np.nanmean(ys, 1)
+        if g == "fr":
+            f["fr_level_12"] = m12[ids]
+        # a group with no known month in o-23..o-12 has m12 == m24, which would read as a flat 1.0
+        old_known = np.isfinite(ys[:, :12]).any(1)
+        f[f"{g}_trend_12_24"] = np.where(old_known, nz_div(m12, m24), np.nan)[ids]
+    W = Y[:, o - 23:o + 1]
+    s_prev = np.where((~np.isnan(W[:, :12])).any(1), np.nansum(W[:, :12], 1), np.nan)
+    g12 = np.bincount(fr_id, weights=np.nansum(W[:, 12:], 1), minlength=NFAM * NREG)[fr_id]
+    g_prev = np.bincount(fr_id, weights=np.nan_to_num(s_prev), minlength=NFAM * NREG)[fr_id]
+    share = np.where((hf["has_history"] > 0) & (g12 > 0), hf["Last12_Demand"] / g12, np.nan)
+    share_prev = np.where(np.isfinite(s_prev) & (g_prev > 0), s_prev / g_prev, np.nan)
+    f["fr_share_12"] = share
+    f["fr_share_change"] = nz_div(share, share_prev)
+    return f
+
+
+GT_COLS = ["fr_level_12", "fr_trend_12_24", "fam_trend_12_24", "reg_trend_12_24", "fr_share_12", "fr_share_change"]
+lab = lambda o: MONTHS[o].strftime("%Y-%m")
+gf = {o: group_features(Yh, o, hist_features(Yh, o)) for o in ORIGINS + [TEST_ORIGIN]}
+assert all(list(v) == GT_COLS for v in gf.values())
+per_group = lambda x, ids, names: pd.Series(x).groupby(ids).first().set_axis(names)
+fam_tr = pd.DataFrame({lab(o): per_group(gf[o]["fam_trend_12_24"], fam_id, CATS["Product_Family"]) for o in gf})
+reg_tr = pd.DataFrame({lab(o): per_group(gf[o]["reg_trend_12_24"], reg_id, CATS["Region"]) for o in gf})
+demo_o = [lab(o) for o in BACKTEST + [HOLDOUT, TEST_ORIGIN]]
+display(pd.concat({"fam_trend_12_24": fam_tr[demo_o], "reg_trend_12_24": reg_tr[demo_o]}).round(3))
+fig, ax = plt.subplots(figsize=(13, 4.5))
+fam_tr.T.set_axis(MONTHS[list(gf)]).plot(ax=ax, marker="o", ms=3)
+ax.axhline(1, color="grey", lw=0.6)
+ax.set_xlabel("Forecast origin")
+ax.set_ylabel("12-month mean / 24-month mean")
+ax.set_title("fam_trend_12_24 per family at each origin (only data up to the origin)")
+ax.legend(fontsize=7, ncol=2)
+plt.show()
+# persistence check (diagnostic, reads the target months)
+pers = []
+for o in ORIGINS:
+    if o + H > LAST_MI:
+        continue
+    g = pd.DataFrame({"fr": fr_id, "trend": gf[o]["fr_trend_12_24"], "level": gf[o]["fr_level_12"]}).groupby("fr").first()
+    fut = np.nanmean(group_totals(Yh, GT_H["fr"], o + 1, o + H), 1)
+    g["realised"] = nz_div(fut[g.index.to_numpy()], g["level"].to_numpy())
+    pers.append(g.assign(Origin=lab(o)))
+pers = pd.concat(pers).dropna(subset=["trend", "realised"])
+bins = pd.cut(pers["trend"], [-np.inf, 0.95, 1.05, np.inf], labels=["below 0.95", "0.95 to 1.05", "above 1.05"])
+print(f"Persistence check: {len(pers):,} (family x region, origin) pairs at {pers['Origin'].nunique()} origins | Pearson correlation "
+      f"of fr_trend_12_24 with the realised ratio: {pers['trend'].corr(pers['realised']):.3f}")
+display(pers.groupby(bins, observed=False).agg(groups=("realised", "size"), mean_trend=("trend", "mean"),
+                                               mean_realised=("realised", "mean"), median_realised=("realised", "median")).round(3))
+f93 = gf[TEST_ORIGIN]
+ok_s = np.isfinite(f93["fr_share_12"])
+assert np.allclose(np.bincount(fr_id[ok_s], weights=f93["fr_share_12"][ok_s])[np.unique(fr_id[ok_s])], 1.0)
+display(pd.DataFrame({c: f93[c][hist] for c in GT_COLS}).describe().T.round(3))
+print("At 2026-10, history series: fr_share_12 sums to 1 within every family x region; NaN counts:",
+      {c: int(np.isnan(f93[c][hist]).sum()) for c in GT_COLS})
+''')
+concl("concl_group_trend")
+
 # ---------------------------------------------------------------------------
 code("seasonal", """
 Seasonal indices recomputed at each origin with the 03_eda method: coverage-scaled group totals of `y` divided by a centred 2x12 moving average (weights W13), averaged per calendar month, normalised to mean 1. A centred average at month `m` needs data up to `m + 6`, so at origin `o` only ratio months `m <= o - 6` are used. As in 03_eda, ratio months whose 13-month window touches the COVID months 2020-03 to 2020-08 (2019-09 to 2021-02) and the pre-buy months 2022-11 to 2023-01 are left out, which leaves 2019-07, 2019-08 and 2021-03 onwards. Calendar months without any ratio get 1.0. The family x region index is shrunk toward the region index with weight `n / (n + 2)`, where `n` is the number of years behind that month (`N_Years`). The chart follows two key months per origin, and the last table compares the 2026-10 origin with `reports/eda/seasonal_index_region.csv`.
@@ -743,6 +820,7 @@ def build_rows(o, ri, ti, Yh_, Yt_, targets=True):
     d.update(event_features(ri, ti, cust))
     d.update(macro_features(ri, ti))
     d.update(lifecycle_features(o, ri, ti, Yh_, hf))
+    d.update({k: v[ri] for k, v in group_features(Yh_, o, hf).items()})
     df = pd.DataFrame(d)
     for c in df.columns:
         if c in INT8:
@@ -910,6 +988,7 @@ GROUPS = {
     "macro": list(MACRO) + ["family_lead_macro", "family_lead_sign"],
     "lifecycle": ["months_since_launch", "months_to_eol", "after_eol", "is_successor", "is_predecessor", "pred_sku_level",
                   "months_since_successor_launch", "pred_taper", "frc_total_12", "frc_share", "cold_split_share"],
+    "group_trend": GT_COLS,
 }
 grouped = [c for g in GROUPS.values() for c in g]
 assert sorted(grouped) == sorted(train.columns), set(train.columns) ^ set(grouped)
@@ -932,13 +1011,14 @@ concl("concl_tests")
 
 # ---------------------------------------------------------------------------
 code("export", """
-Write the tables. `features_pc_uplift.parquet` holds the keys plus every column computed from demand history, recomputed on `y_hist_pc`, for the Electrical Assemblies rows at all 22 training origins and for the Electrical Assemblies rows of the test origin 2026-10 (same order as in `features_test`), so 05 can swap the whole x1.28 variant in, training and test alike. All origins are needed: the windowed columns stop differing once the 24-month lookback leaves the shortage, but `Total_Demand`, `series_age` and `ewma_03` read the full history and keep differing. The table below shows that share per column at selected origins. `feature_dictionary.csv` describes every column of `features_train`, and `origin_summary.csv` gives rows, series, horizons and masked share per origin.
+Write the tables. `features_pc_uplift.parquet` holds the keys plus every column computed from demand history (including five of the six group trend columns), recomputed on `y_hist_pc`, for the Electrical Assemblies rows at all 22 training origins and for the Electrical Assemblies rows of the test origin 2026-10 (same order as in `features_test`), so 05 can swap the whole x1.28 variant in, training and test alike. `reg_trend_12_24` stays out of the swap: a region total also holds the other families, whose rows are not in this table, so recomputing it only on the Electrical Assemblies rows would give one region at one origin two different values. All origins are needed: the windowed columns stop differing once the 24-month lookback leaves the shortage, but `Total_Demand`, `series_age` and `ewma_03` read the full history and keep differing. The table below shows that share per column at selected origins. `feature_dictionary.csv` describes every column of `features_train`, and `origin_summary.csv` gives rows, series, horizons and masked share per origin.
 """, r'''
 PC_COLS = GROUPS["history"] + GROUPS["intermittency"] + ["level_si_12", "level_si_3", "y_same_month", "y_same_month_mean2",
-                                                          "pred_sku_level", "frc_total_12", "frc_share", "cold_split_share"]
+                                                          "pred_sku_level", "frc_total_12", "frc_share", "cold_split_share"] + [c for c in GROUPS["group_trend"] if c != "reg_trend_12_24"]
 pc_origins = list(ORIGINS)
 pc_parts, pc_diff = [], {}
-DIFF_COLS = ["roll_mean_12", "lag_0", "n_known_12", "zero_share_24", "Total_Demand", "series_age", "ewma_03"]
+DIFF_COLS = ["roll_mean_12", "lag_0", "n_known_12", "zero_share_24", "Total_Demand", "series_age", "ewma_03", "fam_trend_12_24",
+             "fr_share_12"]
 
 
 def diff_share(new, old):
@@ -1014,10 +1094,17 @@ DESC = {
     "pred_taper": "target between the successor launch and own EOL", "frc_total_12": "family-region-channel mean monthly y_hist, last 12 months",
     "frc_share": "series share of its family-region-channel group, last 12 months",
     "cold_split_share": "split of the SKU total over its series without history (by frc_total_12)",
+    "fr_level_12": "family x region mean monthly y_hist total (coverage-scaled), last 12 months",
+    "fr_trend_12_24": "family x region scaled total: 12-month mean / 24-month mean",
+    "fam_trend_12_24": "family scaled total: 12-month mean / 24-month mean",
+    "reg_trend_12_24": "region scaled total: 12-month mean / 24-month mean",
+    "fr_share_12": "Last12_Demand / family x region y_hist sum, last 12 months",
+    "fr_share_change": "fr_share_12 / the same share in months 13 to 24 before the origin",
 }
 FROM = {"key": "key", "target": "target (not a feature)", "static": "static", "history": "origin history",
         "intermittency": "origin history", "seasonal": "origin history + target month", "calendar": "target month",
-        "event": "target month", "macro": "target month", "lifecycle": "static + target month + origin history"}
+        "event": "target month", "macro": "target month", "lifecycle": "static + target month + origin history",
+        "group_trend": "origin history"}
 dict_rows = []
 for g, cols in GROUPS.items():
     for c in cols:

@@ -1,6 +1,16 @@
-"""Structural and output checks for notebooks/04_features.ipynb (run from workspace root)."""
+"""Structural and output checks for notebooks/04_features.ipynb (run from workspace root).
+
+Default: checks the executed notebook and the real outputs in data/processed/ and reports/features/.
+Options:
+  VERIFY_FEAT_DIR=/tmp/r5_base   read the 04 outputs (features_train/test/pc_uplift.parquet, cold_start_base.csv,
+                                 feature_dictionary.csv, origin_summary.csv) from this folder, for example the
+                                 DEV_OUT folder of dev_run.py. Inputs (clean_monthly, events_monthly) stay at data/processed/.
+  --outputs-only                 skip the notebook-structure block (it needs an executed notebook) and the
+                                 summary-text check; run the output checks, recomputations and the leakage test.
+"""
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
@@ -8,50 +18,63 @@ import pandas as pd
 NB = "notebooks/04_features.ipynb"
 DATA = "data/processed/"
 OUT = "reports/features/"
+FEAT_DIR = os.environ.get("VERIFY_FEAT_DIR")
+FEAT_OUT = FEAT_DIR.rstrip("/") + "/" if FEAT_DIR else None
+F_DATA = FEAT_OUT or DATA  # 04 output tables
+F_OUT = FEAT_OUT or OUT    # 04 output reports
+OUTPUTS_ONLY = "--outputs-only" in sys.argv[1:]
+assert set(sys.argv[1:]) <= {"--outputs-only"}, f"unknown arguments {sys.argv[1:]}"
+if FEAT_OUT:
+    print(f"verify: 04 outputs read from {FEAT_OUT}")
 nb = json.load(open(NB))
 cells = nb["cells"]
 src = lambda c: "".join(c["source"])
+n_code = n_png = n_dec = 0
+last = None
 
 # --- notebook structure -----------------------------------------------------
-assert nb["metadata"]["kernelspec"]["name"] == "python3"
-n_code = n_png = 0
-for i, c in enumerate(cells):
-    if c["cell_type"] == "code":
-        n_code += 1
-        assert i > 0 and cells[i - 1]["cell_type"] == "markdown", f"cell {i} not preceded by markdown"
-        prev = src(cells[i - 1])
-        assert "**Purpose:**" in prev and "**Result:**" in prev, f"cell {i} markdown lacks Purpose/Result"
-        assert "Pending" not in prev, f"cell {i} result pending"
-        assert src(c).strip(), f"cell {i} empty"
-        assert c.get("execution_count") is not None, f"cell {i} not executed"
-        for o in c.get("outputs", []):
-            assert o["output_type"] != "error", f"cell {i} has error output"
-            if o["output_type"] == "stream" and o["name"] == "stderr":
-                print(f"warning: cell {i} stderr: {''.join(o['text'])[:200]}")
-            if "image/png" in o.get("data", {}):
-                n_png += 1
-    else:
-        s = src(c)
-        assert "\u2014" not in s and "\u2013" not in s, f"cell {i} has a dash character"
-        assert "Pending" not in s, f"cell {i} pending"
-assert n_png >= 4, f"only {n_png} image outputs"
-md_text = [src(c) for c in cells if c["cell_type"] == "markdown"]
-assert md_text[0].startswith("# 04 Feature engineering") and all(k in md_text[0] for k in ["**Goal:**", "**Inputs:**", "**Outputs:**", "**How to read"])
-n_dec = sum("**Decision for 05:**" in t for t in md_text)
-assert n_dec >= 6, f"only {n_dec} decision cells"
-last = src(cells[-1])
-assert cells[-1]["cell_type"] == "markdown" and last.startswith("## 13. Summary"), "summary missing"
-assert "05_modeling" in last
+if OUTPUTS_ONLY:
+    print("verify: --outputs-only, notebook-structure checks skipped")
+else:
+    assert nb["metadata"]["kernelspec"]["name"] == "python3"
+    n_code = n_png = 0
+    for i, c in enumerate(cells):
+        if c["cell_type"] == "code":
+            n_code += 1
+            assert i > 0 and cells[i - 1]["cell_type"] == "markdown", f"cell {i} not preceded by markdown"
+            prev = src(cells[i - 1])
+            assert "**Purpose:**" in prev and "**Result:**" in prev, f"cell {i} markdown lacks Purpose/Result"
+            assert "Pending" not in prev, f"cell {i} result pending"
+            assert src(c).strip(), f"cell {i} empty"
+            assert c.get("execution_count") is not None, f"cell {i} not executed"
+            for o in c.get("outputs", []):
+                assert o["output_type"] != "error", f"cell {i} has error output"
+                if o["output_type"] == "stream" and o["name"] == "stderr":
+                    print(f"warning: cell {i} stderr: {''.join(o['text'])[:200]}")
+                if "image/png" in o.get("data", {}):
+                    n_png += 1
+        else:
+            s = src(c)
+            assert "\u2014" not in s and "\u2013" not in s, f"cell {i} has a dash character"
+            assert "Pending" not in s, f"cell {i} pending"
+    assert n_png >= 4, f"only {n_png} image outputs"
+    md_text = [src(c) for c in cells if c["cell_type"] == "markdown"]
+    assert md_text[0].startswith("# 04 Feature engineering") and all(k in md_text[0] for k in ["**Goal:**", "**Inputs:**", "**Outputs:**", "**How to read"])
+    n_dec = sum("**Decision for 05:**" in t for t in md_text)
+    assert n_dec >= 6, f"only {n_dec} decision cells"
+    last = src(cells[-1])
+    assert cells[-1]["cell_type"] == "markdown" and last.startswith("## 13. Summary"), "summary missing"
+    assert "05_modeling" in last
 
 # --- outputs -----------------------------------------------------------------
 SERIES = ["SKU_ID", "Region"]
 KEYS = ["Origin", "Date", "SKU_ID", "Region"]
-for f in [DATA + "features_train.parquet", DATA + "features_test.parquet", DATA + "features_pc_uplift.parquet",
-          DATA + "cold_start_base.csv", OUT + "feature_dictionary.csv", OUT + "origin_summary.csv"]:
+for f in [F_DATA + "features_train.parquet", F_DATA + "features_test.parquet", F_DATA + "features_pc_uplift.parquet",
+          F_DATA + "cold_start_base.csv", F_OUT + "feature_dictionary.csv", F_OUT + "origin_summary.csv"]:
     assert os.path.exists(f), f"missing {f}"
 
 test = pd.read_csv("student_data/test.csv")
-ft = pd.read_parquet(DATA + "features_test.parquet")
+ft = pd.read_parquet(F_DATA + "features_test.parquet")
 assert len(ft) == len(test) == 58219, len(ft)
 assert (ft["Date"].dt.strftime("%Y-%m").to_numpy() == test["Date"].to_numpy()).all(), "test Date order"
 assert (ft["SKU_ID"].astype(str).to_numpy() == test["SKU_ID"].to_numpy()).all(), "test SKU order"
@@ -61,18 +84,26 @@ assert ft["h"].between(1, 19).all() and (mdiff(ft) == ft["h"]).all()
 assert (ft["Origin"] == pd.Timestamp("2026-10-01")).all()
 assert not {"y", "w_train"} & set(ft.columns), "targets in the test table"
 
-tr = pd.read_parquet(DATA + "features_train.parquet")
+tr = pd.read_parquet(F_DATA + "features_train.parquet")
 assert not tr.duplicated(KEYS).any(), "duplicate training keys"
 assert (tr["Date"] <= pd.Timestamp("2026-10-01")).all() and (tr["Date"] > tr["Origin"]).all()
 assert (mdiff(tr) == tr["h"]).all() and tr["h"].between(1, 19).all()
 assert tr["Origin"].nunique() == 22, tr["Origin"].nunique()
 assert set(ft.columns) == set(tr.columns) - {"y", "y_pc_uplift", "w_train", "w_train_pc", "Is_PC_target"}
-fd = pd.read_csv(OUT + "feature_dictionary.csv")
+fd = pd.read_csv(F_OUT + "feature_dictionary.csv")
 assert set(fd["column"]) == set(tr.columns) and not fd["column"].duplicated().any(), "dictionary coverage"
 assert fd[["column", "group", "dtype", "description", "computed_from", "leakage_safe"]].notna().all().all()
 num = tr.select_dtypes("number").columns
 assert all(str(tr[c].dtype) in ("float32", "int8") for c in num), "numeric columns must be float32 or int8"
-pc = pd.read_parquet(DATA + "features_pc_uplift.parquet")
+pc = pd.read_parquet(F_DATA + "features_pc_uplift.parquet")
+GT_COLS = ["fr_level_12", "fr_trend_12_24", "fam_trend_12_24", "reg_trend_12_24", "fr_share_12", "fr_share_change"]
+for name, tab in [("train", tr), ("test", ft), ("pc_uplift", pc)]:
+    for c in GT_COLS:
+        if name == "pc_uplift" and c == "reg_trend_12_24":
+            assert c not in tab.columns, "reg_trend_12_24 must stay out of features_pc_uplift"
+            continue
+        assert c in tab.columns and str(tab[c].dtype) == "float32", f"{name}: group trend column {c} missing or not float32"
+assert sorted(fd.loc[fd["group"] == "group_trend", "column"]) == sorted(GT_COLS), "dictionary group_trend"
 assert not pc.duplicated(KEYS).any() and set(pc["SKU_ID"].astype(str).str[:3]) == {"ELA"}
 ela_tr = tr.loc[tr["Product_Family"] == "Electrical Assemblies", KEYS]
 ela_ft = ft.loc[ft["Product_Family"] == "Electrical Assemblies", KEYS]
@@ -81,9 +112,9 @@ exp_keys = pd.concat([ela_tr, ela_ft], ignore_index=True).astype(str)
 assert len(pc) == len(exp_keys) and pc["Origin"].nunique() == 23, "uplift table must cover every ELA training and test row"
 assert (pc_keys.to_numpy() == exp_keys.to_numpy()).all(), "uplift keys must follow features_train then features_test order"
 assert list(tr["SB_Class_24"].cat.categories) == ["smooth", "erratic", "intermittent", "lumpy", "too_few_orders", "no_history"]
-cb = pd.read_csv(DATA + "cold_start_base.csv")
+cb = pd.read_csv(F_DATA + "cold_start_base.csv")
 assert np.allclose(cb["base_plain"], [315.1, 314.6, 364.0], atol=0.1) and np.allclose(cb["base_taper"], [271.7, 284.7, 288.2], atol=0.1)
-osum = pd.read_csv(OUT + "origin_summary.csv")
+osum = pd.read_csv(F_OUT + "origin_summary.csv")
 assert len(osum) == 23 and osum.loc[osum["role"] != "test", "rows"].sum() == len(tr)
 
 # --- independent recomputation from clean_monthly ---------------------------
@@ -118,7 +149,7 @@ assert len(ft_s) == 3068 and int(ft_cls["too_few_orders"]) == 0 and int(ft_cls["
 assert int(ft_s["dormant"].sum()) == 16, int(ft_s["dormant"].sum())
 for k, v in {"smooth": 2213, "intermittent": 763, "erratic": 68, "lumpy": 14}.items():
     assert int(ft_cls[k]) == v, (k, int(ft_cls[k]))
-assert "too_few_orders 0, no_history 10, 16 dormant" in last, "summary must give the test-table intermittency counts"
+assert OUTPUTS_ONLY or "too_few_orders 0, no_history 10, 16 dormant" in last, "summary must give the test-table intermittency counts"
 
 # --- (a) per-origin seasonal index, recomputed with pandas from clean_monthly --
 W13 = np.r_[0.5, np.ones(11), 0.5] / 12
@@ -129,8 +160,8 @@ ALL_M = pd.date_range("2019-01-01", "2026-10-01", freq="MS")
 grp = cm.assign(known=cm["y"].notna(), yk=cm["y"].fillna(0.0))
 
 
-def scaled_totals(by):
-    g = grp.groupby(by + ["Date"]).agg(tot=("yk", "sum"), cells=("yk", "size"), known=("known", "sum"))
+def scaled_totals(by, frame=grp):
+    g = frame.groupby(by + ["Date"]).agg(tot=("yk", "sum"), cells=("yk", "size"), known=("known", "sum"))
     ys = (g["tot"] * g["cells"] / g["known"]).where(g["known"] > 0)
     return ys.unstack("Date").reindex(columns=ALL_M)
 
@@ -172,6 +203,66 @@ for od, tab in [(pd.Timestamp("2021-06-01"), tr), (pd.Timestamp("2023-03-01"), t
     # the index is frozen at the origin: one value per (origin, group, calendar month)
     assert not tab[tab["Origin"] == od].groupby(["Product_Family", "Region", "month"], observed=True)["si_famreg_t"].nunique().gt(1).any()
 
+# --- (a2) group trend features, recomputed with pandas from clean_monthly on y_hist ---
+grp_h = cm.assign(known=cm["yh"].notna(), yk=cm["yh"].fillna(0.0))
+ysh_fr, ysh_fam = scaled_totals(["Product_Family", "Region"], grp_h), scaled_totals(["Product_Family"], grp_h)
+ysh_reg = scaled_totals(["Region"], grp_h)
+
+
+def rel_close(exp, got):
+    exp, got = np.asarray(exp, float), np.asarray(got, float)
+    return (np.isnan(exp) & np.isnan(got)) | (np.abs(exp - got) <= 1e-4 * np.maximum(np.abs(exp), 1e-9))
+
+
+n_gt, n_young = 0, 0
+# 2022-06: Middle East & Africa entered in 2022, so its months o-23..o-12 are all unknown and its trends must be NaN
+for od, tab in [(pd.Timestamp("2022-06-01"), tr), (pd.Timestamp("2023-03-01"), tr), (pd.Timestamp("2025-03-01"), tr),
+                (pd.Timestamp("2026-10-01"), ft)]:
+    w12 = ALL_M[(ALL_M > od - pd.DateOffset(months=12)) & (ALL_M <= od)]
+    w24 = ALL_M[(ALL_M > od - pd.DateOffset(months=24)) & (ALL_M <= od)]
+    w_old = w24[:12]
+    assert len(w12) == 12 and len(w24) == 24 and w_old.max() < w12.min()
+
+    def trend(ys):
+        m12, m24 = ys[w12].mean(axis=1), ys[w24].mean(axis=1)
+        return (m12 / m24).where((m24 > 0) & ys[w_old].notna().any(axis=1))
+
+    fr_tr, fam_tr, reg_tr = trend(ysh_fr), trend(ysh_fam), trend(ysh_reg)
+    fr_lev = ysh_fr[w12].mean(axis=1)
+    hh = cm[cm["Date"] <= od]
+    st = hh.groupby(SERIES).agg(n_known=("yh", "count"), fam=("Product_Family", "first"))
+    fr_of = [st["fam"], st.index.get_level_values("Region")]
+    st["s12"] = hh[hh["Date"].isin(w12)].groupby(SERIES)["yh"].sum().reindex(st.index).fillna(0.0)
+    st["g12"] = st.groupby(fr_of)["s12"].transform("sum")
+    st["share"] = (st["s12"] / st["g12"]).where((st["n_known"] > 0) & (st["g12"] > 0))
+    st["s_old"] = hh[hh["Date"].isin(w_old)].groupby(SERIES)["yh"].sum(min_count=1).reindex(st.index)
+    st["g_old"] = st["s_old"].fillna(0.0).groupby(fr_of).transform("sum")
+    st["share_old"] = (st["s_old"] / st["g_old"]).where(st["s_old"].notna() & (st["g_old"] > 0))
+    st["share_change"] = (st["share"] / st["share_old"]).where(st["share_old"] > 0)
+    rows = tab[tab["Origin"] == od]
+    rows = (rows[rows["h"] == 1] if "y" in rows.columns else rows).drop_duplicates(SERIES)
+    k = rows[SERIES + ["Product_Family"] + GT_COLS].astype({"SKU_ID": str, "Region": str, "Product_Family": str})
+    assert k["Product_Family"].nunique() == 7 and k["Region"].nunique() == 6, "all groups must be covered"
+    fr_key = pd.MultiIndex.from_arrays([k["Product_Family"], k["Region"]])
+    s_key = pd.MultiIndex.from_arrays([k["SKU_ID"], k["Region"]])
+    checks = {"fr_level_12": fr_lev.reindex(fr_key).to_numpy(), "fr_trend_12_24": fr_tr.reindex(fr_key).to_numpy(),
+              "fam_trend_12_24": fam_tr.reindex(k["Product_Family"]).to_numpy(),
+              "reg_trend_12_24": reg_tr.reindex(k["Region"]).to_numpy(),
+              "fr_share_12": st["share"].reindex(s_key).to_numpy(), "fr_share_change": st["share_change"].reindex(s_key).to_numpy()}
+    for col, exp in checks.items():
+        ok = rel_close(exp, k[col].to_numpy())
+        assert ok.all(), (col, od, k.loc[~ok, SERIES + [col]].head(), exp[~ok][:5])
+        assert np.isfinite(exp).sum() > 0.8 * len(exp) or col in ("fr_share_12", "fr_share_change"), (col, od)
+        n_gt += len(exp)
+    young = (k["Region"] == "Middle East & Africa").to_numpy()
+    if od.year == 2022:
+        assert young.sum() > 0 and k.loc[young, ["fr_trend_12_24", "reg_trend_12_24"]].isna().all().all(), \
+            "young group must have NaN trends, not a flat 1.0"
+        n_young += int(young.sum())
+    assert not (k[["fr_trend_12_24", "fam_trend_12_24", "reg_trend_12_24"]] == 1.0).any().any(), (od, "exact 1.0 trend")
+# the guard holds at every training origin: no trend reads exactly 1.0
+assert not (tr[["fr_trend_12_24", "fam_trend_12_24", "reg_trend_12_24"]] == 1.0).any().any(), "exact 1.0 trend in features_train"
+
 # --- (b) customer-event scoping -----------------------------------------------
 evm = pd.read_parquet(DATA + "events_monthly.parquet")
 cust_at = cm[["Date", "SKU_ID", "Region", "Customer_Name"]].rename(columns={"Date": "Origin", "Customer_Name": "cust_o"})
@@ -211,8 +302,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("builder", os.path.join(HERE, "build_features_notebook.py"))
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
-DEF_CELLS = ["setup", "load", "targets", "design", "matrices", "customer_switch", "hist_features", "hist_pc_variant", "seasonal", "events",
-             "macro", "lifecycle", "assemble"]
+DEF_CELLS = ["setup", "load", "targets", "design", "matrices", "customer_switch", "hist_features", "hist_pc_variant", "group_trend",
+             "seasonal", "events", "macro", "lifecycle", "assemble"]
 srcs = {p[0]: p[2] for kind, p in builder.CELLS if kind == "code"}
 cwd = os.getcwd()
 os.chdir(os.path.join(builder.ROOT, "notebooks"))
@@ -228,6 +319,8 @@ try:
 finally:
     os.chdir(cwd)
 PC_COLS = [c for c in pc.columns if c not in KEYS + ["h"]]
+assert set(GT_COLS) - {"reg_trend_12_24"} <= set(PC_COLS), "group trend columns must be in the uplift leakage test"
+assert "reg_trend_12_24" not in PC_COLS, "reg_trend_12_24 must stay out of the uplift swap (region totals hold other families)"
 cmp_eq = lambda a, b: a.equals(b) if a.dtype.name == "category" else np.array_equal(a.to_numpy(float), b.to_numpy(float), equal_nan=True)
 n_leak = 0
 for od in ["2021-06-01", "2022-06-01", "2023-03-01"]:
@@ -249,9 +342,12 @@ for od in ["2021-06-01", "2022-06-01", "2023-03-01"]:
     assert not cmp_eq(base["y"], noisy["y"]), "noise did not reach the targets, test is not meaningful"
     n_leak += len(base)
 
-print("OK:", len(cells), "cells,", n_code, "code cells,", n_png, "charts,", n_dec, "decision cells |",
+print("OK:", ("outputs only," if OUTPUTS_ONLY else f"{len(cells)} cells, {n_code} code cells, {n_png} charts, {n_dec} decision cells,"),
+      f"outputs from {FEAT_OUT or DATA + ' and ' + OUT} |",
       f"train {len(tr):,} rows x {tr.shape[1]} cols, 22 origins | test {len(ft):,} rows aligned with test.csv |",
       f"pc_uplift {len(pc):,} rows | dictionary {len(fd)} columns | {n_checked} values recomputed from clean_monthly |",
-      f"{n_si} seasonal index values recomputed at 5 origins | event scoping checked on train and test",
+      f"{n_si} seasonal index values recomputed at 5 origins | {n_gt} group trend values recomputed at 4 origins "
+      f"({n_young} young-group rows NaN at 2022-06) |",
+      "event scoping checked on train and test",
       f"(orion train/test {n_ev[('train', 'orion_na_shutdown')]}/{n_ev[('test', 'orion_na_shutdown')]}) |",
       f"uplift leakage test on {n_leak:,} ELA rows at 3 origins, {len(PC_COLS)} columns unchanged")

@@ -1,0 +1,14 @@
+{
+  "task_id": "task-r5-level",
+  "task_description": "Prepare the r5_level iteration: add family x region / family / region level trend features (12-month vs 24-month level) and the series' share of its family x region (and its change) to 04_features, computed only from data up to each origin and covered by the leakage test and verifier; add a bias drift diagnosis (fold x family, region, horizon) after the breakdown in 05_modeling; set RUN_TAG to r5_level with the r3_tweedie settings; update builders, results text and verifiers; regenerate both notebooks unexecuted for the user to run (04 then 05).",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "review": "v1 NEEDS_CHANGES (2026-11-25-161044-review.md, 4 issues fixed: NaN trend for groups without a prior 12-month window, reg_trend_12_24 out of the uplift swap, features column in the run comparison table, full verifier recomputation); v2 APPROVED (2026-11-25-162259-review.md)",
+    "summary": "Both builders regenerate unexecuted notebooks (04: 54 cells, 05: 89 cells); 05 static verifier OK. One-command smoke: 04 dev_run to /tmp (19.5 s, train 1,040,076 x 100), 04 verifier --outputs-only OK incl. 26,832 independently recomputed group-trend values and uplift leakage on 46 columns; 05 DEV_FAST dev_run on the /tmp tables OK (91 model features, bias_drift cell output, RUN_ID r5_level), smoke_check OK. md5 of all 43 real output files unchanged. No em/en dashes in either notebook. The section 11 leakage test failed under a deliberate look-ahead mutation (FEAT-002 findings)."
+  }
+}

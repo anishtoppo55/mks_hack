@@ -1,0 +1,209 @@
+{
+  "run_id": "r2_rounds",
+  "status": "finished",
+  "finished": "2026-11-25 14:09:49",
+  "published": true,
+  "options": {
+    "RUN_EXPERIMENTS": false,
+    "DEFAULT_OBJ": "poisson",
+    "DEFAULT_ROUNDS": null,
+    "ROUND_GRID": [
+      300,
+      500,
+      800,
+      1200
+    ],
+    "ROUNDS_TOL": 0.0,
+    "EXTRA_PARAMS": {
+      "learning_rate": 0.03
+    },
+    "FINAL_ROUNDS": null,
+    "COLD_BASE": null,
+    "ORION_FACTOR": null,
+    "PRED_TAPER_FACTOR": null,
+    "QUANTILE_LEVELS": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "QUANTILE_BINS": 5,
+    "QUANTILE_FIT": "backtest",
+    "RUN_TAG": "r2_rounds",
+    "PUBLISH": true
+  },
+  "chosen": {
+    "objective": "poisson",
+    "lgb_params": {
+      "learning_rate": 0.03,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "max_bin": 127,
+      "seed": 0,
+      "num_threads": 8,
+      "deterministic": true,
+      "force_col_wise": true,
+      "verbose": -1,
+      "objective": "poisson"
+    },
+    "rounds": 1200,
+    "final_rounds": 1200,
+    "features": [
+      "Product_Family",
+      "Business_Unit",
+      "Size_Class",
+      "Powertrain_Application",
+      "Sales_Channel",
+      "Customer_Name",
+      "lag_0",
+      "lag_1",
+      "lag_2",
+      "lag_5",
+      "lag_11",
+      "roll_mean_3",
+      "roll_mean_6",
+      "roll_mean_12",
+      "roll_mean_24",
+      "roll_median_6",
+      "roll_median_12",
+      "roll_std_12",
+      "roll_max_12",
+      "n_known_12",
+      "nz_mean_12",
+      "ewma_03",
+      "momentum_3_12",
+      "yoy_12",
+      "Total_Demand",
+      "Last12_Demand",
+      "series_age",
+      "has_history",
+      "months_since_customer_switch",
+      "zero_share_24",
+      "ADI_24",
+      "CV2_24",
+      "SB_Class_24",
+      "Order_Cycle_24",
+      "months_since_last_order",
+      "dormant",
+      "months_from_last_order_t",
+      "phase_on",
+      "si_region_t",
+      "si_famreg_t",
+      "level_si_12",
+      "level_si_3",
+      "y_same_month",
+      "y_same_month_mean2",
+      "month",
+      "quarter",
+      "ramadan_share",
+      "lny_share",
+      "na_retooling",
+      "eu_shutdown",
+      "orion_na_shutdown",
+      "helios_india_line2",
+      "nexon_strike",
+      "red_sea_export",
+      "prebuy",
+      "post_prebuy_dip",
+      "price_change_pct",
+      "price_announce_large",
+      "months_since_region_entry",
+      "pmi_d12_lag2",
+      "pmi_d12_lag3",
+      "nvo_d12_lag2",
+      "nvo_d12_lag3",
+      "autoprod_yoy_lag2",
+      "autoprod_yoy_lag3",
+      "util_d12_lag0",
+      "util_d12_lag1",
+      "util_d12_lag2",
+      "ev_index",
+      "ev_index_d12",
+      "family_lead_macro",
+      "family_lead_sign",
+      "months_since_launch",
+      "months_to_eol",
+      "after_eol",
+      "is_successor",
+      "is_predecessor",
+      "pred_sku_level",
+      "months_since_successor_launch",
+      "pred_taper",
+      "frc_total_12",
+      "frc_share",
+      "cold_split_share",
+      "h",
+      "Region"
+    ],
+    "uplift": false,
+    "trend_chassis_ice": null,
+    "class_method": {
+      "intermittent": "f_gbm_final",
+      "lumpy": "f_gbm_final"
+    },
+    "zero_rule": {
+      "too_few_orders": false,
+      "dormant": true
+    },
+    "int_choice": {
+      "croston": [
+        0.2,
+        "seasonal"
+      ],
+      "sba": [
+        0.3,
+        "seasonal"
+      ],
+      "tsb": [
+        0.1,
+        "seasonal"
+      ]
+    },
+    "cold_base": "base_taper",
+    "orion_factor": 0.19064149260520935,
+    "taper_factor": null,
+    "quantile_widening": {
+      "cold start": {
+        "source": "leave-one-pair-out base_taper, 18 SKU totals",
+        "r_lo": 0.4225837592649374,
+        "r_hi": 1.6418188160128167
+      },
+      "predecessor taper": {
+        "source": "model on 108 backtest run-out rows",
+        "r_lo": 0.1821181194427211,
+        "r_hi": 1.2775767033191214
+      },
+      "Orion NA shutdown": {
+        "source": "upper bound = forecast before the x 0.191 factor x its upper ratio",
+        "r_lo": null,
+        "r_hi": null
+      }
+    },
+    "final_fit": {
+      "train_rows": 1028664,
+      "train_origins": 22,
+      "last_train_date": "2026-10",
+      "rounds": 1200,
+      "features": 85,
+      "lgb_objective": "poisson",
+      "seconds": 555.4
+    }
+  },
+  "metrics": {
+    "WAPE_backtest": 0.29110926968140366,
+    "WAPE_holdout": 0.2934540899937039,
+    "bias_backtest": -0.05404535152544916,
+    "bias_holdout": 0.06656165763931371,
+    "snaive_backtest": 0.3889938454939106,
+    "holdout_below_P10": 0.129083208942271,
+    "holdout_below_P90": 0.9490748776339084,
+    "units_P10": 1764630,
+    "units_P50": 2872997,
+    "units_P90": 4406397,
+    "lgb_fits": 5,
+    "minutes": 25.1
+  }
+}

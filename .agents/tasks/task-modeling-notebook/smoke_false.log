@@ -1,12 +1,13 @@
-gbm_objectives:89: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+gbm_objectives:109: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
 
 ######## setup
 lightgbm 4.7.0 | numpy 2.2.6 | pandas 2.3.3
 Backtest folds: ['2023-03', '2023-09', '2024-03'] | holdout fold: 2025-03
-[3.0s]
+[3.5s]
 
 ######## run_options
-{'RUN_EXPERIMENTS': False, 'DEFAULT_OBJ': 'poisson', 'DEFAULT_ROUNDS': 20, 'EXTRA_PARAMS': {}, 'FINAL_ROUNDS': None, 'COLD_BASE': None, 'ORION_FACTOR': None, 'PRED_TAPER_FACTOR': None, 'QUANTILE_LEVELS': (0.1, 0.5, 0.9), 'QUANTILE_BINS': 5, 'QUANTILE_FIT': 'backtest', 'SUBMISSION_PATH': '/tmp/mks3_smoke/outputs/submission.csv', 'QUANTILES_PATH': '/tmp/mks3_smoke/outputs/forecast_quantiles.csv'}
+{'RUN_EXPERIMENTS': False, 'DEFAULT_OBJ': 'poisson', 'DEFAULT_ROUNDS': 20, 'ROUND_GRID': [10, 20], 'ROUNDS_TOL': 0.0, 'EXTRA_PARAMS': {}, 'FINAL_ROUNDS': None, 'COLD_BASE': None, 'ORION_FACTOR': None, 'PRED_TAPER_FACTOR': None, 'QUANTILE_LEVELS': (0.1, 0.5, 0.9), 'QUANTILE_BINS': 5, 'QUANTILE_FIT': 'backtest', 'RUN_TAG': 'smoke_base', 'PUBLISH': True}
+Run smoke_base: files go to /tmp/mks3_smoke/outputs/runs/smoke_base/ and are copied to the default paths at the end (PUBLISH)
 [0.0s]
 
 ######## load
@@ -15,7 +16,7 @@ features_test: 58,219 rows x 89 columns, origin 2026-10
 Columns per group: {'calendar': 3, 'event': 13, 'history': 23, 'intermittency': 9, 'key': 5, 'lifecycle': 11, 'macro': 13, 'seasonal': 6, 'static': 6, 'target': 5}
 Model features: 85 (8 categorical: Product_Family, Business_Unit, Size_Class, Powertrain_Application, Sales_Channel, Customer_Name, SB_Class_24, Region)
 dtypes: {'float32': 60, 'int8': 23, 'category': 9, 'datetime64[ns]': 2}
-[0.5s]
+[0.6s]
 
 ######## harness
              role  train_rows  train_origins last_train_date  score_rows  excluded_rows             targets   actual_units
@@ -26,7 +27,7 @@ fold
 2025-03   holdout      661752             15         2025-03       57614            232  2025-04 to 2026-10 2,687,388.0000
 Assert passed: no training row of any fold has Date > fold origin.
 Scored rows over the 4 folds: 226,104 (10,696,865 units); backtest folds 168,490
-[1.0s]
+[0.8s]
 
 ######## baselines
 WAPE per fold:
@@ -55,7 +56,7 @@ Hydraulic Systems           0.4089  0.5568
 Powertrain Components       0.3726  0.5026
 Precision Machined Parts    0.3815  0.5125
 Thermal Management          0.3780  0.5178
-[0.3s]
+[0.2s]
 
 ######## intermittent
                WAPE_backtest          bias_backtest         
@@ -98,8 +99,9 @@ Why flat methods struggle here: 50.6% of intermittent and lumpy target months ha
                   WAPE_pooled_backtest  bias_pooled_backtest  2023-03  2023-09  2024-03
 objective rounds                                                                       
 poisson   20                    0.4060               -0.0665   0.4137   0.4104   0.3944
-Chosen: objective poisson, 20 rounds (pooled backtest WAPE 0.4060, bias -0.0665) | 3 fits in 13s | RUN_EXPERIMENTS is False: default objective and rounds, no comparison
-[13.4s]
+Chosen: objective poisson, 20 rounds (pooled backtest WAPE 0.4060, bias -0.0665) | 3 fits in 12s | RUN_EXPERIMENTS is False: default objective and rounds, no comparison
+Effective LightGBM parameters of the chosen objective: {'learning_rate': 0.1, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.8, 'bagging_fraction': 0.8, 'bagging_freq': 1, 'lambda_l2': 1.0, 'max_bin': 127, 'seed': 0, 'num_threads': 8, 'deterministic': True, 'force_col_wise': True, 'verbose': -1, 'objective': 'poisson'}
+[12.0s]
 
 ######## gbm_holdout
 WAPE per fold:
@@ -128,8 +130,8 @@ months_since_launch         0.0026
 Product_Family              0.0026
 Total_Demand                0.0023
 roll_mean_24                0.0018
-Holdout fit: 661,752 training rows in 7.1s | features with zero gain: 31
-[7.4s]
+Holdout fit: 661,752 training rows in 7.0s | features with zero gain: 31
+[7.3s]
 
 ######## exp_setup
 RUN_EXPERIMENTS is False: experiment (a) skipped, using the mask (default).
@@ -236,15 +238,15 @@ Method per class: {'intermittent': 'f_gbm_final', 'lumpy': 'f_gbm_final'}
 [0.1s]
 
 ######## final_candidate
+charts:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+charts:19: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+charts:28: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
                       WAPE    bias    rows                                                                        decision
 variant                                                                                                                   
 unrounded           0.4060 -0.0665  168490                                                        reference (model output)
 rounded to integers 0.4050 -0.0674  168490  kept: the submission must be integers; plain rounding changes WAPE by -0.00099
 Rows rounded down to 0: 0 (0.0%), their actual units 0
 WAPE per fold:
-charts:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
-charts:19: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
-charts:28: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
                2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
 f_snaive        0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
 f_ma12          0.5186   0.5124   0.5029   0.5094           0.5112      0.5107
@@ -310,8 +312,8 @@ Holdout monthly totals: actual 121,018 to 163,631 | final forecast 138,869 to 15
 
 ######## save_backtest
 backtest_metrics.csv: 2,494 rows, 10 models, levels ['overall', 'Product_Family', 'Region', 'h', 'h_bucket', 'SB_Class_24']
-experiments.csv: 22 rows, 8 experiments | gbm_fits.csv: 4 fits, 20s of LightGBM in total
-backtest_predictions.parquet: 226,104 rows x 24 columns, 11.61 MB
+experiments.csv: 22 rows, 8 experiments | gbm_fits.csv: 4 fits, 19s of LightGBM in total
+backtest_predictions.parquet: 226,104 rows x 24 columns, 8.10 MB
                             experiment                   variant   WAPE    bias                                                                               decision
 0   (e) Chassis & Structural ICE trend        no trend (default) 0.3576  0.0315                                     kept (WAPE 0.3576 vs default 0.3576, diff +0.0000)
 1   (e) Chassis & Structural ICE trend       full trend r^(h/12) 0.3814  0.0752                                  dropped (WAPE 0.3814 vs default 0.3576, diff +0.0238)
@@ -339,7 +341,7 @@ Notebook runtime so far: 0.5 minutes
 [3.5s]
 
 ######## final_fit
-Final fit: {'train_rows': 1028664, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'seconds': 10.6}
+Final fit: {'train_rows': 1028664, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'lgb_objective': 'poisson', 'seconds': 10.5}
 Method per class: {'intermittent': 'f_gbm_final', 'lumpy': 'f_gbm_final'}
 Actual demand per calendar year (clean_monthly):
       months         actual    per_month
@@ -356,7 +358,7 @@ year
 2028       5   737,761.5432 147,552.3086
 Top 10 features by gain share: {'y_same_month_mean2': 0.496, 'y_same_month': 0.224, 'nz_mean_12': 0.18, 'roll_std_12': 0.026, 'level_si_12': 0.012, 'roll_max_12': 0.008, 'family_lead_macro': 0.005, 'series_age': 0.005, 'level_si_3': 0.004, 'zero_share_24': 0.004}
 Test rows 58,219, series 3,068, model total 2,802,529 units | cell time 11s
-[10.9s]
+[10.7s]
 
 ######## adj_eol
          rows  series first_month  model_units
@@ -512,12 +514,20 @@ all       57614           0.1526           0.9670       0.0611       0.1969     
 4-6        9088           0.1368           0.9674       0.0580       0.2034       0.0961
 7-12      18159           0.1794           0.9757       0.0652       0.2033       0.1012
 13-19     21287           0.1562           0.9693       0.0626       0.1944       0.0965
-Wrote /tmp/mks3_smoke/outputs/forecast_quantiles.csv: 58,219 rows | totals P10 1,746,314, P50 2,787,847, P90 4,692,301 | rows with P10 = P90: 460
+Bands of the rule rows, before (GBM ratios only) and after widening, unrounded sums:
+                       n            P50   P10_gbm_band   P90_gbm_band            P10            P90
+rows                                                                                               
+model rows         57466 2,772,688.8496 1,738,759.8764 4,668,253.3405 1,738,759.8764 4,668,253.3405
+cold start           117     9,303.6981     6,909.2029    17,595.6670     3,584.4334    20,984.7344
+predecessor taper     54     1,731.9937       738.8431     2,482.5537       252.6796     2,850.9956
+Orion NA shutdown    124     1,149.2688         0.0000     1,149.2688         0.0000     9,534.7287
+forecast_charts:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+forecast_charts:28: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+Widening used: {'cold start': {'source': 'leave-one-pair-out base_taper, 18 SKU totals', 'r_lo': 0.423, 'r_hi': 1.642}, 'predecessor taper': {'source': 'taper rule on 108 backtest run-out rows', 'r_lo': 0.207, 'r_hi': 1.475}, 'Orion NA shutdown': {'source': 'upper bound = forecast before the x 0.199 factor x its upper ratio', 'r_lo': None, 'r_hi': None}}
+Wrote /tmp/mks3_smoke/outputs/runs/smoke_base/forecast_quantiles.csv: 58,219 rows | totals P10 1,742,493, P50 2,787,847, P90 4,704,358 | rows with P10 = P90: 460
 [0.5s]
 
 ######## hierarchy
-forecast_charts:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
-forecast_charts:28: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
                                       f          units  rounding_change  change_pct
 Product_Family                                                                     
 Brake & Safety Systems     473,934.1893   474,295.0000         360.8107      0.0761
@@ -548,11 +558,11 @@ Latin America          278,115.0000   273,569.0000   290,293.0000               
 Middle East & Africa   156,581.0000   156,022.0000   216,464.0000                  38.7394
 North America          325,869.0000   319,427.0000   308,960.0000                  -3.2768
 total                1,710,190.0000 1,679,473.0000 1,760,274.0000                   4.8111
-Bottom-up checks passed: family, region, family x region and monthly totals add up to 2,787,847 units
-[0.1s]
+File checks passed: /tmp/mks3_smoke/outputs/runs/smoke_base/forecast_quantiles.csv read back, 58,219 rows, no duplicate keys; its P50 totals per family (from sku_master_clean), region (6) and month (19) equal the forecast, total 2,787,847 units
+[0.3s]
 
 ######## submission
-Wrote /tmp/mks3_smoke/outputs/submission.csv: 58,219 rows, columns ['Date', 'SKU_ID', 'Region', 'Units_Sold_Forecast'], total 2,787,847 units, zeros 460, max 348
+Wrote /tmp/mks3_smoke/outputs/runs/smoke_base/submission.csv: 58,219 rows, columns ['Date', 'SKU_ID', 'Region', 'Units_Sold_Forecast'], total 2,787,847 units, zeros 460, max 348
       Date   SKU_ID         Region  Units_Sold_Forecast
 0  2026-11  BSS-001  North America                   84
 1  2026-12  BSS-001  North America                   78
@@ -567,10 +577,11 @@ Last 12 months of history (2025-11 to 2026-10): 1,704,319 units | first 12 forec
 
 ######## final_summary
 GBM_CONFIG: {'objective': 'poisson', 'params': {'learning_rate': 0.1, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.8, 'bagging_fraction': 0.8, 'bagging_freq': 1, 'lambda_l2': 1.0, 'max_bin': 127, 'seed': 0, 'num_threads': 8, 'deterministic': True, 'force_col_wise': True, 'verbose': -1, 'objective': 'poisson'}, 'rounds': 20, 'uplift': False, 'trend_chassis_ice': None}
-Features: 85 | final fit: {'train_rows': 1028664, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'seconds': 10.6}
+Features: 85 | final fit: {'train_rows': 1028664, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'lgb_objective': 'poisson', 'seconds': 10.5}
 RUN_EXPERIMENTS: False | EXTRA_PARAMS: {}
 CLASS_METHOD: {'intermittent': 'f_gbm_final', 'lumpy': 'f_gbm_final'} | ZERO_RULE: {'too_few_orders': False, 'dormant': True}
 Cold-start base: base_taper | Orion factor: 0.199 | predecessor taper factor: 0.5925851863712304
+Quantile widening of the rule rows: {'cold start': 'leave-one-pair-out base_taper, 18 SKU totals', 'predecessor taper': 'taper rule on 108 backtest run-out rows', 'Orion NA shutdown': 'upper bound = forecast before the x 0.199 factor x its upper ratio'}
 Backtest WAPE of this run (rounded final candidate vs seasonal naive):
                2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
 f_snaive        0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
@@ -591,271 +602,24 @@ Forecast per calendar year:
           P10      P50      P90
 year                           
 2026   180311   293071   462741
-2027  1092866  1760274  2946204
-2028   473137   734502  1283356
-/tmp/mks3_smoke/outputs/submission.csv: 58,219 rows, 1.84 MB
-/tmp/mks3_smoke/outputs/forecast_quantiles.csv: 58,219 rows, 5.27 MB
-/tmp/mks3_smoke/backtest_metrics.csv: 2,494 rows, 0.26 MB
-/tmp/mks3_smoke/experiments.csv: 22 rows, 0.00 MB
-/tmp/mks3_smoke/gbm_fits.csv: 4 rows, 0.00 MB
-LightGBM fits in this run: 5 (31s)
-Total runtime: 0.7 minutes | peak memory of the kernel: 1,860 MB
-[0.3s]
+2027  1090943  1760274  2956524
+2028   471239   734502  1285093
+Run smoke_base, files in /tmp/mks3_smoke/outputs/runs/smoke_base/:
+/tmp/mks3_smoke/outputs/runs/smoke_base/submission.csv: 58,219 rows, 1.84 MB
+/tmp/mks3_smoke/outputs/runs/smoke_base/forecast_quantiles.csv: 58,219 rows, 5.27 MB
+/tmp/mks3_smoke/outputs/runs/smoke_base/backtest_metrics.csv: 2,494 rows, 0.26 MB
+/tmp/mks3_smoke/outputs/runs/smoke_base/experiments.csv: 22 rows, 0.00 MB
+/tmp/mks3_smoke/outputs/runs/smoke_base/gbm_fits.csv: 4 rows, 0.00 MB
+LightGBM fits in this run: 5 (29s)
+Total runtime: 0.7 minutes | peak memory of the kernel: 1,858 MB
+[0.2s]
 
-######## branches: final_fit
-Final fit: {'train_rows': 1033614, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'seconds': 11.0}
-Uplift: swapped 40 history columns on 8,341 Electrical Assemblies test rows
-Chassis & Structural ICE trend: ratio 0.951 at 2026-10 applied to 551 rows
-intermittent: 14,497 test rows forecast with blend_intermittent
-lumpy: 266 test rows forecast with tsb
-Method per class: {'intermittent': 'f_blend_intermittent', 'lumpy': 'f_tsb'}
-Actual demand per calendar year (clean_monthly):
-      months         actual    per_month
-year                                    
-2023      12 1,514,268.0000 126,189.0000
-2024      12 1,710,190.0000 142,515.8333
-2025      12 1,679,473.0000 139,956.0833
-2026      10 1,447,857.0000 144,785.7000
-Model forecast per calendar year (before the rules of section 10):
-      months       forecast    per_month
-year                                    
-2026       2   286,305.7328 143,152.8664
-2027      12 1,732,439.8817 144,369.9901
-2028       5   724,185.3957 144,837.0791
-Top 10 features by gain share: {'y_same_month_mean2': 0.585, 'nz_mean_12': 0.237, 'y_same_month': 0.127, 'family_lead_macro': 0.005, 'Powertrain_Application': 0.005, 'series_age': 0.004, 'level_si_3': 0.004, 'zero_share_24': 0.003, 'roll_max_12': 0.003, 'months_since_launch': 0.003}
-Test rows 58,219, series 3,068, model total 2,742,931 units | cell time 11s
+######## save_run
+Published to the default paths: ['/tmp/mks3_smoke/outputs/submission.csv', '/tmp/mks3_smoke/outputs/forecast_quantiles.csv', '/tmp/mks3_smoke/backtest_metrics.csv', '/tmp/mks3_smoke/experiments.csv', '/tmp/mks3_smoke/gbm_fits.csv', '/tmp/mks3_smoke/backtest_predictions.parquet']
+Run smoke_base saved in /tmp/mks3_smoke/outputs/runs/smoke_base/ (7 files) | /tmp/mks3_smoke/outputs/runs/run_log.csv: 1 runs
+                       finished  RUN_EXPERIMENTS lgb_objective  rounds  final_rounds EXTRA_PARAMS  WAPE_backtest  WAPE_holdout  bias_backtest  bias_holdout  snaive_backtest  holdout_below_P10  holdout_below_P90  units_P50  minutes  published
+run_id                                                                                                                                                                                                                                           
+smoke_base  2026-11-25 12:19:36            False       poisson      20            20           {}         0.4050        0.3941        -0.0674        0.0440           0.3890             0.1526             0.9670    2787847   0.7000       True
+[0.2s]
 
-######## branches: adj_eol
-         rows  series first_month  model_units
-SKU_ID                                        
-PMP-003    54       6  2027-09-01   2,660.5642
-PTC-005    72       6  2027-06-01   3,605.6054
-THM-001    30       6  2028-01-01   1,727.9371
-EOL zero: 156 rows of 18 series, units 7,994.1 -> 0.0 (-7,994.1)
-
-######## branches: cold_lopo
-Leave-one-pair-out, pooled over the 6 pairs and the 3 launch windows (SKU totals):
-                     abs_err      actual    forecast   WAPE   bias
-base                                                              
-base_family_norm 12,703.4824 24,345.0000 26,367.4514 0.5218 0.0831
-base_plain       14,251.1222 24,345.0000 30,070.8132 0.5854 0.2352
-base_taper       12,903.7961 24,345.0000 26,151.6546 0.5300 0.0742
-oracle           11,898.0454 24,345.0000 25,843.3135 0.4887 0.0615
-WAPE per launch window:
-base     base_family_norm  base_plain  base_taper  oracle
-launch                                                   
-PMP-020            0.5157      0.5745      0.5286  0.4775
-PTC-029            0.4821      0.5191      0.4865  0.4822
-THM-012            0.6276      0.7630      0.6365  0.5246
-Leave-one-pair-out choice: base_taper (best base_family_norm, WAPE 0.5218 vs base_taper 0.5300) | used: base_family_norm (set in the run options)
-For context, the GBM on the no_history rows of the 4 backtest folds (new series at their origin): 4,695 rows, WAPE 0.7396, bias +0.0763 (series level, so not directly comparable with the SKU totals above)
-
-######## branches: adj_cold
-         series  rows first_month  gbm_units  rule_units     base
-SKU_ID                                                           
-PMP-020       4    48  2027-06-01 1,531.7195  3,083.3142 274.8639
-PTC-029       3    45  2027-03-01 1,395.9040  4,416.7669 285.8674
-THM-012       3    24  2027-10-01   850.8003  1,938.2842 300.5382
-cold start ramp: 117 rows of 10 series, units 3,778.4 -> 9,438.4 (+5,659.9)
-
-######## branches: pred_taper
-Historical predecessor units / pre-launch level from the launch month to the EOL: {'ELA-014->ELA-015': 0.371, 'HYD-020->HYD-021': 0.77, 'PMP-017->PMP-018': 0.506, 'PTC-025->PTC-027': 0.897, 'PTC-026->PTC-028': 0.412, 'THM-009->THM-010': 0.599} | mean 0.593
-Backtest folds, predecessor run-out rows: 108 rows, 1,719 units | WAPE model 1.4905 (bias +1.3200, implied ratio 1.211) vs 0.593 x 12-month mean 0.5631 (bias +0.1352)
-Test rows: model forecast vs the 12-month mean at 2026-10
-         rows  model_units  mean12_units  implied_ratio
-SKU_ID                                                 
-PMP-003    18     921.3265      956.0227         0.9637
-PTC-005    18     962.0648      943.7500         1.0194
-THM-001    18     984.9819    1,092.0000         0.9020
-predecessor taper: 54 rows of 18 series, units 2,868.4 -> 1,795.1 (-1,073.3)
-PMP-003 -> PMP-020: launch 2027-06, predecessor EOL 2027-08, predecessor level at 2026-10 315 units per month
-                     2027-03  2027-04  2027-05  2027-06  2027-07  2027-08  2027-09  2027-10  2027-11
-predecessor PMP-003 331.0000 321.0000 323.0000 191.0000 191.0000 191.0000   0.0000   0.0000   0.0000
-successor PMP-020     0.0000   0.0000   0.0000 121.0000 121.0000 121.0000 252.0000 252.0000 252.0000
-total               331.0000 321.0000 323.0000 312.0000 312.0000 312.0000 252.0000 252.0000 252.0000
-PTC-005 -> PTC-029: launch 2027-03, predecessor EOL 2027-05, predecessor level at 2026-10 315 units per month
-                     2026-12  2027-01  2027-02  2027-03  2027-04  2027-05  2027-06  2027-07  2027-08
-predecessor PTC-005 277.0000 314.0000 281.0000 189.0000 189.0000 189.0000   0.0000   0.0000   0.0000
-successor PTC-029     0.0000   0.0000   0.0000 126.0000 126.0000 126.0000 262.0000 262.0000 262.0000
-total               277.0000 314.0000 281.0000 315.0000 315.0000 315.0000 262.0000 262.0000 262.0000
-THM-001 -> THM-012: launch 2027-10, predecessor EOL 2027-12, predecessor level at 2026-10 364 units per month
-                     2027-07  2027-08  2027-09  2027-10  2027-11  2027-12  2028-01  2028-02  2028-03
-predecessor THM-001 323.0000 378.0000 351.0000 218.0000 218.0000 218.0000   0.0000   0.0000   0.0000
-successor THM-012     0.0000   0.0000   0.0000 132.0000 132.0000 132.0000 275.0000 275.0000 275.0000
-total               323.0000 378.0000 351.0000 351.0000 351.0000 351.0000 275.0000 275.0000 275.0000
-
-######## branches: adj_orion
-                          n      actual    forecast  actual_over_forecast
-fold    rows                                                             
-2023-03 strike months    93  1,141.0000  4,756.3062                0.2399
-        2 months after   94  4,963.0000  4,429.4341                1.1205
-        other months    690 39,566.0000 33,682.2383                1.1747
-2023-09 strike months    93  1,141.0000  4,790.6040                0.2382
-        2 months after   94  4,963.0000  4,504.0410                1.1019
-        other months    702 42,253.0000 34,572.8945                1.2221
-Calibrated on folds ['2023-03', '2023-09']: strike months 0.239, other months 1.199, 2 months after 1.111 (relative 0.927) | factor 0.199
-Orion NA shutdown: 124 rows of 62 series, units 5,654.3 -> 2,827.2 (-2,827.2)
-Orion Driveline North America, monthly forecast 2027-05 to 2027-10:
-            before      after
-Date                         
-2027-05 3,344.8944 3,344.8944
-2027-06 3,316.5036 3,316.5036
-2027-07 2,425.1792 1,212.5896
-2027-08 3,229.1300 1,614.5650
-2027-09 3,362.9879 3,362.9879
-2027-10 3,066.1517 3,066.1517
-
-######## branches: adj_dormant
-Dormant test series by family: {'Chassis & Structural': 3, 'Electrical Assemblies': 3, 'Powertrain Components': 3, 'Brake & Safety Systems': 2, 'Hydraulic Systems': 2, 'Precision Machined Parts': 2, 'Thermal Management': 1}
-dormant zero: 304 rows of 16 series, units 13,124.9 -> 0.0 (-13,124.9)
-too_few_orders test rows: 0
-
-######## branches: adj_backorders
-                                 Date  Backordered_Units  roll_mean_12    lag_0  f_model        f
-SKU_ID  Region                                                                                   
-CSS-006 Europe                2026-10                 33      191.7500 157.0000 132.1705 132.1705
-ELA-008 India                 2026-10                 36      179.6667 167.0000 147.4412 147.4412
-ELA-009 Latin America         2026-10                  4       13.8333  21.0000  27.9544  27.9544
-ELA-031 Latin America         2026-10                  6       23.7500  32.0000  28.2557  28.2557
-ELA-042 Middle East & Africa  2026-10                  3       10.0000  10.0000  26.4509  26.4509
-ELA-051 Asia Pacific          2026-10                 10       26.7500  20.0000  35.9634  35.9634
-ELA-066 India                 2026-10                 19       23.5833  61.0000  18.1160  18.1160
-HYD-013 North America         2026-10                 10       25.4167  35.0000  36.8544  36.8544
-HYD-053 Asia Pacific          2026-10                  8       36.3333  45.0000  44.5979  44.5979
-HYD-066 Latin America         2026-10                 12       43.2500  71.0000  48.3793  48.3793
-PMP-006 Latin America         2026-10                  3       25.5000  22.0000  44.0212  44.0212
-PMP-033 Asia Pacific          2026-10                  4       19.5833  21.0000  32.5333  32.5333
-PTC-058 Asia Pacific          2026-10                 14       92.8333  62.0000  83.0267  83.0267
-PTC-062 Middle East & Africa  2026-10                  3       22.7500  20.0000  32.9433  32.9433
-PTC-081 Middle East & Africa  2026-10                  3       20.7500  16.0000  32.1701  32.1701
-THM-059 Middle East & Africa  2026-10                 10       27.9167  39.0000  44.6709  44.6709
-Back-ordered series in the test grid: 16 of 16; their 2026-11 forecast 815.5 units vs 12-month mean 783.7; back-orders not added: 178 units
-Price change months in the window: {'2027-01': 4.5, '2028-01': 4.0} | price_announce_large rows 0, prebuy rows 0
-forecast_charts:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
-forecast_charts:28: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
-                       rule  rows  series  units_before  units_after       change                                        note
-0                  EOL zero   156      18    7,994.1067       0.0000  -7,994.1067                              after_eol == 1
-1           cold start ramp   117      10    3,778.4239   9,438.3652   5,659.9413  ramp x base_family_norm x cold_split_share
-2         predecessor taper    54      18    2,868.3732   1,795.0637  -1,073.3096          0.600 x roll_mean_12 (run options)
-3         Orion NA shutdown   124      62    5,654.3092   2,827.1546  -2,827.1546                       x 0.500 (run options)
-4              dormant zero   304      16   13,124.9211       0.0000 -13,124.9211    ZERO_RULE['dormant'] from experiment (f)
-5  back-orders (none added)    16      16      815.5491     815.5491       0.0000      2026-10 back-orders are 2026-10 demand
-Forecast total: model 2,742,931 units -> after the rules 2,723,571 units
-
-######## branches: quantiles
-Ratios from folds ['2023-03', '2023-09', '2024-03', '2025-03'], 226,104 rows; forecast-size bin edges [28.8, 36.7, 44.7, 57.5]
-                r_lo   r_hi   rows
-h_bucket sbin                     
-1-3      0    0.0000 0.5692   6945
-         1    0.3594 1.1291   6632
-         2    0.5327 1.3581   6813
-         3    0.6436 1.5635   7129
-         4    0.7785 1.8267   7444
-13-19    0    0.0000 0.7605  16501
-         1    0.3562 1.3121  17412
-         2    0.5341 1.5253  17097
-         3    0.6554 1.6974  16669
-         4    0.7793 1.9505  16544
-4-6      0    0.0000 0.5944   7495
-         1    0.3405 1.1576   6891
-         2    0.4975 1.4082   6960
-         3    0.6136 1.5884   7138
-         4    0.7474 1.8723   6957
-7-12     0    0.0000 0.6280  14281
-         1    0.3416 1.2205  14287
-         2    0.5140 1.4524  14359
-         3    0.6179 1.6071  14274
-         4    0.7405 1.8796  14276
-Calibration on the holdout fold 2025-03 (targets 10% and 90%) | warning: QUANTILE_FIT is 'all', so the holdout is inside the fit and this check is optimistic
-           rows  share_below_P10  share_below_P90  pinball_P10  pinball_P50  pinball_P90
-h_bucket                                                                                
-all       57614           0.1234           0.9595       0.0583       0.1969       0.0914
-1-3        9080           0.0987           0.9381       0.0530       0.1853       0.0784
-4-6        9088           0.1169           0.9602       0.0565       0.2034       0.0929
-7-12      18159           0.1383           0.9684       0.0603       0.2033       0.0959
-13-19     21287           0.1240           0.9606       0.0597       0.1944       0.0929
-Wrote /tmp/mks3_smoke/outputs/forecast_quantiles.csv: 58,219 rows | totals P10 1,570,490, P50 2,724,157, P90 4,357,505 | rows with P10 = P90: 460
-
-######## branches: hierarchy
-                                      f          units  rounding_change  change_pct
-Product_Family                                                                     
-Brake & Safety Systems     470,715.2885   470,770.0000          54.7115      0.0116
-Chassis & Structural       411,823.9040   411,859.0000          35.0960      0.0085
-Electrical Assemblies      316,288.1006   316,400.0000         111.8994      0.0354
-Hydraulic Systems          354,451.5375   354,542.0000          90.4625      0.0255
-Powertrain Components      362,790.0191   362,874.0000          83.9809      0.0231
-Precision Machined Parts   408,844.4503   408,911.0000          66.5497      0.0163
-Thermal Management         398,658.1597   398,801.0000         142.8403      0.0358
-total                    2,723,571.4597 2,724,157.0000         585.5403      0.0215
-Rows rounded to 0: 0; rows with a 0 forecast: 460 of 58,219
-                            actual_2024    actual_2025  forecast_2027  change_2027_vs_2025_pct
-Product_Family                                                                                
-Brake & Safety Systems     293,692.0000   312,798.0000   297,090.0000                  -5.0218
-Chassis & Structural       248,723.0000   258,272.0000   259,736.0000                   0.5668
-Electrical Assemblies      176,186.0000   163,314.0000   200,906.0000                  23.0182
-Hydraulic Systems          212,093.0000   199,950.0000   224,594.0000                  12.3251
-Powertrain Components      237,713.0000   218,563.0000   226,919.0000                   3.8232
-Precision Machined Parts   282,313.0000   266,917.0000   259,148.0000                  -2.9106
-Thermal Management         259,470.0000   259,659.0000   251,466.0000                  -3.1553
-total                    1,710,190.0000 1,679,473.0000 1,719,859.0000                   2.4047
-                        actual_2024    actual_2025  forecast_2027  change_2027_vs_2025_pct
-Region                                                                                    
-Asia Pacific           313,834.0000   305,541.0000   306,534.0000                   0.3250
-Europe                 326,784.0000   321,119.0000   313,066.0000                  -2.5078
-India                  309,007.0000   303,795.0000   305,179.0000                   0.4556
-Latin America          278,115.0000   273,569.0000   283,005.0000                   3.4492
-Middle East & Africa   156,581.0000   156,022.0000   204,445.0000                  31.0360
-North America          325,869.0000   319,427.0000   307,630.0000                  -3.6932
-total                1,710,190.0000 1,679,473.0000 1,719,859.0000                   2.4047
-Bottom-up checks passed: family, region, family x region and monthly totals add up to 2,724,157 units
-
-######## branches: submission
-Wrote /tmp/mks3_smoke/outputs/submission.csv: 58,219 rows, columns ['Date', 'SKU_ID', 'Region', 'Units_Sold_Forecast'], total 2,724,157 units, zeros 460, max 326
-      Date   SKU_ID         Region  Units_Sold_Forecast
-0  2026-11  BSS-001  North America                   84
-1  2026-12  BSS-001  North America                   78
-2  2027-01  BSS-001  North America                   81
-3  2027-02  BSS-001  North America                   83
-4  2027-03  BSS-001  North America                   79
-
-######## branches: forecast_charts
-Last 12 months of history (2025-11 to 2026-10): 1,704,319 units | first 12 forecast months (2026-11 to 2027-10): 1,727,654 units
-
-######## branches: final_summary
-GBM_CONFIG: {'objective': 'poisson', 'params': {'learning_rate': 0.1, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.8, 'bagging_fraction': 0.8, 'bagging_freq': 1, 'lambda_l2': 1.0, 'max_bin': 127, 'seed': 0, 'num_threads': 8, 'deterministic': True, 'force_col_wise': True, 'verbose': -1, 'objective': 'poisson'}, 'rounds': 20, 'uplift': True, 'trend_chassis_ice': 24}
-Features: 85 | final fit: {'train_rows': 1033614, 'train_origins': 22, 'last_train_date': '2026-10', 'rounds': 20, 'features': 85, 'seconds': 11.0}
-RUN_EXPERIMENTS: False | EXTRA_PARAMS: {}
-CLASS_METHOD: {'intermittent': 'f_blend_intermittent', 'lumpy': 'f_tsb'} | ZERO_RULE: {'too_few_orders': False, 'dormant': True}
-Cold-start base: base_family_norm | Orion factor: 0.500 | predecessor taper factor: 0.6
-Backtest WAPE of this run (rounded final candidate vs seasonal naive):
-               2023-03  2023-09  2024-03  2025-03  pooled_backtest  pooled_all
-f_snaive        0.4037   0.3944   0.3698   0.3721           0.3890      0.3848
-f_final_round   0.4132   0.4091   0.3933   0.3941           0.4050      0.4023
-Adjustments:
-                       rule  rows  series  units_before  units_after       change                                        note
-0                  EOL zero   156      18    7,994.1067       0.0000  -7,994.1067                              after_eol == 1
-1           cold start ramp   117      10    3,778.4239   9,438.3652   5,659.9413  ramp x base_family_norm x cold_split_share
-2         predecessor taper    54      18    2,868.3732   1,795.0637  -1,073.3096          0.600 x roll_mean_12 (run options)
-3         Orion NA shutdown   124      62    5,654.3092   2,827.1546  -2,827.1546                       x 0.500 (run options)
-4              dormant zero   304      16   13,124.9211       0.0000 -13,124.9211    ZERO_RULE['dormant'] from experiment (f)
-5  back-orders (none added)    16      16      815.5491     815.5491       0.0000      2026-10 back-orders are 2026-10 demand
-Quantile calibration on the holdout (all fit):
-           rows  share_below_P10  share_below_P90  pinball_P10  pinball_P50  pinball_P90
-h_bucket                                                                                
-all       57614           0.1234           0.9595       0.0583       0.1969       0.0914
-Forecast per calendar year:
-         P10      P50      P90
-year                          
-2026  168153   284979   435906
-2027  977890  1719859  2729788
-2028  424447   719319  1191811
-/tmp/mks3_smoke/outputs/submission.csv: 58,219 rows, 1.83 MB
-/tmp/mks3_smoke/outputs/forecast_quantiles.csv: 58,219 rows, 5.26 MB
-/tmp/mks3_smoke/backtest_metrics.csv: 2,494 rows, 0.26 MB
-/tmp/mks3_smoke/experiments.csv: 22 rows, 0.00 MB
-/tmp/mks3_smoke/gbm_fits.csv: 4 rows, 0.00 MB
-LightGBM fits in this run: 6 (42s)
-Total runtime: 0.9 minutes | peak memory of the kernel: 1,969 MB
-BRANCHES OK
-
-DEV RUN DONE: 1.0 minutes, peak RSS 1,969 MB, RUN_EXPERIMENTS=False
+DEV RUN DONE: 0.8 minutes, peak RSS 1,858 MB, RUN_EXPERIMENTS=False, RUN_ID=smoke_base

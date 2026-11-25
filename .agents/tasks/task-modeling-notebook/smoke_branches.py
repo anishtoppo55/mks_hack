@@ -1,7 +1,8 @@
 """Extra script for dev_run.py (second argument): re-run sections 9 to 14 with the non-default branches switched on.
 
 Covers the uplift swap of the test rows, the Chassis & Structural ICE trend factor, a blend and a flat method per class,
-the forced taper and Orion factors, a forced cold-start base and QUANTILE_FIT = "all". Numbers are not meaningful.
+the forced taper and Orion factors, a forced cold-start base, QUANTILE_FIT = "all", the widened rule-row bands and the
+run log / publish step of section 15 (same RUN_ID, so its log line is replaced). Numbers are not meaningful.
 Runs inside the dev_run namespace, so all writes still go to DEV_OUT.
 """
 import importlib.util as _ilu
@@ -20,4 +21,5 @@ for _cid in _order[_order.index("final_fit"):]:
     exec(compile(_src[_cid], _cid, "exec"), globals())
 assert COLD_BASE_USED == "base_family_norm" and ORION_FACTOR_USED == 0.5 and TAPER_USED == 0.6
 assert {"predecessor taper", "Orion NA shutdown"} <= {a["rule"] for a in ADJUSTMENTS}
+assert {"cold start", "predecessor taper", "Orion NA shutdown"} <= set(QWIDEN) and "taper rule" in QWIDEN["predecessor taper"]["source"]
 print("BRANCHES OK")
