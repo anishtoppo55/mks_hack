@@ -1,23 +1,23 @@
 experiment,variant,scope,folds,WAPE,bias,rows,actual,decision
-(e) Chassis & Structural ICE trend,no trend (default),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.274902261875403,-0.00599970520678862,1641,73089.0,"kept (WAPE 0.2749 vs default 0.2749, diff +0.0000)"
-(e) Chassis & Structural ICE trend,full trend r^(h/12),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.29749795775792726,0.0350613302611184,1641,73089.0,"dropped (WAPE 0.2975 vs default 0.2749, diff +0.0226)"
-(e) Chassis & Structural ICE trend,half trend r^(h/24),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.28309372490065726,0.013123555433480103,1641,73089.0,"dropped (WAPE 0.2831 vs default 0.2749, diff +0.0082)"
-(f) too_few_orders rule,model forecast (default),too_few_orders rows,"2023-03, 2023-09, 2024-03",0.7589132051628557,-0.2173109655495934,852,27056.0,"kept (WAPE 0.7589 vs default 0.7589, diff +0.0000)"
-(f) too_few_orders rule,zero forecast,too_few_orders rows,"2023-03, 2023-09, 2024-03",1.0,-1.0,852,27056.0,"dropped (WAPE 1.0000 vs default 0.7589, diff +0.2411)"
-(f) dormant rule,model forecast (default),"dormant rows, origins 2025-09 to 2026-09",holdout model,,,158,0.0,"dropped (absolute error 9,280.6 units, forecast 9,280.6 vs actual 0)"
+(e) Chassis & Structural ICE trend,no trend (default),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.27452433236564744,0.0035105550415567787,1641,73089.0,"kept (WAPE 0.2745 vs default 0.2745, diff +0.0000)"
+(e) Chassis & Structural ICE trend,full trend r^(h/12),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.2980437454186327,0.044655248465735854,1641,73089.0,"dropped (WAPE 0.2980 vs default 0.2745, diff +0.0235)"
+(e) Chassis & Structural ICE trend,half trend r^(h/24),Chassis & Structural ICE rows,"2023-03, 2023-09, 2024-03",0.2826609610097616,0.022660115003865083,1641,73089.0,"dropped (WAPE 0.2827 vs default 0.2745, diff +0.0081)"
+(f) too_few_orders rule,model forecast (default),too_few_orders rows,"2023-03, 2023-09, 2024-03",0.7544209928996127,-0.21403250783086678,852,27056.0,"kept (WAPE 0.7544 vs default 0.7544, diff +0.0000)"
+(f) too_few_orders rule,zero forecast,too_few_orders rows,"2023-03, 2023-09, 2024-03",1.0,-1.0,852,27056.0,"dropped (WAPE 1.0000 vs default 0.7544, diff +0.2456)"
+(f) dormant rule,model forecast (default),"dormant rows, origins 2025-09 to 2026-09",holdout model,,,158,0.0,"dropped (absolute error 8,531.4 units, forecast 8,531.4 vs actual 0)"
 (f) dormant rule,zero forecast,"dormant rows, origins 2025-09 to 2026-09",holdout model,,,158,0.0,"kept (absolute error 0.0 units, forecast 0.0 vs actual 0)"
-(g) Was_Negative scoring,"included (abs, default)",all scored rows,"2023-03, 2023-09, 2024-03",0.2902728077561512,-0.06670076345239574,168490,8009477.0,kept abs as in 02_cleaning
-(g) Was_Negative scoring,excluded (mask),all scored rows,"2023-03, 2023-09, 2024-03",0.2902963867521914,-0.06664714553023121,168141,7990820.0,not used: changes the score by +0.00002 only
-(g) THM-044 one-off order,exclude (02/04 default),THM-044 Latin America rows,all 4,0.5278072792070138,-0.15841694618600446,76,3700.0,kept exclude: no scored target is 2021-03 and the cap variant would need a 04 rebuild
-(h) method for intermittent,GBM (default),intermittent rows,"2023-03, 2023-09, 2024-03",0.29836861938235554,-0.1076352244061946,38685,1923022.0,"kept (WAPE 0.2984 vs default 0.2984, diff +0.0000)"
-(h) method for intermittent,Croston,intermittent rows,"2023-03, 2023-09, 2024-03",1.0054787497482727,-0.08708614826219006,38685,1923022.0,"dropped (WAPE 1.0055 vs default 0.2984, diff +0.7071)"
-(h) method for intermittent,SBA,intermittent rows,"2023-03, 2023-09, 2024-03",0.9943540106742014,-0.22384875341722874,38685,1923022.0,"dropped (WAPE 0.9944 vs default 0.2984, diff +0.6960)"
-(h) method for intermittent,TSB,intermittent rows,"2023-03, 2023-09, 2024-03",1.0011345188067695,-0.13637246368129888,38685,1923022.0,"dropped (WAPE 1.0011 vs default 0.2984, diff +0.7028)"
-(h) method for intermittent,blend GBM + sba,intermittent rows,"2023-03, 2023-09, 2024-03",0.5937081043898662,-0.1657419890956546,38685,1923022.0,"dropped (WAPE 0.5937 vs default 0.2984, diff +0.2953)"
-(h) method for lumpy,GBM (default),lumpy rows,"2023-03, 2023-09, 2024-03",0.3598655138464657,-0.07408700014611824,1982,69660.0,"kept (WAPE 0.3599 vs default 0.3599, diff +0.0000)"
-(h) method for lumpy,Croston,lumpy rows,"2023-03, 2023-09, 2024-03",0.9495888556312837,-0.00480368421777993,1982,69660.0,"dropped (WAPE 0.9496 vs default 0.3599, diff +0.5897)"
-(h) method for lumpy,SBA,lumpy rows,"2023-03, 2023-09, 2024-03",0.9362749604976215,-0.11890534910360287,1982,69660.0,"dropped (WAPE 0.9363 vs default 0.3599, diff +0.5764)"
-(h) method for lumpy,TSB,lumpy rows,"2023-03, 2023-09, 2024-03",0.9430032473133447,-0.09117233094695379,1982,69660.0,"dropped (WAPE 0.9430 vs default 0.3599, diff +0.5831)"
-(h) method for lumpy,blend GBM + sba,lumpy rows,"2023-03, 2023-09, 2024-03",0.5904223771922519,-0.09649617464128939,1982,69660.0,"dropped (WAPE 0.5904 vs default 0.3599, diff +0.2306)"
-(i) integer rounding,unrounded,all scored rows,"2023-03, 2023-09, 2024-03",0.2902728077561512,-0.06670076345239574,168490,8009477.0,reference (model output)
-(i) integer rounding,rounded to integers,all scored rows,"2023-03, 2023-09, 2024-03",0.29022381860888047,-0.06670560387401075,168490,8009477.0,kept: the submission must be integers; plain rounding changes WAPE by -0.00005
+(g) Was_Negative scoring,"included (abs, default)",all scored rows,"2023-03, 2023-09, 2024-03",0.28936321887297584,-0.06256689502812356,168490,8009477.0,kept abs as in 02_cleaning
+(g) Was_Negative scoring,excluded (mask),all scored rows,"2023-03, 2023-09, 2024-03",0.28938296299694294,-0.06250465296794243,168141,7990820.0,not used: changes the score by +0.00002 only
+(g) THM-044 one-off order,exclude (02/04 default),THM-044 Latin America rows,all 4,0.535692151041349,-0.15931554845609777,76,3700.0,kept exclude: no scored target is 2021-03 and the cap variant would need a 04 rebuild
+(h) method for intermittent,GBM (default),intermittent rows,"2023-03, 2023-09, 2024-03",0.29735155098601435,-0.10101314149123633,38685,1923022.0,"kept (WAPE 0.2974 vs default 0.2974, diff +0.0000)"
+(h) method for intermittent,Croston,intermittent rows,"2023-03, 2023-09, 2024-03",1.0054787497482727,-0.08708614826219006,38685,1923022.0,"dropped (WAPE 1.0055 vs default 0.2974, diff +0.7081)"
+(h) method for intermittent,SBA,intermittent rows,"2023-03, 2023-09, 2024-03",0.9943540106742014,-0.22384875341722874,38685,1923022.0,"dropped (WAPE 0.9944 vs default 0.2974, diff +0.6970)"
+(h) method for intermittent,TSB,intermittent rows,"2023-03, 2023-09, 2024-03",1.0011345188067695,-0.13637246368129888,38685,1923022.0,"dropped (WAPE 1.0011 vs default 0.2974, diff +0.7038)"
+(h) method for intermittent,blend GBM + sba,intermittent rows,"2023-03, 2023-09, 2024-03",0.5915640158303638,-0.16243094787904674,38685,1923022.0,"dropped (WAPE 0.5916 vs default 0.2974, diff +0.2942)"
+(h) method for lumpy,GBM (default),lumpy rows,"2023-03, 2023-09, 2024-03",0.3573158810162691,-0.05169065951960716,1982,69660.0,"kept (WAPE 0.3573 vs default 0.3573, diff +0.0000)"
+(h) method for lumpy,Croston,lumpy rows,"2023-03, 2023-09, 2024-03",0.9495888556312837,-0.00480368421777993,1982,69660.0,"dropped (WAPE 0.9496 vs default 0.3573, diff +0.5923)"
+(h) method for lumpy,SBA,lumpy rows,"2023-03, 2023-09, 2024-03",0.9362749604976215,-0.11890534910360287,1982,69660.0,"dropped (WAPE 0.9363 vs default 0.3573, diff +0.5790)"
+(h) method for lumpy,TSB,lumpy rows,"2023-03, 2023-09, 2024-03",0.9430032473133447,-0.09117233094695379,1982,69660.0,"dropped (WAPE 0.9430 vs default 0.3573, diff +0.5857)"
+(h) method for lumpy,blend GBM + sba,lumpy rows,"2023-03, 2023-09, 2024-03",0.5858371121930283,-0.08529800412181188,1982,69660.0,"dropped (WAPE 0.5858 vs default 0.3573, diff +0.2285)"
+(i) integer rounding,unrounded,all scored rows,"2023-03, 2023-09, 2024-03",0.28936321887297584,-0.06256689502812356,168490,8009477.0,reference (model output)
+(i) integer rounding,rounded to integers,all scored rows,"2023-03, 2023-09, 2024-03",0.289286304211873,-0.06259884384461058,168490,8009477.0,kept: the submission must be integers; plain rounding changes WAPE by -0.00008

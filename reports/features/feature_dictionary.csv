@@ -93,3 +93,9 @@ pred_taper,lifecycle,int8,target between the successor launch and own EOL,static
 frc_total_12,lifecycle,float32,"family-region-channel mean monthly y_hist, last 12 months",static + target month + origin history,yes
 frc_share,lifecycle,float32,"series share of its family-region-channel group, last 12 months",static + target month + origin history,yes
 cold_split_share,lifecycle,float32,split of the SKU total over its series without history (by frc_total_12),static + target month + origin history,yes
+fr_level_12,group_trend,float32,"family x region mean monthly y_hist total (coverage-scaled), last 12 months",origin history,yes
+fr_trend_12_24,group_trend,float32,family x region scaled total: 12-month mean / 24-month mean,origin history,yes
+fam_trend_12_24,group_trend,float32,family scaled total: 12-month mean / 24-month mean,origin history,yes
+reg_trend_12_24,group_trend,float32,region scaled total: 12-month mean / 24-month mean,origin history,yes
+fr_share_12,group_trend,float32,"Last12_Demand / family x region y_hist sum, last 12 months",origin history,yes
+fr_share_change,group_trend,float32,fr_share_12 / the same share in months 13 to 24 before the origin,origin history,yes

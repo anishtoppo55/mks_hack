@@ -1,0 +1,6 @@
+fold,objective,rounds,uplift,features,train_rows,seconds
+2023-03,tweedie,1200,False,91,217222,120.4
+2023-09,tweedie,1200,False,91,324117,189.5
+2024-03,tweedie,1200,False,91,435381,205.2
+2025-03,tweedie,800,False,91,661752,226.8
+final 2026-10,tweedie,800,False,91,1028664,330.2
