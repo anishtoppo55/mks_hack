@@ -1,0 +1,45 @@
+{
+  "description": "Run options of the final 05_modeling run r5_level (outputs/runs/r5_level/settings.json) and the fixed LightGBM parameters of the gbm_objectives cell.",
+  "options": {
+    "RUN_EXPERIMENTS": false,
+    "DEFAULT_OBJ": "tweedie",
+    "DEFAULT_ROUNDS": null,
+    "ROUND_GRID": [300, 500, 800, 1200],
+    "ROUNDS_TOL": 0.0,
+    "EXTRA_PARAMS": {"learning_rate": 0.03, "tweedie_variance_power": 1.5},
+    "FINAL_ROUNDS": null,
+    "COLD_BASE": null,
+    "ORION_FACTOR": null,
+    "PRED_TAPER_FACTOR": null,
+    "QUANTILE_LEVELS": [0.1, 0.5, 0.9],
+    "QUANTILE_BINS": 5,
+    "QUANTILE_FIT": "backtest",
+    "RUN_TAG": "r5_level",
+    "PUBLISH": true
+  },
+  "fast": {
+    "ROUND_GRID": [10, 20],
+    "DEFAULT_ROUNDS": 20,
+    "RUN_TAG_SUFFIX": "_fast"
+  },
+  "lgb_base_params": {
+    "learning_rate": 0.1,
+    "num_leaves": 63,
+    "min_data_in_leaf": 200,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "max_bin": 127,
+    "seed": 0,
+    "num_threads": 8,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbose": -1
+  },
+  "objectives": {
+    "tweedie": {"objective": "tweedie", "tweedie_variance_power": 1.3},
+    "poisson": {"objective": "poisson"},
+    "l2_log1p": {"objective": "regression"}
+  }
+}

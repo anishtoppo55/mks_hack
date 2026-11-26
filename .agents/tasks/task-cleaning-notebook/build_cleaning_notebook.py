@@ -5,7 +5,7 @@ with **Purpose:** and **Result:**. Result text lives in results.py (RESULTS dict
 keyed by cell id) so it can be filled in after a first execution.
 
 Run from workspace root:
-venv/bin/python .agents/tasks/task-cleaning-notebook/build_cleaning_notebook.py
+.venv/bin/python .agents/tasks/task-cleaning-notebook/build_cleaning_notebook.py
 """
 import importlib.util
 import os

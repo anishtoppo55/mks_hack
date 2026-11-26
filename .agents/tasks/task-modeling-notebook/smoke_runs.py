@@ -1,6 +1,6 @@
 """Compare two tagged smoke runs in DEV_OUT: separate folders, both in the run log, and the EXTRA_PARAMS run changed the model.
 
-Usage (workspace root): venv/bin/python .agents/tasks/task-modeling-notebook/smoke_runs.py <base_tag> <extra_params_tag>
+Usage (workspace root): .venv/bin/python .agents/tasks/task-modeling-notebook/smoke_runs.py <base_tag> <extra_params_tag>
 """
 import json
 import os

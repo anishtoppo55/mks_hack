@@ -5,7 +5,7 @@ Result text lives in results.py (RESULTS dict keyed by cell id) so it can be
 filled in after a first execution.
 
 Run from workspace root:
-venv/bin/python .agents/tasks/task-complete-audit-notebook/build_audit_notebook.py
+.venv/bin/python .agents/tasks/task-complete-audit-notebook/build_audit_notebook.py
 """
 import importlib.util
 import os

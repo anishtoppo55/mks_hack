@@ -1,6 +1,6 @@
 """Compare the /tmp 04 tables (argv[1]) with the user's real tables: every old column unchanged, only the six new ones added.
 
-Run from workspace root: venv/bin/python .agents/tasks/task-r5-level/compare_r5.py /tmp/r5
+Run from workspace root: .venv/bin/python .agents/tasks/task-r5-level/compare_r5.py /tmp/r5
 """
 import sys
 

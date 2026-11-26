@@ -1,6 +1,6 @@
 """Fast dev loop: exec the notebook's code cells in one namespace (no Jupyter), stop at the first error.
 
-Run from workspace root: venv/bin/python .agents/tasks/task-modeling-notebook/dev_run.py [last_cell_id] [extra_script]
+Run from workspace root: .venv/bin/python .agents/tasks/task-modeling-notebook/dev_run.py [last_cell_id] [extra_script]
 Environment variables:
   DEV_FAST=1                 train LightGBM with ROUND_GRID [10, 20] (and 20 rounds if DEFAULT_ROUNDS is a number); code check only
   DEV_OUT=/tmp/mks3_smoke    redirect every write (reports/modeling, outputs incl. outputs/runs, backtest_predictions.parquet) to this folder

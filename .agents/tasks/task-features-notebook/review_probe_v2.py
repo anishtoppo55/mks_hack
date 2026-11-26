@@ -1,4 +1,4 @@
-"""Review v2 probes for 04_features outputs (run from workspace root with venv/bin/python)."""
+"""Review v2 probes for 04_features outputs (run from workspace root with .venv/bin/python)."""
 import json
 import re
 

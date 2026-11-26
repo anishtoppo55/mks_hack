@@ -6,7 +6,7 @@ live in results.py (RESULTS dict keyed by cell id) so they can be filled in afte
 first execution.
 
 Run from workspace root:
-venv/bin/python .agents/tasks/task-eda-notebook/build_eda_notebook.py
+.venv/bin/python .agents/tasks/task-eda-notebook/build_eda_notebook.py
 """
 import importlib.util
 import os

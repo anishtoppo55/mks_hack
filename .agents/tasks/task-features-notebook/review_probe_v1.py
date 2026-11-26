@@ -1,4 +1,4 @@
-"""Review v1 probes for 04_features outputs (run from workspace root with venv/bin/python)."""
+"""Review v1 probes for 04_features outputs (run from workspace root with .venv/bin/python)."""
 import numpy as np
 import pandas as pd
 

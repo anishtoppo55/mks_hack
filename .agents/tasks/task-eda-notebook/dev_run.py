@@ -1,6 +1,6 @@
 """Fast dev loop: exec the notebook's code cells in one namespace (no Jupyter), stop at the first error.
 
-Run from workspace root: venv/bin/python .agents/tasks/task-eda-notebook/dev_run.py [last_cell_id]
+Run from workspace root: .venv/bin/python .agents/tasks/task-eda-notebook/dev_run.py [last_cell_id]
 """
 import importlib.util
 import os

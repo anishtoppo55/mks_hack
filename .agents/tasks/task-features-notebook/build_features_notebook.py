@@ -5,7 +5,7 @@ Same pattern as the EDA builder: each code cell is preceded by a markdown cell w
 (RESULTS dict keyed by cell id) so they can be filled in after a first execution.
 
 Run from workspace root:
-venv/bin/python .agents/tasks/task-features-notebook/build_features_notebook.py
+.venv/bin/python .agents/tasks/task-features-notebook/build_features_notebook.py
 """
 import importlib.util
 import os

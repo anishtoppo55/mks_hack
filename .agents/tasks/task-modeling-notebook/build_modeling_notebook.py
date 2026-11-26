@@ -7,7 +7,7 @@ FEAT-003 appends the final fit, special cases, quantiles and submission after th
 "save_backtest" cell (see the marker near the end of this file).
 
 Run from workspace root:
-venv/bin/python .agents/tasks/task-modeling-notebook/build_modeling_notebook.py
+.venv/bin/python .agents/tasks/task-modeling-notebook/build_modeling_notebook.py
 """
 import importlib.util
 import os

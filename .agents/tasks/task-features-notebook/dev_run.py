@@ -1,6 +1,6 @@
 """Fast dev loop: exec the notebook's code cells in one namespace (no Jupyter), stop at the first error.
 
-Run from workspace root: venv/bin/python .agents/tasks/task-features-notebook/dev_run.py [last_cell_id] [extra_script]
+Run from workspace root: .venv/bin/python .agents/tasks/task-features-notebook/dev_run.py [last_cell_id] [extra_script]
 Environment variables:
   DEV_OUT=/tmp/r5_base   redirect every write (features_train/test/pc_uplift.parquet, cold_start_base.csv,
                          feature_dictionary.csv, origin_summary.csv) to this folder. Inputs (clean_monthly etc.)

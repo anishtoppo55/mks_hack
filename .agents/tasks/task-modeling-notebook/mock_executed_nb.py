@@ -1,7 +1,7 @@
 """Test helper for verify_modeling_notebook.py --executed: copy the unexecuted notebook with fake execution counts and 4 image outputs.
 
 Only used to exercise the file checks of --executed mode on a mock workspace built from smoke-run files (never on the real notebook).
-Usage: venv/bin/python mock_executed_nb.py <source.ipynb> <target.ipynb>
+Usage: .venv/bin/python mock_executed_nb.py <source.ipynb> <target.ipynb>
 """
 import sys
 

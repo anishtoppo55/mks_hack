@@ -1,0 +1,8 @@
+# Python virtual environments (venv/ is the old name, .venv/ the current one)
+.venv/
+venv/
+
+# Python and pytest caches
+__pycache__/
+*.pyc
+.pytest_cache/
