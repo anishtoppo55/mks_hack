@@ -1,4 +1,5 @@
 # One-command targets for the Celeris forecast pipeline. Run from the workspace root.
+# The same targets work on every OS (Windows included) with `npm run <target>` (package.json, scripts/run.mjs).
 #   make setup           create .venv/ (Python 3.10) if missing and install requirements.txt
 #   make pipeline        full run of all stages into data/processed, reports and outputs (about 20 minutes;
 #                        overwrites the files there)

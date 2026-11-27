@@ -2,6 +2,10 @@
 .venv/
 venv/
 
+# npm (package.json has no dependencies, so these only appear after an optional `npm install`)
+node_modules/
+npm-debug.log*
+
 # Python and pytest caches
 __pycache__/
 *.pyc

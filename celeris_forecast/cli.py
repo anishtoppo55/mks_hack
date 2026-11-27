@@ -58,7 +58,8 @@ def check_run_allowed(paths, stages, mode):
     """Raise ValueError for a fast model run that would publish into the workspace."""
     if mode == "fast" and "model" in stages and paths.out_root.resolve() == ROOT.resolve():
         raise ValueError("--mode fast with the model stage would overwrite the published submission in the workspace; "
-                         "pass --out-root (for example /tmp/celeris_fast) or use make pipeline-fast")
+                         "pass --out-root (for example /tmp/celeris_fast) or use `npm run pipeline-fast` "
+                         "(or make pipeline-fast)")
 
 
 def failure_check(stage, exc):

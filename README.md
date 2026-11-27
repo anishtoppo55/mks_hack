@@ -20,21 +20,34 @@ The hosted app runs `dashboard/app.py` on the files committed in this repository
 
 ## Requirements
 
-- Python 3.10 (the pinned package versions are in `requirements.txt`). `make setup` uses `python3.10` and falls back
-  to `python3` when `python3.10` is not on the PATH.
-- Linux or macOS with `make` (every command below also has a plain Python form).
+- Python 3.10 (the pinned package versions are in `requirements.txt`).
+  - Windows: the installer from [python.org](https://www.python.org/downloads/) (3.10.x), with the option that
+    installs the `py` launcher ticked.
+  - macOS and Linux: `python3.10` from the package manager (for example `brew install python@3.10` or
+    `sudo apt install python3.10 python3.10-venv`) or from [pyenv](https://github.com/pyenv/pyenv).
+- Node.js 18 or newer with npm (the LTS installer from [nodejs.org](https://nodejs.org/)) on any OS: Windows, macOS or
+  Linux. The commands are npm scripts (`npm run <target>`) and work the same in cmd, PowerShell and a Unix shell.
+  On Linux and macOS the same targets also work with `make <target>`. Every command also has a plain Python form.
 - Memory: the full model stage needs about 3 GB of free memory. The dashboard needs about 0.5 GB.
+
+`package.json` has no npm dependencies, so `npm install` is not needed (running it is harmless). Each npm script runs
+`scripts/run.mjs`, a small Node script that only uses the Node standard library. It calls the Python of `.venv/`
+(`.venv\Scripts\python.exe` on Windows, `.venv/bin/python` on macOS and Linux) from the workspace root and removes
+`PYTHONPATH` from the environment of that process only.
 
 ## Quick start
 
-Run every command from the workspace root.
+Run every command from the workspace root. The npm commands are the same on Windows (cmd or PowerShell), macOS and
+Linux.
 
 ```bash
-make setup        # 1. create .venv/ and install requirements.txt
-make test         # 2. fast tests, 152 tests in about 45 seconds
-make quality      # 3. rebuild reports/data_quality.json (the dashboard's Data health page reads it)
-make dashboard    # 4. start the dashboard, then open http://localhost:8501
+npm run setup       # 1. create .venv/ and install requirements.txt
+npm test            # 2. fast tests, 172 tests in about 45 seconds (short for npm run test)
+npm run quality     # 3. rebuild reports/data_quality.json (the dashboard's Data health page reads it)
+npm run dashboard   # 4. start the dashboard, then open http://localhost:8501
 ```
+
+On Linux and macOS, `make setup`, `make test`, `make quality` and `make dashboard` do the same.
 
 Open [http://localhost:8501](http://localhost:8501) in a browser and stop the server with Ctrl+C. The workspace already
 holds the cleaned tables, reports and the published `r5_level` forecast, so the dashboard works without running the
@@ -43,9 +56,85 @@ pipeline first.
 To rebuild every table, report and the submission from the raw CSVs:
 
 ```bash
-make pipeline       # all four stages into the workspace, about 18 minutes for the model stage; overwrites the files
-make pipeline-fast  # all four stages with a fast model into /tmp/celeris_fast, about 1.5 minutes (a code check only)
+npm run pipeline       # all four stages into the workspace, about 18 minutes for the model stage; overwrites the files
+npm run pipeline-fast  # all four stages with a fast model into <temp folder>/celeris_fast, about 1.5 minutes (a code check only)
 ```
+
+The temp folder is `/tmp` on Linux and macOS (the `TMPDIR` folder on macOS) and `%TEMP%` on Windows; the runner prints
+the folder it uses. `make pipeline` and `make pipeline-fast` (default `OUT=/tmp/celeris_fast`) do the same on Linux
+and macOS.
+
+## Commands on Windows, macOS and Linux
+
+Pass options and extra arguments after `--`, for example:
+
+```bash
+npm run pipeline -- --stages model             # extra CLI options for python -m celeris_forecast run
+npm run pipeline-fast -- --out my_fast_run     # fast run into my_fast_run instead of the temp folder
+npm run pipeline-fast -- --out my_fast_run --stages clean
+npm run quality -- --root my_fast_run          # rebuild the data-quality report of another out-root
+npm test -- -k quality                         # extra pytest options
+npm run test-slow
+npm run test-dashboard
+npm run dashboard -- --port 8502               # another port
+npm run dashboard -- --address 0.0.0.0         # reachable from other machines on the network (no login)
+npm run dashboard -- --root my_fast_run        # read the pipeline outputs of another out-root
+```
+
+The runner reads its own options (`--out`, `--root`, `--port`, `--address`) at the start of the arguments and passes
+everything after them to Python. Run `node scripts/run.mjs --help` for the list of targets.
+
+| make (Linux, macOS) | npm (every OS) |
+| --- | --- |
+| `make setup` | `npm run setup` |
+| `make pipeline` | `npm run pipeline` |
+| `make pipeline ARGS="--stages model"` | `npm run pipeline -- --stages model` |
+| `make pipeline-fast` | `npm run pipeline-fast` |
+| `make pipeline-fast OUT=DIR` | `npm run pipeline-fast -- --out DIR` |
+| `make pipeline-fast OUT=DIR ARGS="--stages clean"` | `npm run pipeline-fast -- --out DIR --stages clean` |
+| `make quality` | `npm run quality` |
+| `make quality QUALITY_ROOT=DIR` | `npm run quality -- --root DIR` |
+| `make test` | `npm test` (or `npm run test`) |
+| `make test-slow` | `npm run test-slow` |
+| `make test-dashboard` | `npm run test-dashboard` |
+| `make dashboard` | `npm run dashboard` |
+| `make dashboard PORT=8502` | `npm run dashboard -- --port 8502` |
+| `make dashboard ADDRESS=0.0.0.0` | `npm run dashboard -- --address 0.0.0.0` |
+| `make dashboard DASHBOARD_ROOT=DIR` | `npm run dashboard -- --root DIR` |
+
+The runner also reads the make variable names `OUT`, `QUALITY_ROOT`, `PORT`, `ADDRESS` and `DASHBOARD_ROOT` from the
+environment when the option is not given. To set an environment variable for the current window:
+
+```bash
+# PowerShell
+$env:PORT = "8502"
+npm run dashboard
+# cmd
+set PORT=8502
+npm run dashboard
+# macOS and Linux
+PORT=8502 npm run dashboard
+```
+
+`npm run setup` looks for Python in this order: `py -3.10`, then `python` on Windows; `python3.10`, `python3`, then
+`python` on macOS and Linux. Set `CELERIS_PYTHON` to the full path of an interpreter to choose one yourself, for example
+`$env:CELERIS_PYTHON = "C:\Python310\python.exe"` in PowerShell or `set CELERIS_PYTHON=C:\Python310\python.exe` in
+cmd. It prints a warning when the interpreter is not Python 3.10. When `.venv/` already exists, setup only installs
+`requirements.txt` into it.
+
+Without npm, call the venv Python directly. On Windows (cmd or PowerShell):
+
+```bat
+py -3.10 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python -m celeris_forecast run --mode fast --out-root %TEMP%\celeris_fast
+.venv\Scripts\python -m celeris_forecast quality --out-root .
+.venv\Scripts\python -m streamlit run dashboard/app.py --server.address localhost --server.port 8501
+```
+
+In PowerShell write `$env:TEMP\celeris_fast` instead of `%TEMP%\celeris_fast`. On macOS and Linux use `.venv/bin/python`
+in the same commands.
 
 ### Files not in the repository
 
@@ -56,35 +145,55 @@ Three kinds of large, regenerable files are listed in `.gitignore` and are not c
 - `outputs/runs/<run_id>/backtest_predictions.parquet`: written by the `model` stage. The copy the dashboard reads,
   `data/processed/backtest_predictions.parquet`, is committed.
 
-The dashboard, `make test` and `make quality` do not need them. To rebuild them after a fresh clone, run
-`make pipeline` (about 20 minutes; it rewrites the files in `data/processed`, `reports` and `outputs`), or only the
-feature tables with `make pipeline ARGS="--stages features --inputs-root ."` (under a minute; it rewrites the
+The dashboard, `npm test` and `npm run quality` do not need them. To rebuild them after a fresh clone, run
+`npm run pipeline` (about 20 minutes; it rewrites the files in `data/processed`, `reports` and `outputs`), or only the
+feature tables with `npm run pipeline -- --stages features --inputs-root .` (under a minute; it rewrites the
 feature tables and `reports/features`, refreshes `reports/data_quality.json` and writes `outputs/pipeline_manifest.json`).
-`make test-slow` needs the feature tables: the parity tests are skipped with a reason
+`npm run test-slow` needs the feature tables: the parity tests are skipped with a reason
 while they are missing. The model-stage command in
 [Reproducing the r5_level submission](#reproducing-the-r5_level-submission) also needs them.
 
 ## Setup in detail
 
 ```bash
-make setup
-# or, without make:
+npm run setup      # any OS; or make setup on Linux and macOS
+# or, without npm or make, on macOS and Linux:
 python3.10 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+# on Windows:
+py -3.10 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-`make setup` creates `.venv/` only when `.venv/bin/python` does not exist yet, then installs `requirements.txt` into
-it. All make targets call `.venv/bin/python`. If matplotlib complains about its config folder, set
-`MPLCONFIGDIR=/tmp/mpl`.
+`npm run setup` and `make setup` create `.venv/` only when the venv Python (`.venv/bin/python`, on Windows
+`.venv\Scripts\python.exe`) does not exist yet, then install `requirements.txt` into it. All npm scripts and make
+targets call that Python. Every pinned package has a wheel for CPython 3.10 on Windows (win_amd64), Linux and
+macOS, so no compiler is needed. If matplotlib complains about its config folder, set `MPLCONFIGDIR` to a writable
+folder (for example `/tmp/mpl`, or `%TEMP%\mpl` on Windows).
+
+### Running the notebooks
+
+The notebooks run from the `notebooks/` folder with the venv's Jupyter, for example:
+
+```bash
+cd notebooks
+../.venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 02_cleaning.ipynb
+# on Windows:
+..\.venv\Scripts\jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 02_cleaning.ipynb
+```
+
+Executing a notebook rewrites the files it writes (the same files as the matching pipeline stage).
 
 ## Running the pipeline
 
 ### The one command
 
 ```bash
-make pipeline
+npm run pipeline    # or make pipeline
 # same as:
 .venv/bin/python -m celeris_forecast run
+# on Windows:
+.venv\Scripts\python -m celeris_forecast run
 ```
 
 This runs the four stages in order and overwrites the files in `data/processed`, `reports` and `outputs`:
@@ -97,7 +206,7 @@ This runs the four stages in order and overwrites the files in `data/processed`,
 
 The data-quality report (`reports/data_quality.json`) is written after `clean` and refreshed at the end; the manifest
 (`outputs/pipeline_manifest.json`) is written at the end of every run. The repository holds a data-quality report
-built by `make quality`; the manifest is not in the repository until a pipeline run creates it. If a stage stops with any error, the report gets a failed check
+built by `npm run quality` (`make quality`); the manifest is not in the repository until a pipeline run creates it. If a stage stops with any error, the report gets a failed check
 `pipeline: stage <name> finished` under that stage (status `fail`) and the manifest gets status `failed`. The check
 stays, also through runs of other stages, until that stage runs again and finishes. Each stage prints its runtime,
 peak memory and row counts.
@@ -124,11 +233,14 @@ of 300 to 1,200 and runs all four stages in about 1.5 minutes; its forecast is o
 Other commands:
 
 ```bash
-make pipeline-fast                  # all stages, fast model, into /tmp/celeris_fast (OUT=... to change)
-make quality                        # rebuild reports/data_quality.json from the files in the workspace (QUALITY_ROOT=... to change)
+npm run pipeline-fast                 # all stages, fast model, into <temp folder>/celeris_fast (-- --out DIR to change)
+npm run quality                       # rebuild reports/data_quality.json from the files in the workspace (-- --root DIR to change)
+npm run pipeline -- --stages model    # extra CLI options
 .venv/bin/python -m celeris_forecast quality --out-root /tmp/celeris_fast
-make pipeline ARGS="--stages model" # extra CLI options
 ```
+
+The make forms are `make pipeline-fast OUT=...`, `make quality QUALITY_ROOT=...` and
+`make pipeline ARGS="--stages model"`.
 
 ### Reproducing the r5_level submission
 
@@ -139,8 +251,16 @@ write to a scratch folder and read the inputs from the workspace (about 18 minut
 
 ```bash
 .venv/bin/python -m celeris_forecast run --stages model --inputs-root . --out-root /tmp/celeris_full
-md5sum /tmp/celeris_full/outputs/submission.csv
+md5sum /tmp/celeris_full/outputs/submission.csv          # macOS: md5 /tmp/celeris_full/outputs/submission.csv
+# or on any OS (writes into the folder celeris_full/ in the workspace; delete it afterwards):
+npm run pipeline -- --stages model --inputs-root . --out-root celeris_full
 ```
+
+On Windows, write to `%TEMP%\celeris_full` (cmd) or `$env:TEMP\celeris_full` (PowerShell) and check the md5 with
+`Get-FileHash -Algorithm MD5 $env:TEMP\celeris_full\outputs\submission.csv` in PowerShell or
+`certutil -hashfile %TEMP%\celeris_full\outputs\submission.csv MD5` in cmd. The same commands with
+`outputs\submission.csv` check the committed file. The pipeline writes CSV and JSON files with LF line endings on
+every OS, and `.gitattributes` keeps the committed CSVs byte for byte, so the md5 is the same on Windows.
 
 ## Launching the dashboard
 
@@ -148,23 +268,29 @@ A local Streamlit app in two parts with shared filters. It only reads the pipeli
 comes from those files.
 
 ```bash
-make setup                                  # installs streamlit and plotly from requirements.txt
-make quality                                # optional: the Data health page reads reports/data_quality.json
-make dashboard                              # or: .venv/bin/streamlit run dashboard/app.py --server.address localhost
-make dashboard PORT=8502                    # another port
-make dashboard ADDRESS=0.0.0.0              # also reachable from other machines on the network (no login)
-make dashboard DASHBOARD_ROOT=/tmp/celeris_full
+npm run setup                               # installs streamlit and plotly from requirements.txt
+npm run quality                             # optional: the Data health page reads reports/data_quality.json
+npm run dashboard                           # or: .venv/bin/streamlit run dashboard/app.py --server.address localhost
+npm run dashboard -- --port 8502            # another port
+npm run dashboard -- --address 0.0.0.0      # also reachable from other machines on the network (no login)
+npm run dashboard -- --root /tmp/celeris_full
 # same as: CELERIS_DASHBOARD_ROOT=/tmp/celeris_full .venv/bin/streamlit run dashboard/app.py
+# make forms (Linux, macOS): make dashboard PORT=8502, ADDRESS=0.0.0.0, DASHBOARD_ROOT=/tmp/celeris_full
 ```
 
-Then open [http://localhost:8501](http://localhost:8501). `make dashboard` binds the server to `localhost`, so only
-this machine can open it. The app has no login and its download view exports the filtered history, forecast and
-backtest data, so set `ADDRESS=0.0.0.0` (or a specific interface address) only when you mean to share it on a trusted
-network. Running `.venv/bin/streamlit run dashboard/app.py` directly uses Streamlit's default, which listens on every
-interface; add `--server.address localhost` to keep it local. `CELERIS_DASHBOARD_ROOT` (default: the workspace root) is the
-`--out-root` whose `data/processed`, `reports` and `outputs` the app reads. If a required file is missing, the app says
-which one and stops. `reports/data_quality.json` is optional: until `make quality` (or a pipeline run) writes it, the
-Data health page shows a note to run `make quality` instead of the check status.
+On Windows the direct form is `.venv\Scripts\streamlit run dashboard/app.py --server.address localhost`, and
+`CELERIS_DASHBOARD_ROOT` is set with `$env:CELERIS_DASHBOARD_ROOT = "C:\path\to\root"` (PowerShell) or
+`set CELERIS_DASHBOARD_ROOT=C:\path\to\root` (cmd) before it.
+
+Then open [http://localhost:8501](http://localhost:8501). `npm run dashboard` and `make dashboard` bind the server to
+`localhost`, so only this machine can open it. The app has no login and its download view exports the filtered history,
+forecast and backtest data, so use `--address 0.0.0.0` (`ADDRESS=0.0.0.0`) or a specific interface address only when
+you mean to share it on a trusted network. Running `.venv/bin/streamlit run dashboard/app.py` directly uses Streamlit's
+default, which listens on every interface; add `--server.address localhost` to keep it local. `CELERIS_DASHBOARD_ROOT`
+(default: the workspace root) is the `--out-root` whose `data/processed`, `reports` and `outputs` the app reads. If a
+required file is missing, the app says which one and stops. `reports/data_quality.json` is optional: until
+`npm run quality` (or `make quality`, or a pipeline run) writes it, the Data health page shows a note to run it
+instead of the check status.
 
 The sidebar has the filters for product family, SKU, region, sales channel and customer (empty means all). Each list
 only offers values that fit the selections above it. The filters stay set when you switch pages, and every view applies
@@ -174,7 +300,7 @@ them. `Reset filters` clears them. The sidebar also shows the data root, the mod
 | Part | View | What it shows | Files read |
 | --- | --- | --- | --- |
 | Training data | Executive overview: history | Demand, sales and revenue of the last 12 months vs the 12 before; units and revenue from 2019-01 into the forecast on one timeline (forecast window shaded); mix by family, region and channel, history vs forecast | `clean_monthly.parquet`, `forecast_quantiles.csv`, `submission.csv`, `sku_master_clean.parquet` |
-| Training data | Data health | Status and failed checks of `reports/data_quality.json` (or a note to run `make quality`); the 35 issues by type and file with rows changed or flagged; register rows by category, file and month; raw vs cleaned rows, duplicates, missing cells and the cleaned status counts | `cleaning_summary.csv`, `anomaly_register.csv`, `dataset_overview.csv`, `issue_register.csv`, `clean_monthly.parquet`, `data_quality.json` (optional) |
+| Training data | Data health | Status and failed checks of `reports/data_quality.json` (or a note to run `npm run quality`); the 35 issues by type and file with rows changed or flagged; register rows by category, file and month; raw vs cleaned rows, duplicates, missing cells and the cleaned status counts | `cleaning_summary.csv`, `anomaly_register.csv`, `dataset_overview.csv`, `issue_register.csv`, `clean_monthly.parquet`, `data_quality.json` (optional) |
 | Training data | Demand explorer | Demand vs sales for the filtered set and for one chosen series with launch and EOL markers; top customers and families; seasonal index of the filtered set and the EDA index by region or family x region; share of zero months, SB class and a zero-month heatmap; lifecycle table | `clean_monthly.parquet`, `series_profile.parquet`, `sku_master_clean.parquet`, `reports/eda/seasonal_index_*.csv` |
 | Training data | Anomaly monitor | One series (default: most register rows within the filters) with every register row as a marker colored by category (hover: issue, column, old and new value, action) and the stockout, constraint, one-off, COVID and ERP flags; the register rows filtered by issue type, category and action with counts per issue | `anomaly_register.csv`, `clean_monthly.parquet` |
 | Prediction | Executive overview: forecast | Headline 19-month forecast P10 / P50 / P90 units, P50 revenue at 2026 prices and the change vs the last 19 months of demand; model facts of the published run; the same timelines and mix | as the history overview, plus `outputs/runs/run_log.csv` and `settings.json` |
@@ -239,19 +365,25 @@ resolves its data root to the repository root (the parent of `dashboard/`) and r
 `data/processed`, `reports` and `outputs`; no pipeline run and no secrets are needed. `outputs/pipeline_manifest.json`
 is not committed; the app treats it as optional and no page needs it. The hosted app has no login and anyone with the link can
 download the filtered data from the Data download view; the raw data in `student_data/` is public in the repository
-anyway. After a push to `main`, Community Cloud redeploys the app.
+anyway. After a push to `main`, Community Cloud redeploys the app. Community Cloud ignores `package.json` and
+`scripts/run.mjs` (they are only for local commands) and still installs `dashboard/requirements.txt`.
 
 ## Tests
 
 ```bash
-make test            # .venv/bin/python -m pytest -q: 152 tests, unit tests on small synthetic data plus the dashboard tests, about 45 seconds
-make test-slow       # .venv/bin/python -m pytest -q -m slow: 36 real-data parity tests, about 3 minutes, about 2 GB of memory
-make test-dashboard  # the 47 dashboard data and app tests on the real files, about 40 seconds
+npm test                # .venv/bin/python -m pytest -q: 172 tests, unit tests on small synthetic data plus the dashboard and npm runner tests, about 45 seconds
+npm run test-slow       # .venv/bin/python -m pytest -q -m slow: 36 real-data parity tests, about 3 minutes, about 2 GB of memory
+npm run test-dashboard  # the 47 dashboard data and app tests on the real files, about 40 seconds
 ```
 
+`make test`, `make test-slow` and `make test-dashboard` run the same commands on Linux and macOS. Extra pytest options
+go after `--`, for example `npm test -- -k quality`.
+
 `pytest.ini` deselects the tests marked `slow` by default. The dashboard tests marked `dashboard` read the workspace
-files (skipped with a reason when a file is missing) and also run in `make test`. `tests/test_dashboard_app.py`
-renders every page headless with `streamlit.testing.v1.AppTest`.
+files (skipped with a reason when a file is missing) and also run in `npm test`. `tests/test_dashboard_app.py`
+renders every page headless with `streamlit.testing.v1.AppTest`. `tests/test_npm_runner.py` checks the npm scripts and
+the commands `scripts/run.mjs` builds for each target and OS; it is skipped with a reason when `node` is not on the
+PATH.
 
 The slow tests write only to pytest temporary folders. `tests/test_parity_stages.py` runs clean, eda and features and
 compares every table with the files in `data/processed` and `reports`. `tests/test_parity_model.py` runs the model stage
@@ -260,14 +392,30 @@ the other, and checks that the submission and quantile files are byte-identical 
 
 ## Troubleshooting
 
-- matplotlib warns that its config folder is not writable: set `MPLCONFIGDIR=/tmp/mpl`.
+- matplotlib warns that its config folder is not writable: set `MPLCONFIGDIR` to a writable folder (`/tmp/mpl`, or
+  `%TEMP%\mpl` on Windows).
+- ``The virtual environment is missing. Run `npm run setup` first.``: the npm scripts need `.venv/`. Run
+  `npm run setup` from the workspace root.
+- `No Python interpreter found` from `npm run setup`: install Python 3.10 from python.org (on Windows with the `py`
+  launcher), open a new terminal, and run it again, or set `CELERIS_PYTHON` to the interpreter path.
+- Windows: typing `python` opens the Microsoft Store, or `npm run setup` picks an unexpected Python. That `python` is the
+  Store alias. Install Python 3.10 from python.org with the `py` launcher (setup tries `py -3.10` first), or turn off
+  the `python.exe` and `python3.exe` entries under Settings > Apps > Advanced app settings > App execution aliases.
+- Windows PowerShell says running `npm.ps1` is disabled on this system: run `npm.cmd run setup` (and `npm.cmd` for
+  the other commands), use cmd, or allow local scripts for your user once with
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- The npm scripts remove `PYTHONPATH` from the environment of the Python they start, because a global `PYTHONPATH`
+  (for example from ROS) would shadow the packages in `.venv/` and break pytest. Your own shell settings are not
+  changed. If you call `.venv/bin/python` directly, clear it yourself (`env -u PYTHONPATH ...` on Linux,
+  `$env:PYTHONPATH = ""` in PowerShell, `set PYTHONPATH=` in cmd).
 - The dashboard shows `Missing pipeline outputs under <root>: ...` and stops: the named files are not under the data
-  root. Run `make pipeline` (or point `DASHBOARD_ROOT` at an `--out-root` that has them).
-- The Data health page shows a note instead of the check status: run `make quality`.
+  root. Run `npm run pipeline` (or point `--root` / `DASHBOARD_ROOT` at an `--out-root` that has them).
+- The Data health page shows a note instead of the check status: run `npm run quality` (or `make quality`).
 - `RUN_EXPERIMENTS` set to true in a model config raises `NotImplementedError`: the package ports only the
   `RUN_EXPERIMENTS = False` path. The experiment refits run only in `notebooks/05_modeling.ipynb`.
 - `error: --mode fast with the model stage would overwrite the published submission`: a fast run that includes the
-  model stage refuses the workspace root as `--out-root`. Pass `--out-root /tmp/celeris_fast` or use `make pipeline-fast`.
+  model stage refuses the workspace root as `--out-root`. Pass `--out-root /tmp/celeris_fast` or use
+  `npm run pipeline-fast` (`make pipeline-fast`).
 
 ## Project layout
 
@@ -276,7 +424,9 @@ the other, and checks that the submission and quantile files are byte-identical 
 | `README.md` | This setup and launch guide |
 | [`Project_report.md`](Project_report.md) | The project report: data cleaning, analysis, feature engineering, modelling and the pipeline |
 | `problem.md`, `Problem_Statement_Extended.pdf` | The problem statement |
-| `Makefile` | The make targets used above (`setup`, `pipeline`, `pipeline-fast`, `quality`, `test`, `test-slow`, `test-dashboard`, `dashboard`) |
+| `package.json`, `scripts/run.mjs` | The npm scripts (`npm run setup`, `pipeline`, `pipeline-fast`, `quality`, `test`, `test-slow`, `test-dashboard`, `dashboard`) for Windows, macOS and Linux, and the Node runner they call (no npm dependencies) |
+| `Makefile` | The same targets as make targets for Linux and macOS |
+| `.gitattributes` | Line endings: LF for text files on every OS; CSV, parquet, PDF and image files kept byte for byte (the raw CSVs use CRLF) |
 | `requirements.txt`, `pytest.ini` | Pinned Python packages; pytest settings and markers |
 | `student_data/` | Raw competition CSVs (read-only): train, sku_master, inventory_stockouts, macro_indicators, events_calendar, test, sample_submission |
 | `notebooks/` | `audit.ipynb`, `02_cleaning`, `03_eda`, `04_features`, `05_modeling`: the documented analysis |
@@ -284,7 +434,7 @@ the other, and checks that the submission and quantile files are byte-identical 
 | `dashboard/` | Streamlit dashboard: `app.py` (entry point), `requirements.txt` (dashboard-only packages for Streamlit Community Cloud), `data.py` (loaders and filters), `context.py` (cached loaders, sidebar), `charts.py`, `views/` (one module per view) |
 | `tests/` | Fast unit tests and slow parity tests (pytest) |
 | `data/processed/` | Cleaned tables, feature tables and backtest predictions (`features_train.parquet` and `features_pc_uplift.parquet` are not committed, see [Files not in the repository](#files-not-in-the-repository)) |
-| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` (committed, rebuilt by `make quality` or a pipeline run) |
+| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` (committed, rebuilt by `npm run quality` or a pipeline run) |
 | `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `runs/<run_id>/` (without `backtest_predictions.parquet` in the repository) and `runs/run_log.csv`; `pipeline_manifest.json` after a pipeline run |
 | `.agents/tasks/` | One folder per work step (`task-*`): plans, findings, reviews, and for the notebooks the builder scripts `build_*.py` that generate them from code cells (the source the package was ported from) |
 | git branch `r6-origins` (local only, not pushed) | The `r6_origins` experiment (monthly origins), not adopted; its run folder `outputs/runs/r6_origins/` is on that branch, its line in `outputs/runs/run_log.csv` is on `main` |
@@ -310,8 +460,8 @@ Paths are relative to `--out-root`.
 | `outputs/forecast_quantiles.csv` | model | P10, P50, P90 per test row |
 | `reports/modeling/backtest_metrics.csv`, `experiments.csv`, `gbm_fits.csv` | model | WAPE and bias per model, fold and group; experiment decisions; LightGBM fits |
 | `data/processed/backtest_predictions.parquet` | model | Backtest forecasts of every model per scored row |
-| `reports/data_quality.json` | every run, `make quality` | Raw input checksums, the issues, anomaly counts, table shapes and every runtime check with an overall status (fields documented in `celeris_forecast/quality.py`) |
-| `reports/data_quality_checks.csv` | every run, `make quality` | The checks as a flat table |
+| `reports/data_quality.json` | every run, `npm run quality` | Raw input checksums, the issues, anomaly counts, table shapes and every runtime check with an overall status (fields documented in `celeris_forecast/quality.py`) |
+| `reports/data_quality_checks.csv` | every run, `npm run quality` | The checks as a flat table |
 | `outputs/pipeline_manifest.json` | every run | Stages run with timings, memory and files written, versions, git commit and dirty flag, headline metrics with the mode and finish time of the run that produced them, and pointers to the files above (fields documented in `celeris_forecast/manifest.py`) |
 
 The model stage copies its run folder to the default paths (`outputs/`, `reports/modeling/`,
@@ -324,4 +474,4 @@ holds the same logic for repeatable runs, ported from the notebook code cells wi
 notebook asserts are kept as runtime checks and recorded in `reports/data_quality.json`. The model stage ports the
 production path of `05_modeling` (`RUN_EXPERIMENTS = False` with the `r5_level` settings); the experiment refits stay in
 the notebook. The parity tests check that the package and the notebooks agree. If a notebook changes, port the change to
-the package and run `make test-slow`.
+the package and run `npm run test-slow`.

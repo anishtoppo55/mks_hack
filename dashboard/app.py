@@ -1,6 +1,6 @@
 """Celeris demand dashboard: training-data and prediction parts with shared filters.
 
-Run from the workspace root: `make dashboard` or `.venv/bin/streamlit run dashboard/app.py`.
+Run from the workspace root: `npm run dashboard`, `make dashboard` or `.venv/bin/streamlit run dashboard/app.py`.
 Reads the pipeline outputs under CELERIS_DASHBOARD_ROOT (default: the workspace root).
 """
 import sys
@@ -47,7 +47,7 @@ page = st.navigation(PAGES, expanded=True)
 missing = [d.FILES[n] for n, ok in d.available().items() if not ok and n not in d.OPTIONAL]
 if missing:
     st.error(f"Missing pipeline outputs under {d.data_root()}: " + ", ".join(missing)
-             + f". Run `make pipeline` or set {d.ENV_ROOT} to a folder that holds them.")
+             + f". Run `npm run pipeline` (or `make pipeline`) or set {d.ENV_ROOT} to a folder that holds them.")
     st.stop()
 
 context.build()

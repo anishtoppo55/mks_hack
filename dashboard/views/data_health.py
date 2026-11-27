@@ -11,8 +11,8 @@ def quality_report(ctx) -> None:
     """Overall status and failed checks of reports/data_quality.json, or how to build it."""
     report = ctx.optional_json("data_quality")
     if report is None:
-        st.info("reports/data_quality.json is missing under the data root. Run `make quality` to build the "
-                "data-quality report from the existing files, then reload this page.")
+        st.info("reports/data_quality.json is missing under the data root. Run `npm run quality` (or "
+                "`make quality`) to build the data-quality report from the existing files, then reload this page.")
         return
     checks = pd.DataFrame(report.get("checks", []))
     failed = checks[~checks["passed"].astype(bool)] if not checks.empty else checks

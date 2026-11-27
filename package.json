@@ -1,0 +1,19 @@
+{
+  "name": "celeris-forecast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform commands (Windows, macOS, Linux) for the Celeris demand forecast pipeline, tests and dashboard. No npm dependencies; the scripts call scripts/run.mjs, which runs the Python of .venv/.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "setup": "node scripts/run.mjs setup",
+    "pipeline": "node scripts/run.mjs pipeline",
+    "pipeline-fast": "node scripts/run.mjs pipeline-fast",
+    "quality": "node scripts/run.mjs quality",
+    "test": "node scripts/run.mjs test",
+    "test-slow": "node scripts/run.mjs test-slow",
+    "test-dashboard": "node scripts/run.mjs test-dashboard",
+    "dashboard": "node scripts/run.mjs dashboard"
+  }
+}

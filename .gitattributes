@@ -1,0 +1,14 @@
+# Text files use LF in the repository and in every checkout (Windows included), so code, docs and generated
+# reports are the same on every OS.
+* text=auto eol=lf
+
+# Data files are kept byte for byte as committed: the raw student_data CSVs use CRLF and their md5 checksums are
+# recorded in reports/data_quality.json, and the generated CSVs and outputs/submission.csv use LF.
+*.csv -text
+*.parquet binary
+*.pdf binary
+*.png binary
+*.jpg binary
+
+# Notebooks are JSON text with LF line endings.
+*.ipynb text eol=lf
