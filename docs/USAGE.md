@@ -423,7 +423,9 @@ PATH.
 The slow tests write only to pytest temporary folders. `tests/test_parity_stages.py` runs clean, eda and features and
 compares every table with the files in `data/processed` and `reports`. `tests/test_parity_model.py` runs the model stage
 in fast mode and the notebook code through `.agents/tasks/task-modeling-notebook/dev_run.py` with `DEV_FAST=1`, one after
-the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal. The
+the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal.
+`.agents/tasks/` holds local task records and is not in the repository (it is in `.gitignore`), so in a fresh clone or
+the source zip this test is skipped with the reason "dev_run.py not found". The
 slow tests have been run on Linux only; on Windows they are expected to work (the package, the notebook code and
 `dev_run.py` write LF files and avoid Unix-only modules) but have not been run there.
 
@@ -474,7 +476,6 @@ slow tests have been run on Linux only; on Windows they are expected to work (th
 | `data/processed/` | Cleaned tables, feature tables and backtest predictions (`features_train.parquet` and `features_pc_uplift.parquet` are not committed, see [Files not in the repository](#files-not-in-the-repository)) |
 | `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` (committed, rebuilt by `npm run quality` or a pipeline run) |
 | `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `runs/<run_id>/` (without `backtest_predictions.parquet` in the repository) and `runs/run_log.csv`; `pipeline_manifest.json` after a pipeline run |
-| `.agents/tasks/` | One folder per work step (`task-*`): plans, findings, reviews, and for the notebooks the builder scripts `build_*.py` that generate them from code cells (the source the package was ported from) |
 | git branch `r6-origins` (local only, not pushed) | The `r6_origins` experiment (monthly origins), not adopted; its run folder `outputs/runs/r6_origins/` is on that branch, its line in `outputs/runs/run_log.csv` is on `main` |
 
 ## Outputs

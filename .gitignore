@@ -25,3 +25,6 @@ __pycache__/
 data/processed/features_train.parquet
 data/processed/features_pc_uplift.parquet
 outputs/runs/*/backtest_predictions.parquet
+
+# Local task records (plans, reviews, notebook builder and dev scripts); kept on disk, not in the repository
+/.agents/tasks/

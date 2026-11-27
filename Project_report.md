@@ -2,8 +2,8 @@
 
 This report explains how the forecast was built: the data audit, data cleaning and anomalies, the exploratory
 analysis, feature engineering, modelling, the pipeline and the dashboard. Every number comes from the files in this
-workspace (the notebooks in `notebooks/`, the CSVs in `reports/`, `outputs/runs/run_log.csv` and the task records in
-`.agents/tasks/`). For setup and launch commands see [README.md](README.md).
+workspace (the notebooks in `notebooks/`, the CSVs in `reports/`, `outputs/runs/run_log.csv` and the local task
+records, which are not part of the repository). For setup and launch commands see [README.md](README.md).
 
 ## 1. Problem and data
 
@@ -326,12 +326,13 @@ issues, anomaly counts, table shapes and every runtime check with an overall sta
 (stages, timings, memory, files written, versions, git commit, headline metrics). Neither file is in the workspace
 until `make quality` or a pipeline run creates it.
 
-**Verification results** (from `.agents/tasks/task-full-pipeline/`):
+**Verification results** (from the local task records of the pipeline work):
 
 - The clean, eda and features stages reproduce every table in `data/processed`, `reports/cleaning`, `reports/eda`
   and `reports/features` bit for bit (`tests/test_parity_stages.py`).
 - The model stage in fast mode writes `submission.csv` and `forecast_quantiles.csv` byte-identical to the notebook
-  code run through `dev_run.py` with `DEV_FAST=1` (`tests/test_parity_model.py`).
+  code run through `dev_run.py` with `DEV_FAST=1` (`tests/test_parity_model.py`; `dev_run.py` is a local script
+  that is not in the repository, so this test is skipped in a fresh clone).
 - A fast end-to-end run passed 183 of 183 data-quality checks.
 - The full-mode model stage could not be run in the package task, because less than 3 GB of memory was free. The
   user later ran the full model stage and reported that it reproduced the r5_level md5

@@ -46,9 +46,12 @@ def _env(**extra):
 
 @pytest.fixture(scope="module")
 def runs(tmp_path_factory):
+    if not DEV_RUN.exists():
+        pytest.skip(f"dev_run.py not found at {DEV_RUN.relative_to(ROOT)} (.agents/tasks/ is local only, "
+                    "not in the repository or the source zip)")
     missing = [f for f in INPUTS if not (ROOT / f).exists()]
-    if missing or not DEV_RUN.exists():
-        pytest.skip(f"inputs or dev_run.py missing: {missing or DEV_RUN}")
+    if missing:
+        pytest.skip(f"inputs missing: {missing}")
     base = tmp_path_factory.mktemp("parity_model")
     pipe, nb = base / "pipeline", base / "notebook"
     cmd = [sys.executable, "-m", "celeris_forecast", "run", "--stages", "model", "--mode", "fast",

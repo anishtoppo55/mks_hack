@@ -2,12 +2,7 @@
 
 This document explains the challenge in `Problem_Statement_Extended.pdf`, describes every file in `student_data/`, lists the data-quality issues found by profiling the data, and proposes an approach for the one-week project.
 
-All counts come from two profiling scripts run against the raw CSVs:
-
-- `.agents/tasks/task-problem-analysis/inspect_data.py` (raw profile, output in `inspect_output.txt`)
-- `.agents/tasks/task-problem-analysis/inspect_clean.py` (second pass after label canonicalisation and de-duplication, output in `inspect_clean_output.txt`)
-
-Run both from the workspace root. "Dedup" below means: one row per `Record_ID`, keeping the latest `Load_Timestamp`.
+All counts come from two profiling scripts run against the raw CSVs: a raw profile and a second pass after label canonicalisation and de-duplication. The scripts were local working files and are not part of the repository. "Dedup" below means: one row per `Record_ID`, keeping the latest `Load_Timestamp`.
 
 ---
 
