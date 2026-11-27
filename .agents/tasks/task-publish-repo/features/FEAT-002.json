@@ -2,20 +2,20 @@
   "id": "FEAT-002",
   "type": "chore",
   "description": "Rewrite all local history with git filter-repo so venv/, the regenerable large parquets and tracked __pycache__ files are gone from every commit, restore the stripped files to disk as untracked-and-ignored, and extend .gitignore. Depends on FEAT-001 (backup and filter-repo install).",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Confirm the tree is clean and FEAT-001 backups exist. Then run, from the workspace root: `PATH=$PWD/.venv/bin:$PATH git filter-repo --force --invert-paths --path venv/ --path data/processed/features_train.parquet --path data/processed/features_pc_uplift.parquet --path-glob 'outputs/runs/*/backtest_predictions.parquet' --path-glob '*__pycache__/*'`. Keep data/processed/backtest_predictions.parquet (the dashboard reads it), student_data/, and every other file. Do not strip outputs/runs/*/*.csv or settings.json. This rewrites all refs, including r6-origins; keep r6-origins as a local branch (it must not be pushed; it loses its 144 MB features_train blob through the same path filter).",
     "If filter-repo's cleanup deleted any of the stripped files from disk, restore them from .git-backup-pre-filter-repo-worktree/ and confirm md5s against .agents/tasks/task-publish-repo/worktree_md5_before.txt.",
     "Edit .gitignore (keep the existing entries and comment style) to add: `/.git-backup-*/` (local .git backup before the history rewrite), `/_fresh_clone_check/` (scratch clone for deploy checks), and a commented block for regenerable large outputs: `data/processed/features_train.parquet`, `data/processed/features_pc_uplift.parquet`, `outputs/runs/*/backtest_predictions.parquet` (comment: rebuilt by `make pipeline`). Do not commit yet; FEAT-003 commits .gitignore together with the deploy files.",
     "Check that `git status --short` lists only .gitignore as modified (restored files and backups must be ignored).",
     "Run `git fsck --full`, `git log --oneline --all`, `du -sh .git` (run `git gc --prune=now --aggressive` only if filter-repo did not already shrink the repo), and list the 10 largest blobs in `git rev-list --objects --all`. Save these to .agents/tasks/task-publish-repo/history_after.txt. Confirm no path under venv/ exists in any commit (`git log --all --format= --name-only | grep -c '^venv/'` is 0) and the largest blob is under 50 MB (expected: student_data/train.csv at 48.8 MB).",
-    "Map old commit hashes to new ones using .git/filter-repo/commit-map and record the mapping in findings. Confirm main still has 7 commits with the same messages, authors and dates.",
+    "Map old commit hashes to new ones using .git/filter-repo/commit-map and record the mapping in findings. Confirm main still has 8 commits (the 7 user commits plus 86bc0378 from FEAT-001) with the same messages, authors and dates.",
     "Run `make test` and `md5sum outputs/submission.csv` (must be 5f03b9b3050d859ce78e06c6ed6dbbd4)."
   ],
   "acceptance_criteria": [
     "No commit on any branch contains venv/, data/processed/features_train.parquet, data/processed/features_pc_uplift.parquet, outputs/runs/*/backtest_predictions.parquet or __pycache__ files",
     "Largest blob in the whole repo is under 50 MB; git fsck --full is clean",
-    "main has the same 7 commit messages/authors/dates as before; old-to-new hash map recorded in findings",
+    "main has the same 8 commit messages/authors/dates as before; old-to-new hash map recorded in findings",
     "features_train.parquet, features_pc_uplift.parquet and the run parquets are on disk with original md5s and are ignored by git",
     "make test passes; submission md5 unchanged"
   ],
@@ -27,5 +27,5 @@
     "md5sum outputs/submission.csv"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Ran the exact filter-repo command from step 1 (--force). It rewrote main and r6-origins in 0.25 s and repacked; .git went from 179 MiB pack to 44 MB (43.03 MiB pack, 510 objects), so no extra gc was needed. filter-repo's final `git reset --hard` deleted the 6 stripped parquets from disk and reverted the uncommitted orchestrator edit to this file; I had copied this file aside beforehand and restored it, and restored the parquets from .git-backup-pre-filter-repo-worktree/ (md5sum -c against worktree_md5_before.txt: all 6 OK). The 13 tracked __pycache__ files were also deleted from disk (caches, regenerated on import). venv/ did not exist on disk. Old->new hashes (from .git/filter-repo/commit-map): 3991c85b->d55cfd62, c0e00c89->bda18f2a, ffca5d36->f6935ca0, 530f4028->09f2dd93, 95c170be->13d4791f (r6-origins, still local only), 795be691->508aa407, 76ff6022->8db63344, 375e72de->0bfb1ed8, 86bc0378->5688daff. main has 8 commits; author name/email/date and subject identical to main_log_before.txt (diff empty); committer dates also preserved. git fsck --full clean; venv/ path count 0; stripped-path count 0 across all commits; largest blob student_data/train.csv 48,834,690 bytes, next anomaly_register.csv 12.5 MB. Full report in history_after.txt. .gitignore extended (backup dirs, /_fresh_clone_check/, regenerable parquets block) and left uncommitted for FEAT-003; restored parquets and both backup dirs show as ignored. make test: 152 passed, 36 deselected (44 s). Submission md5 5f03b9b3050d859ce78e06c6ed6dbbd4 unchanged. No remote exists (git remote empty), git config untouched. I committed only the task files (this file, history_after.txt, main_log_before.txt) on top of 5688daff, so after FEAT-002 main has 9 commits; .gitignore is the only modified file."
 }
