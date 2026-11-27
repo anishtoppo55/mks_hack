@@ -152,6 +152,9 @@ def test_missing_venv_and_unknown_target(tmp_path):
 
 @needs_node
 def test_real_run_clears_pythonpath_and_propagates_exit_code(tmp_path):
+    venv = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not venv.exists():
+        pytest.skip(f"{venv} does not exist (run npm run setup)")
     probe = tmp_path / "test_probe_env.py"
     probe.write_text("import os\n\ndef test_no_pythonpath():\n    assert 'PYTHONPATH' not in os.environ\n",
                      encoding="utf-8")
