@@ -1,30 +1,46 @@
 # Celeris Automobili Industrial: monthly demand forecast
 
-This workspace forecasts the monthly unconstrained demand of every SKU and region of Celeris Automobili Industrial
-for 2026-11 to 2028-05 (58,219 rows of `student_data/test.csv`). The raw sales history is audited and cleaned,
-explored, turned into a direct multi-horizon feature table, and modelled with one global LightGBM model plus
-business rules (end of life, cold start, predecessor run-out, the Orion shutdown, dormant series). The result is
-`outputs/submission.csv` with P10 / P50 / P90 bands in `outputs/forecast_quantiles.csv`. The notebooks document
-the analysis step by step. The `celeris_forecast` package runs the same logic with one command and writes a
-machine-readable data-quality report and a run manifest.
+This workspace forecasts the monthly unconstrained demand (`Units_Sold`) of every SKU and region of Celeris
+Automobili Industrial for the 19 months from 2026-11 to 2028-05: 58,219 rows of `student_data/test.csv` covering
+3,068 series (Date, SKU_ID, Region). The raw sales history is audited and cleaned, explored, turned into a direct
+multi-horizon feature table, and modelled with one global LightGBM model plus business rules (end of life, cold
+start, predecessor run-out, the Orion shutdown, dormant series). The final model is the run `r5_level`. It writes
+`outputs/submission.csv` and P10 / P50 / P90 bands in `outputs/forecast_quantiles.csv`, and a Streamlit dashboard
+shows the history, the forecast and the backtest.
 
-## Layout
+This file explains how to set up and launch the project. [Project_report.md](Project_report.md) explains the data
+cleaning, analysis, feature engineering, modelling and the pipeline.
 
-| Path | What it holds |
-| --- | --- |
-| `student_data/` | Raw competition CSVs (read-only): train, sku_master, inventory_stockouts, macro_indicators, events_calendar, test, sample_submission |
-| `notebooks/` | `audit.ipynb`, `02_cleaning`, `03_eda`, `04_features`, `05_modeling`: the documented analysis |
-| `.agents/tasks/task-*-notebook/build_*.py` | Builder scripts that generate the notebooks from code cells (the source the package was ported from) |
-| `celeris_forecast/` | The pipeline package: `clean.py`, `eda.py`, `features.py`, `model.py`, `quality.py`, `manifest.py`, `cli.py`, `configs/r5_level.json` |
-| `dashboard/` | Streamlit dashboard: `app.py` (entry point), `data.py` (loaders and filters), `context.py` (cached loaders, sidebar), `charts.py`, `views/` (one module per view) |
-| `tests/` | Fast unit tests and slow parity tests (pytest) |
-| `data/processed/` | Cleaned tables, feature tables and backtest predictions |
-| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`), `data_quality.json` and `data_quality_checks.csv` |
-| `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `pipeline_manifest.json`, `runs/<run_id>/` and `runs/run_log.csv` |
+## Requirements
 
-## Setup
+- Python 3.10 (the pinned package versions are in `requirements.txt`). `make setup` uses `python3.10` and falls back
+  to `python3` when `python3.10` is not on the PATH.
+- Linux or macOS with `make` (every command below also has a plain Python form).
+- Memory: the full model stage needs about 3 GB of free memory. The dashboard needs about 0.5 GB.
 
-Python 3.10 is needed (the pinned versions are in `requirements.txt`).
+## Quick start
+
+Run every command from the workspace root.
+
+```bash
+make setup        # 1. create .venv/ and install requirements.txt
+make test         # 2. fast tests, 152 tests in about 45 seconds
+make quality      # 3. write reports/data_quality.json (the dashboard's Data health page reads it)
+make dashboard    # 4. start the dashboard, then open http://localhost:8501
+```
+
+Open [http://localhost:8501](http://localhost:8501) in a browser and stop the server with Ctrl+C. The workspace already
+holds the cleaned tables, reports and the published `r5_level` forecast, so the dashboard works without running the
+pipeline first.
+
+To rebuild every table, report and the submission from the raw CSVs:
+
+```bash
+make pipeline       # all four stages into the workspace, about 18 minutes for the model stage; overwrites the files
+make pipeline-fast  # all four stages with a fast model into /tmp/celeris_fast, about 1.5 minutes (a code check only)
+```
+
+## Setup in detail
 
 ```bash
 make setup
@@ -33,9 +49,13 @@ python3.10 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Run every command from the workspace root. If matplotlib complains about its config folder, set `MPLCONFIGDIR=/tmp/mpl`.
+`make setup` creates `.venv/` only when `.venv/bin/python` does not exist yet, then installs `requirements.txt` into
+it. All make targets call `.venv/bin/python`. If matplotlib complains about its config folder, set
+`MPLCONFIGDIR=/tmp/mpl`.
 
-## The one command
+## Running the pipeline
+
+### The one command
 
 ```bash
 make pipeline
@@ -51,14 +71,18 @@ This runs the four stages in order and overwrites the files in `data/processed`,
 4. `model` (notebook 05, run `r5_level`): backtest on 3 folds plus a holdout fold, LightGBM Tweedie with the round count chosen
    from `ROUND_GRID`, the final fit at origin 2026-10, the business rules, the P10 / P50 / P90 bands and the submission.
 
-The data-quality report is written after `clean` and refreshed at the end; the manifest is written at the end of every run.
-If a stage stops with any error, the report gets a failed check `pipeline: stage <name> finished` under that stage (status `fail`)
-and the manifest gets status `failed`. The check stays, also through runs of other stages, until that stage runs again and finishes.
-Each stage prints its runtime, peak memory and row counts.
+The data-quality report (`reports/data_quality.json`) is written after `clean` and refreshed at the end; the manifest
+(`outputs/pipeline_manifest.json`) is written at the end of every run. Neither file is in the workspace until
+`make quality` or a pipeline run creates it. If a stage stops with any error, the report gets a failed check
+`pipeline: stage <name> finished` under that stage (status `fail`) and the manifest gets status `failed`. The check
+stays, also through runs of other stages, until that stage runs again and finishes. Each stage prints its runtime,
+peak memory and row counts.
 
-Runtime and memory on the development machine (8 cores): about 35 seconds for clean, eda and features together and about
-18 minutes for the model stage in full mode. Peak memory is about 2 GB. Fast mode (`--mode fast`) trains with 10 and 20
-rounds instead of 300 to 1,200 and runs all four stages in about 1.5 minutes; its forecast is only a code check.
+Runtime and memory on the development machine (8 cores): about 35 seconds for clean, eda and features together and
+about 18 minutes for the model stage in full mode. Measured peak memory is 1.72 GB for clean, eda and features and
+1.88 GB for a fast end-to-end run. The full-mode model stage trains up to 1,200 rounds per fit and was not measured
+in the package; keep about 3 GB of memory free for it. Fast mode (`--mode fast`) trains with 10 and 20 rounds instead
+of 300 to 1,200 and runs all four stages in about 1.5 minutes; its forecast is only a code check.
 
 ### Options
 
@@ -77,7 +101,7 @@ Other commands:
 
 ```bash
 make pipeline-fast                  # all stages, fast model, into /tmp/celeris_fast (OUT=... to change)
-make quality                        # rebuild reports/data_quality.json from the files in the workspace
+make quality                        # rebuild reports/data_quality.json from the files in the workspace (QUALITY_ROOT=... to change)
 .venv/bin/python -m celeris_forecast quality --out-root /tmp/celeris_fast
 make pipeline ARGS="--stages model" # extra CLI options
 ```
@@ -94,58 +118,15 @@ write to a scratch folder and read the inputs from the workspace (about 18 minut
 md5sum /tmp/celeris_full/outputs/submission.csv
 ```
 
-## Outputs
-
-Paths are relative to `--out-root`.
-
-| Path | Stage | Content |
-| --- | --- | --- |
-| `data/processed/clean_monthly.parquet` | clean | Monthly demand grid per SKU and region, 2019-01 to 2026-10, with flags |
-| `data/processed/sku_master_clean.parquet`, `stockouts_clean.parquet`, `macro_clean.parquet`, `events_clean.parquet`, `events_monthly.parquet` | clean | Cleaned reference tables |
-| `data/processed/anomaly_register.csv` | clean | One row per changed or flagged raw value |
-| `reports/cleaning/cleaning_summary.csv` | clean | The 35 data issues with rows affected and the action taken |
-| `reports/eda/*.csv` (7 files) | eda | Seasonal indices, intermittency, powertrain trend, macro lags, launch curves |
-| `data/processed/series_profile.parquet` | eda | One row per series with class, history and lifecycle facts |
-| `data/processed/features_train.parquet`, `features_test.parquet`, `features_pc_uplift.parquet` | features | Feature tables |
-| `data/processed/cold_start_base.csv` | features | Launch levels of the three planned new SKUs |
-| `reports/features/feature_dictionary.csv`, `origin_summary.csv` | features | Column list with groups, rows per origin |
-| `outputs/runs/<run_id>/` | model | `submission.csv`, `forecast_quantiles.csv`, `backtest_metrics.csv`, `experiments.csv`, `gbm_fits.csv`, `backtest_predictions.parquet`, `settings.json` (options, choices and metrics of the run) |
-| `outputs/runs/run_log.csv` | model | One line per run with its metrics |
-| `outputs/submission.csv` | model | Date, SKU_ID, Region, Units_Sold_Forecast in test.csv order (copy of the published run) |
-| `outputs/forecast_quantiles.csv` | model | P10, P50, P90 per test row |
-| `reports/modeling/backtest_metrics.csv`, `experiments.csv`, `gbm_fits.csv` | model | WAPE and bias per model, fold and group; experiment decisions; LightGBM fits |
-| `data/processed/backtest_predictions.parquet` | model | Backtest forecasts of every model per scored row |
-| `reports/data_quality.json` | every run | Raw input checksums, the issues, anomaly counts, table shapes and every runtime check with an overall status (fields documented in `celeris_forecast/quality.py`) |
-| `reports/data_quality_checks.csv` | every run | The checks as a flat table |
-| `outputs/pipeline_manifest.json` | every run | Stages run with timings, memory and files written, versions, git commit and dirty flag, headline metrics with the mode and finish time of the run that produced them, and pointers to the files above (fields documented in `celeris_forecast/manifest.py`) |
-
-The model stage copies its run folder to the default paths (`outputs/`, `reports/modeling/`,
-`data/processed/backtest_predictions.parquet`) only when `PUBLISH` is true in the config and the run finished.
-
-## Tests
-
-```bash
-make test        # .venv/bin/python -m pytest -q: unit tests on small synthetic data plus the dashboard tests, about 45 seconds
-make test-slow   # .venv/bin/python -m pytest -q -m slow: real-data parity tests, about 3 minutes, about 2 GB of memory
-make test-dashboard  # .venv/bin/python -m pytest -q -m dashboard: dashboard data and app tests on the real files, about 40 seconds
-```
-
-The dashboard tests marked `dashboard` read the workspace files (skipped with a reason when a file is missing) and also
-run in `make test`. `tests/test_dashboard_app.py` renders every page headless with `streamlit.testing.v1.AppTest`.
-
-The slow tests write only to pytest temporary folders. `tests/test_parity_stages.py` runs clean, eda and features and
-compares every table with the files in `data/processed` and `reports`. `tests/test_parity_model.py` runs the model stage
-in fast mode and the notebook code through `.agents/tasks/task-modeling-notebook/dev_run.py` with `DEV_FAST=1`, one after
-the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal.
-
-## Dashboard
+## Launching the dashboard
 
 A local Streamlit app in two parts with shared filters. It only reads the pipeline output files; every number on it
 comes from those files.
 
 ```bash
 make setup                                  # installs streamlit and plotly from requirements.txt
-make dashboard                              # or: .venv/bin/streamlit run dashboard/app.py
+make quality                                # optional: the Data health page reads reports/data_quality.json
+make dashboard                              # or: .venv/bin/streamlit run dashboard/app.py --server.address localhost
 make dashboard PORT=8502                    # another port
 make dashboard ADDRESS=0.0.0.0              # also reachable from other machines on the network (no login)
 make dashboard DASHBOARD_ROOT=/tmp/celeris_full
@@ -158,7 +139,8 @@ backtest data, so set `ADDRESS=0.0.0.0` (or a specific interface address) only w
 network. Running `.venv/bin/streamlit run dashboard/app.py` directly uses Streamlit's default, which listens on every
 interface; add `--server.address localhost` to keep it local. `CELERIS_DASHBOARD_ROOT` (default: the workspace root) is the
 `--out-root` whose `data/processed`, `reports` and `outputs` the app reads. If a required file is missing, the app says
-which one and stops.
+which one and stops. `reports/data_quality.json` is optional: until `make quality` (or a pipeline run) writes it, the
+Data health page shows a note to run `make quality` instead of the check status.
 
 The sidebar has the filters for product family, SKU, region, sales channel and customer (empty means all). Each list
 only offers values that fit the selections above it. The filters stay set when you switch pages, and every view applies
@@ -186,12 +168,26 @@ The optional views read the same files plus the EDA, stockout and cold-start out
 | Prediction | Planner exception list | Forecast series to review with reason codes: CHANGE (P50 next 12 months vs last 12 months of demand beyond +/-50%), WIDE_BAND ((P90 - P10) / P50 above 1.2), EOL_IN_WINDOW, COLD_START (no history), DORMANT (6+ months without an order), HIGH_WAPE (holdout fold 2025-03 WAPE above 60% with 50+ actual units), MANY_ANOMALIES (50+ register rows). Thresholds are in-page sliders; CSV download | `forecast_quantiles.csv`, `clean_monthly.parquet`, `series_profile.parquet`, `sku_master_clean.parquet`, `backtest_predictions.parquet`, `anomaly_register.csv` |
 | Export | Data download | CSV of the filtered history, forecast (P10 / P50 / P90 and P50 revenue), backtest rows and anomaly register rows | `clean_monthly.parquet`, `forecast_quantiles.csv`, `backtest_predictions.parquet`, `anomaly_register.csv` |
 
-The what-if does not re-run the r5_level model. For each family the app fits an OLS of like-for-like log YoY
-Units_Demand on the indicator's 12-month change (Auto_Production_YoY_Pct: its level) at the family's
-`Best_Lag_ExCOVID`, leaving out the months flagged `Is_COVID` and the 12 months after them. The filtered forecast is
-scaled by exp(slope x shift) from 2026-11 plus the lag. For Auto_Production_YoY_Pct, which is already a YoY rate, the
-shift lowers or raises YoY growth in every month, so the factor compounds: exp(2 x slope x shift) from 2026-11 plus the
-lag plus 12 months. By default only families whose lag survives the EDA checks are adjusted.
+### Dashboard limitations
+
+- The backtest rows, the stockouts and the anomaly register have no sales channel or customer columns. Filters on a
+  dimension a file does not have go through the (SKU, region) series keys of history and forecast: sales channel in
+  the backtest rows, and channel and customer in the stockouts and the anomaly register. The exception list is built
+  per series and filtered the same way. 23 of the 3,093 series changed channel or customer over time; for those, a
+  channel or customer filter keeps the whole series in those files, while history and forecast are filtered row by
+  row. The filter caption on each page says so when a channel or customer filter is set.
+- Forecast revenue is forecast units times the last 2026 list price of the SKU, so 2027 and 2028 are at 2026 prices;
+  the 3 cold-start SKUs take their predecessor's price.
+- The what-if is a sensitivity estimate and does not re-run the r5_level model. For each family the app fits an OLS
+  of like-for-like log YoY Units_Demand on the indicator's 12-month change (Auto_Production_YoY_Pct: its level) at
+  the family's `Best_Lag_ExCOVID`, leaving out the months flagged `Is_COVID` and the 12 months after them. The
+  filtered forecast is scaled by exp(slope x shift) from 2026-11 plus the lag. For Auto_Production_YoY_Pct, which is
+  already a YoY rate, the shift lowers or raises YoY growth in every month, so the factor compounds:
+  exp(2 x slope x shift) from 2026-11 plus the lag plus 12 months. By default only families whose lag survives the
+  EDA checks are adjusted.
+
+Without filters the accuracy view shows `backtest_metrics.csv`. With filters it recomputes WAPE and bias from
+`backtest_predictions.parquet` (`f_<model>` vs `y`) on the filtered rows and says so.
 
 At quarterly or yearly granularity the timelines cut periods at the history/forecast boundary and at 2028-05 (for
 example the 2026 forecast year holds only 2026-11 and 2026-12). Those partial periods are drawn with open markers at the
@@ -199,19 +195,84 @@ middle of the months they cover. The hover header names the quarter or year (`20
 the months covered (`2026-11 to 2026-12 (2 months)`), and a caption under the chart lists the partial periods the same
 way.
 
-Filters on a dimension a file does not have go through the (SKU, region) series keys of history and forecast: sales
-channel in the backtest rows, and channel and customer in the stockouts and the anomaly register. The exception list is
-built per series and filtered the same way. 23 of the 3,093 series changed channel or customer over time; for those,
-a channel or customer filter keeps the whole series in those files, while history and forecast are filtered row by row.
-The filter caption on each page says so when a channel or customer filter is set.
-
-Without filters the accuracy view shows `backtest_metrics.csv`. With filters it recomputes WAPE and bias from
-`backtest_predictions.parquet` (`f_<model>` vs `y`) on the filtered rows and says so. Forecast revenue is forecast units
-times the last 2026 list price of the SKU, so 2027 and 2028 are at 2026 prices; the 3 cold-start SKUs take their
-predecessor's price.
-
 The first page load reads the files in about 2 seconds; after that the frames are cached and pages switch in under
 1 second. The app process uses about 0.5 GB of memory.
+
+## Tests
+
+```bash
+make test            # .venv/bin/python -m pytest -q: 152 tests, unit tests on small synthetic data plus the dashboard tests, about 45 seconds
+make test-slow       # .venv/bin/python -m pytest -q -m slow: 36 real-data parity tests, about 3 minutes, about 2 GB of memory
+make test-dashboard  # the 47 dashboard data and app tests on the real files, about 40 seconds
+```
+
+`pytest.ini` deselects the tests marked `slow` by default. The dashboard tests marked `dashboard` read the workspace
+files (skipped with a reason when a file is missing) and also run in `make test`. `tests/test_dashboard_app.py`
+renders every page headless with `streamlit.testing.v1.AppTest`.
+
+The slow tests write only to pytest temporary folders. `tests/test_parity_stages.py` runs clean, eda and features and
+compares every table with the files in `data/processed` and `reports`. `tests/test_parity_model.py` runs the model stage
+in fast mode and the notebook code through `.agents/tasks/task-modeling-notebook/dev_run.py` with `DEV_FAST=1`, one after
+the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal.
+
+## Troubleshooting
+
+- matplotlib warns that its config folder is not writable: set `MPLCONFIGDIR=/tmp/mpl`.
+- The dashboard shows `Missing pipeline outputs under <root>: ...` and stops: the named files are not under the data
+  root. Run `make pipeline` (or point `DASHBOARD_ROOT` at an `--out-root` that has them).
+- The Data health page shows a note instead of the check status: run `make quality`.
+- `RUN_EXPERIMENTS` set to true in a model config raises `NotImplementedError`: the package ports only the
+  `RUN_EXPERIMENTS = False` path. The experiment refits run only in `notebooks/05_modeling.ipynb`.
+- `error: --mode fast with the model stage would overwrite the published submission`: a fast run that includes the
+  model stage refuses the workspace root as `--out-root`. Pass `--out-root /tmp/celeris_fast` or use `make pipeline-fast`.
+
+## Project layout
+
+| Path | What it holds |
+| --- | --- |
+| `README.md` | This setup and launch guide |
+| [`Project_report.md`](Project_report.md) | The project report: data cleaning, analysis, feature engineering, modelling and the pipeline |
+| `problem.md`, `Problem_Statement_Extended.pdf` | The problem statement |
+| `Makefile` | The make targets used above (`setup`, `pipeline`, `pipeline-fast`, `quality`, `test`, `test-slow`, `test-dashboard`, `dashboard`) |
+| `requirements.txt`, `pytest.ini` | Pinned Python packages; pytest settings and markers |
+| `student_data/` | Raw competition CSVs (read-only): train, sku_master, inventory_stockouts, macro_indicators, events_calendar, test, sample_submission |
+| `notebooks/` | `audit.ipynb`, `02_cleaning`, `03_eda`, `04_features`, `05_modeling`: the documented analysis |
+| `celeris_forecast/` | The pipeline package: `clean.py`, `eda.py`, `features.py`, `model.py`, `quality.py`, `manifest.py`, `cli.py`, `configs/r5_level.json` |
+| `dashboard/` | Streamlit dashboard: `app.py` (entry point), `data.py` (loaders and filters), `context.py` (cached loaders, sidebar), `charts.py`, `views/` (one module per view) |
+| `tests/` | Fast unit tests and slow parity tests (pytest) |
+| `data/processed/` | Cleaned tables, feature tables and backtest predictions |
+| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` after `make quality` or a pipeline run |
+| `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `runs/<run_id>/` and `runs/run_log.csv`; `pipeline_manifest.json` after a pipeline run |
+| `.agents/tasks/` | One folder per work step (`task-*`): plans, findings, reviews, and for the notebooks the builder scripts `build_*.py` that generate them from code cells (the source the package was ported from) |
+| git branch `r6-origins` | The `r6_origins` experiment (monthly origins), not adopted; its run folder `outputs/runs/r6_origins/` is on that branch, its line in `outputs/runs/run_log.csv` is on `main` |
+
+## Outputs
+
+Paths are relative to `--out-root`.
+
+| Path | Stage | Content |
+| --- | --- | --- |
+| `data/processed/clean_monthly.parquet` | clean | Monthly demand grid per SKU and region, 2019-01 to 2026-10, with flags |
+| `data/processed/sku_master_clean.parquet`, `stockouts_clean.parquet`, `macro_clean.parquet`, `events_clean.parquet`, `events_monthly.parquet` | clean | Cleaned reference tables |
+| `data/processed/anomaly_register.csv` | clean | One row per changed or flagged raw value |
+| `reports/cleaning/cleaning_summary.csv` | clean | The 35 data issues with rows affected and the action taken |
+| `reports/eda/*.csv` (7 files) | eda | Seasonal indices, intermittency, powertrain trend, macro lags, launch curves |
+| `data/processed/series_profile.parquet` | eda | One row per series with class, history and lifecycle facts |
+| `data/processed/features_train.parquet`, `features_test.parquet`, `features_pc_uplift.parquet` | features | Feature tables |
+| `data/processed/cold_start_base.csv` | features | Launch levels of the three planned new SKUs |
+| `reports/features/feature_dictionary.csv`, `origin_summary.csv` | features | Column list with groups, rows per origin |
+| `outputs/runs/<run_id>/` | model | `submission.csv`, `forecast_quantiles.csv`, `backtest_metrics.csv`, `experiments.csv`, `gbm_fits.csv`, `backtest_predictions.parquet`, `settings.json` (options, choices and metrics of the run) |
+| `outputs/runs/run_log.csv` | model | One line per run with its metrics |
+| `outputs/submission.csv` | model | Date, SKU_ID, Region, Units_Sold_Forecast in test.csv order (copy of the published run) |
+| `outputs/forecast_quantiles.csv` | model | P10, P50, P90 per test row |
+| `reports/modeling/backtest_metrics.csv`, `experiments.csv`, `gbm_fits.csv` | model | WAPE and bias per model, fold and group; experiment decisions; LightGBM fits |
+| `data/processed/backtest_predictions.parquet` | model | Backtest forecasts of every model per scored row |
+| `reports/data_quality.json` | every run, `make quality` | Raw input checksums, the issues, anomaly counts, table shapes and every runtime check with an overall status (fields documented in `celeris_forecast/quality.py`) |
+| `reports/data_quality_checks.csv` | every run, `make quality` | The checks as a flat table |
+| `outputs/pipeline_manifest.json` | every run | Stages run with timings, memory and files written, versions, git commit and dirty flag, headline metrics with the mode and finish time of the run that produced them, and pointers to the files above (fields documented in `celeris_forecast/manifest.py`) |
+
+The model stage copies its run folder to the default paths (`outputs/`, `reports/modeling/`,
+`data/processed/backtest_predictions.parquet`) only when `PUBLISH` is true in the config and the run finished.
 
 ## Notebooks and the package
 
