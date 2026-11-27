@@ -1490,8 +1490,8 @@ for filename, table in outputs.items():
     assert back.shape == table.shape, filename
     print(f"{filename}: {len(back):,} rows x {back.shape[1]} columns (read back OK)")
 
-anomaly_register.to_csv(os.path.join(OUT_DATA, "anomaly_register.csv"), index=False)
-cleaning_summary.to_csv(os.path.join(OUT_REPORTS, "cleaning_summary.csv"), index=False)
+anomaly_register.to_csv(os.path.join(OUT_DATA, "anomaly_register.csv"), index=False, lineterminator="\n")
+cleaning_summary.to_csv(os.path.join(OUT_REPORTS, "cleaning_summary.csv"), index=False, lineterminator="\n")
 print(f"anomaly_register.csv: {len(anomaly_register):,} rows")
 print(f"cleaning_summary.csv: {len(cleaning_summary)} issues")
 assert set(range(1, 36)) <= set(anomaly_register["Issue_ID"])

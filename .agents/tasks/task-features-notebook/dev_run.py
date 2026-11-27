@@ -24,7 +24,7 @@ dev_out = os.environ.get("DEV_OUT")
 if dev_out:
     dev_out = os.path.abspath(dev_out)
     os.makedirs(dev_out, exist_ok=True)
-    out_dir = dev_out.rstrip("/") + "/"
+    out_dir = dev_out.replace(os.sep, "/").rstrip("/") + "/"  # forward slashes: pasted into cell source
     print(f"dev_run: DEV_OUT set, every write goes to {out_dir}")
 else:
     print("dev_run: WARNING, DEV_OUT is not set. The export and cold_start cells write to the REAL "
@@ -64,5 +64,5 @@ for kind, payload in builder.CELLS:
     if cell_id == stop:
         break
 if len(sys.argv) > 2:
-    exec(open(sys.argv[2]).read(), ns)
+    exec(open(sys.argv[2], encoding="utf-8").read(), ns)
 print(f"\nDEV RUN DONE: {time.time() - T0:.1f} s" + (f", outputs in {out_dir}" if dev_out else ""))

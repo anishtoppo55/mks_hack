@@ -29,4 +29,4 @@ for kind, payload in builder.CELLS:
     if cell_id == stop:
         break
 if len(sys.argv) > 2:
-    exec(open(sys.argv[2]).read(), ns)
+    exec(open(sys.argv[2], encoding="utf-8").read(), ns)

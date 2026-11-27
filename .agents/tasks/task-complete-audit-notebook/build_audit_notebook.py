@@ -1080,7 +1080,7 @@ exports = {
 }
 
 for filename, table in exports.items():
-    table.to_csv(os.path.join(OUTPUT_PATH, filename), index=False)
+    table.to_csv(os.path.join(OUTPUT_PATH, filename), index=False, lineterminator="\n")
     print(f"{filename}: {len(table):,} rows")
 ''')
 

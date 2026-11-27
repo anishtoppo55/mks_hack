@@ -309,7 +309,7 @@ def seasonal_index(t, group_cols):
 
 rr = ratio_to_ma(cm, ["Region"])
 si_region = seasonal_index(rr, ["Region"])
-si_region.to_csv(OUT + "seasonal_index_region.csv", index=False)
+si_region.to_csv(OUT + "seasonal_index_region.csv", index=False, lineterminator="\n")
 piv = si_region.pivot(index="Region", columns="Month", values="Index")
 fig, ax = plt.subplots(figsize=(13, 4))
 sns.heatmap((piv - 1) * 100, annot=True, fmt=".1f", cmap="RdBu", center=0, ax=ax, cbar_kws={"label": "% vs average month"})
@@ -324,7 +324,7 @@ The same index per product family and region, saved for 04_features as a prior. 
 """, r'''
 rf = ratio_to_ma(cm, ["Product_Family", "Region"])
 si_fam_region = seasonal_index(rf, ["Product_Family", "Region"])
-si_fam_region.to_csv(OUT + "seasonal_index_family_region.csv", index=False)
+si_fam_region.to_csv(OUT + "seasonal_index_family_region.csv", index=False, lineterminator="\n")
 rfa = ratio_to_ma(cm, ["Product_Family"])
 si_fam = seasonal_index(rfa, ["Product_Family"])
 pf = si_fam.pivot(index="Product_Family", columns="Month", values="Index")
@@ -426,7 +426,7 @@ inter["In_Test"] = pd.MultiIndex.from_frame(inter[SERIES]).isin(pd.MultiIndex.fr
 inter["Order_Cycle"] = inter["Order_Cycle"].fillna(0).astype(int)
 inter = inter[["SKU_ID", "Region", "Product_Family", "n_months", "n_demand_months", "zero_share", "ADI", "CV2", "SB_Class",
                "Order_Cycle", "Months_Since_Last_Order", "Total_Demand", "Last12_Demand", "In_Test"]]
-inter.to_csv(OUT + "intermittency_by_series.csv", index=False)
+inter.to_csv(OUT + "intermittency_by_series.csv", index=False, lineterminator="\n")
 print("Series classified:", len(inter), "of", len(hist_series), "| series with a single demand month:",
       int((inter["n_demand_months"] == 1).sum()))
 print("Order_Cycle (modal gap, months):", inter["Order_Cycle"].value_counts().sort_index().to_dict())
@@ -554,7 +554,7 @@ print("Total ICE units (coverage-scaled):", ice["Units"].round(0).astype(int).to
 trend = pd.concat([pt.assign(Product_Family="All"), pf], ignore_index=True)[
     ["Year", "Product_Family", "Powertrain_Application", "Units", "Units_Known", "Coverage_pct", "YoY_pct", "Active_SKUs", "Units_per_SKU"]]
 trend["Year_Complete"] = trend["Year"] < 2026
-trend.to_csv(OUT + "powertrain_trend.csv", index=False)
+trend.to_csv(OUT + "powertrain_trend.csv", index=False, lineterminator="\n")
 print("powertrain_trend.csv rows:", len(trend))
 ''')
 concl("concl_q4")
@@ -609,7 +609,7 @@ for fam in dem.columns:
 xc = pd.DataFrame(rows)
 xc = xc[["Product_Family", "Indicator", "Lag", "Corr_Full", "Corr_ExCOVID", "Corr_2021H2_2022", "Corr_2023_2026",
          "N_Full", "N_ExCOVID", "N_2021H2_2022", "N_2023_2026"]]
-xc.to_csv(OUT + "macro_lag_correlations.csv", index=False)
+xc.to_csv(OUT + "macro_lag_correlations.csv", index=False, lineterminator="\n")
 print("Rows:", len(xc), "| N_Full range:", xc["N_Full"].min(), "to", xc["N_Full"].max(),
       "| N_ExCOVID range:", xc["N_ExCOVID"].min(), "to", xc["N_ExCOVID"].max())
 print("Thresholds 2/sqrt(n): full %.3f, ex-COVID %.3f" % (2 / np.sqrt(xc["N_Full"].min()), 2 / np.sqrt(xc["N_ExCOVID"].min())),
@@ -638,7 +638,7 @@ mb["Same_Sign_Halves"] = (np.sign(mb["Corr_2021H2_2022"]) == np.sign(mb["Corr_Ex
     (np.sign(mb["Corr_2023_2026"]) == np.sign(mb["Corr_ExCOVID"])) & (np.sign(mb["Corr_Full_Same_Lag"]) == np.sign(mb["Corr_ExCOVID"]))
 mb["Min_Abs_Windows"] = mb[["Corr_2021H2_2022", "Corr_2023_2026"]].abs().min(axis=1)
 mb["Survives"] = mb["Significant_ExCOVID"] & mb["Same_Sign_Halves"] & (mb["Min_Abs_Windows"] >= 0.3)
-mb.to_csv(OUT + "macro_best_lag.csv", index=False)
+mb.to_csv(OUT + "macro_best_lag.csv", index=False, lineterminator="\n")
 fig, axes = plt.subplots(1, 2, figsize=(18, 5))
 for ax, (corr, lag, title) in zip(axes, [("Corr_Full", "Best_Lag_Full", "Full period"),
                                          ("Corr_ExCOVID", "Best_Lag_ExCOVID", "Excluding 2020-01 to 2021-06")]):
@@ -788,7 +788,7 @@ for p in hist_pairs.itertuples():
 lp = pd.DataFrame(rows).set_index("pair")
 display(lp.round(3))
 launch_curves = pd.DataFrame(curves)
-launch_curves.to_csv(OUT + "launch_curves.csv", index=False)
+launch_curves.to_csv(OUT + "launch_curves.csv", index=False, lineterminator="\n")
 print("launch_curves.csv rows:", len(launch_curves))
 fig, axes = plt.subplots(2, 3, figsize=(16, 7), sharex=True)
 for ax, (name, g) in zip(axes.ravel(), launch_curves.groupby("pair")):

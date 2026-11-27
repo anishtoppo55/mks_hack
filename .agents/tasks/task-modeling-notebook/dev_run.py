@@ -15,7 +15,6 @@ import ast
 import importlib.util
 import os
 import re
-import resource
 import sys
 import time
 
@@ -37,7 +36,7 @@ run_tag = os.environ.get("DEV_RUN_TAG")
 extra = os.environ.get("DEV_EXTRA_PARAMS")
 if dev_out:
     os.makedirs(dev_out, exist_ok=True)
-    out_dir = dev_out.rstrip("/") + "/"
+    out_dir = dev_out.replace(os.sep, "/").rstrip("/") + "/"  # forward slashes: pasted into cell source
 dev_feat = os.environ.get("DEV_FEAT")
 # 04 outputs read by 05, per cell: (folder variable, file name)
 FEAT_READS = {
@@ -46,7 +45,7 @@ FEAT_READS = {
     "cold_lopo": [("DATA", "cold_start_base.csv")],
 }
 if dev_feat:
-    feat_dir = os.path.abspath(dev_feat).rstrip("/") + "/"
+    feat_dir = os.path.abspath(dev_feat).replace(os.sep, "/").rstrip("/") + "/"
     for name in [n for reads in FEAT_READS.values() for _, n in reads]:
         assert os.path.exists(feat_dir + name), f"dev_run: DEV_FEAT file {feat_dir + name} does not exist"
     print(f"dev_run: DEV_FEAT set, the 04 feature tables are read from {feat_dir}")
@@ -105,6 +104,11 @@ for kind, payload in builder.CELLS:
     if cell_id == stop:
         break
 if len(sys.argv) > 2:
-    exec(open(sys.argv[2]).read(), ns)
-print(f"\nDEV RUN DONE: {(time.time() - T0) / 60:.1f} minutes, peak RSS {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:,.0f} MB, "
+    exec(open(sys.argv[2], encoding="utf-8").read(), ns)
+try:
+    import resource  # Unix only
+    peak = f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:,.0f} MB"
+except ImportError:
+    peak = "n/a"
+print(f"\nDEV RUN DONE: {(time.time() - T0) / 60:.1f} minutes, peak RSS {peak}, "
       f"RUN_EXPERIMENTS={ns.get('RUN_EXPERIMENTS')}, RUN_ID={ns.get('RUN_ID')}")

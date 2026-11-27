@@ -96,6 +96,25 @@ def test_dashboard_options():
 
 
 @needs_node
+@pytest.mark.parametrize("target, args", [("dashboard", ["--server.runOnSave", "true", "--port", "8502"]),
+                                          ("dashboard", ["--server.runOnSave", "true", "--address=0.0.0.0"]),
+                                          ("pipeline-fast", ["--stages", "clean", "--out", "x"]),
+                                          ("quality", ["--strict", "--root", "x"])])
+def test_runner_option_after_extra_args_fails(target, args):
+    res = _run("--dry-run", target, *args)
+    assert res.returncode == 2
+    assert "must come before the other arguments" in res.stderr
+
+
+@needs_node
+def test_runner_option_after_separator_is_forwarded():
+    cmd = _dry("dashboard", "--port", "8502", "--server.runOnSave", "true", "--", "--port", "1")
+    assert cmd["args"][7] == "8502" and cmd["args"][-3:] == ["--", "--port", "1"]
+    cmd = _dry("dashboard", "--", "--port", "1")
+    assert cmd["args"][7] == "8501" and cmd["args"][-2:] == ["--port", "1"]
+
+
+@needs_node
 def test_pythonpath_removed_from_child_env():
     assert _dry("test", env=_env(PYTHONPATH="/opt/ros/humble"))["env_removed"] == ["PYTHONPATH"]
     assert _dry("test", env={k: v for k, v in _env().items() if k != "PYTHONPATH"})["env_removed"] == []

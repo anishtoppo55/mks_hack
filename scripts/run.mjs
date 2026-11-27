@@ -72,13 +72,16 @@ export function childEnv(env = process.env) {
 
 // Split the runner options of a target (for example --out DIR or --port=8502) from the extra arguments.
 // Options are read from the start until the first other argument; a `--` ends them and is dropped.
+// A runner option found later (before any further `--`) is an error.
 export function parseOptions(target, args, env = process.env) {
   const known = OPTIONS[target] || {};
   const values = {};
   let i = 0;
+  let separator = false;
   while (i < args.length) {
     const a = args[i];
     if (a === "--") {
+      separator = true;
       i += 1;
       break;
     }
@@ -93,10 +96,21 @@ export function parseOptions(target, args, env = process.env) {
       i += 2;
     }
   }
+  const extra = args.slice(i);
+  // A runner option after the first extra argument would be forwarded to Python and silently ignored (for
+  // example Streamlit keeps port 8501), so stop with an error instead. Arguments after a `--` are not checked.
+  const end = separator ? 0 : (extra.indexOf("--") === -1 ? extra.length : extra.indexOf("--"));
+  for (const a of extra.slice(0, end)) {
+    const name = a.includes("=") ? a.slice(0, a.indexOf("=")) : a;
+    if (name in known) {
+      throw new Error(`option ${name} must come before the other arguments (found after ${extra[0]}); `
+        + `for example: npm run ${target} -- ${name} VALUE ${extra[0]} ...`);
+    }
+  }
   for (const [name, envName] of Object.entries(known)) {
     if (values[name] === undefined && env[envName]) values[name] = env[envName];
   }
-  return { values, extra: args.slice(i) };
+  return { values, extra };
 }
 
 // Pure command building for every target except setup: returns what would run, without running it.

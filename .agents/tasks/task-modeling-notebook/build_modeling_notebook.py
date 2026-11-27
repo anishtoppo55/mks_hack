@@ -146,7 +146,7 @@ def to_json(o):
     return o.item() if hasattr(o, "item") else str(o)
 
 
-with open(RUN_DIR + "settings.json", "w") as fh:
+with open(RUN_DIR + "settings.json", "w", encoding="utf-8", newline="\n") as fh:
     json.dump({"run_id": RUN_ID, "status": "started", "started": time.strftime("%Y-%m-%d %H:%M:%S"), "options": OPTIONS},
               fh, indent=2, default=to_json)
 print(OPTIONS)
@@ -973,10 +973,10 @@ for m in MODELS:
             recs.append(t)
 bm = pd.concat(recs, ignore_index=True)
 bm["group"] = bm["group"].astype(str)
-bm.to_csv(RUN_DIR + "backtest_metrics.csv", index=False)
+bm.to_csv(RUN_DIR + "backtest_metrics.csv", index=False, lineterminator="\n")
 ex = pd.DataFrame(EXPERIMENTS)
-ex.to_csv(RUN_DIR + "experiments.csv", index=False)
-pd.DataFrame(FIT_LOG).to_csv(RUN_DIR + "gbm_fits.csv", index=False)
+ex.to_csv(RUN_DIR + "experiments.csv", index=False, lineterminator="\n")
+pd.DataFrame(FIT_LOG).to_csv(RUN_DIR + "gbm_fits.csv", index=False, lineterminator="\n")
 keep = KEYS + ["fold", "y", "Product_Family", "Powertrain_Application", "Customer_Name", "SB_Class_24", "h_bucket", "dormant",
                "was_negative"] + MODELS
 bp = bt[keep].copy()
@@ -1437,7 +1437,7 @@ zero_rows = fc["rule"].isin(["EOL zero", "dormant zero", "too_few_orders zero"])
 assert (fc.loc[zero_rows, QCOLS] == 0).all().all()
 qout = fc[["Date", "SKU_ID", "Region", "Product_Family", "Customer_Name", "Sales_Channel"] + QCOLS].copy()
 qout["Date"] = qout["Date"].dt.strftime("%Y-%m")
-qout.to_csv(QUANTILES_PATH, index=False)
+qout.to_csv(QUANTILES_PATH, index=False, lineterminator="\n")
 print(f"Wrote {QUANTILES_PATH}: {len(qout):,} rows | totals {QCOLS[0]} {qout[QCOLS[0]].sum():,}, {QCOLS[1]} {qout[QCOLS[1]].sum():,}, "
       f"{QCOLS[2]} {qout[QCOLS[2]].sum():,} | rows with {QCOLS[0]} = {QCOLS[2]}: {int((qout[QCOLS[0]] == qout[QCOLS[2]]).sum()):,}")
 ''', heading="## 11. P10 / P50 / P90")
@@ -1498,7 +1498,7 @@ sub = sub.rename(columns={"units": "Units_Sold_Forecast"})[list(sample.columns)]
 sub["Units_Sold_Forecast"] = sub["Units_Sold_Forecast"].astype(np.int64)
 assert list(sub.columns) == ["Date", "SKU_ID", "Region", "Units_Sold_Forecast"] and (sub["Units_Sold_Forecast"] >= 0).all()
 assert sample["Date"].str.fullmatch(r"\d{4}-\d{2}").all() and sub["Date"].str.fullmatch(r"\d{4}-\d{2}").all()
-sub.to_csv(SUBMISSION_PATH, index=False)
+sub.to_csv(SUBMISSION_PATH, index=False, lineterminator="\n")
 chk = pd.read_csv(SUBMISSION_PATH)
 qchk = pd.read_csv(QUANTILES_PATH)
 assert chk.shape == (58_219, 4) and (chk[["Date", "SKU_ID", "Region"]].to_numpy() == test_keys.to_numpy()).all()
@@ -1577,7 +1577,7 @@ print(f"Total runtime: {(time.time() - T_START) / 60:.1f} minutes | peak memory 
 code("save_run", """
 Close the run. `gbm_fits.csv` in the run folder is rewritten with the final fit added. `settings.json` is rewritten with the run options, the choices the notebook made (the effective LightGBM parameters including `EXTRA_PARAMS`, rounds, features, class methods, zero rules, cold-start base, Orion and taper factors, quantile widening) and the key numbers. One line per run goes into `outputs/runs/run_log.csv`; a line with the same `RUN_ID` is replaced, so re-running a tag does not duplicate it. With `PUBLISH = True` the six output files are then copied to the default paths (`outputs/`, `reports/modeling/`, `data/processed/`), which happens only here, so a run that stops early never leaves a half-updated set of default files. The table lists every run in the log with the best pooled backtest WAPE first, so you can compare iterations; `WAPE_backtest` and `WAPE_holdout` are the rounded final candidate, `snaive_backtest` is the seasonal naive bar.
 """, r'''
-pd.DataFrame(FIT_LOG).to_csv(RUN_DIR + "gbm_fits.csv", index=False)
+pd.DataFrame(FIT_LOG).to_csv(RUN_DIR + "gbm_fits.csv", index=False, lineterminator="\n")
 wt, bs = fold_table(bt, ["f_final_round", "f_snaive"]), fold_table(bt, ["f_final_round"], "bias")
 RUN_METRICS = {"WAPE_backtest": float(wt.loc["f_final_round", "pooled_backtest"]), "WAPE_holdout": float(wt.loc["f_final_round", HO_LABEL]),
                "bias_backtest": float(bs.loc["f_final_round", "pooled_backtest"]), "bias_holdout": float(bs.loc["f_final_round", HO_LABEL]),
@@ -1591,7 +1591,7 @@ CHOSEN = {"objective": OBJ, "lgb_params": GBM_CONFIG["params"], "rounds": ROUNDS
           "zero_rule": ZERO_RULE, "int_choice": INT_CHOICE, "cold_base": COLD_BASE_USED, "orion_factor": ORION_FACTOR_USED,
           "taper_factor": TAPER_USED, "quantile_widening": QWIDEN, "final_fit": FINAL_FIT}
 finished = time.strftime("%Y-%m-%d %H:%M:%S")
-with open(RUN_DIR + "settings.json", "w") as fh:
+with open(RUN_DIR + "settings.json", "w", encoding="utf-8", newline="\n") as fh:
     json.dump({"run_id": RUN_ID, "status": "finished", "finished": finished, "published": PUBLISH, "options": OPTIONS,
                "chosen": CHOSEN, "metrics": RUN_METRICS}, fh, indent=2, default=to_json)
 log_row = {"run_id": RUN_ID, "finished": finished, "RUN_EXPERIMENTS": RUN_EXPERIMENTS,
@@ -1603,7 +1603,7 @@ log_row = {"run_id": RUN_ID, "finished": finished, "RUN_EXPERIMENTS": RUN_EXPERI
 old_log = pd.read_csv(RUN_LOG) if os.path.exists(RUN_LOG) else None
 run_log = pd.DataFrame([log_row]) if old_log is None else \
     pd.concat([old_log[old_log["run_id"].astype(str) != RUN_ID], pd.DataFrame([log_row])], ignore_index=True)
-run_log.to_csv(RUN_LOG, index=False)
+run_log.to_csv(RUN_LOG, index=False, lineterminator="\n")
 missing = [n for n in PUBLISH_TO if not os.path.exists(RUN_DIR + n)]
 assert not missing, f"files missing in {RUN_DIR}: {missing}"
 if PUBLISH:

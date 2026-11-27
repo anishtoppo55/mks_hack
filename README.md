@@ -38,11 +38,12 @@ The hosted app runs `dashboard/app.py` on the files committed in this repository
 ## Quick start
 
 Run every command from the workspace root. The npm commands are the same on Windows (cmd or PowerShell), macOS and
-Linux.
+Linux. They have been run on Linux only. On Windows the runner's commands and paths are checked by the tests in dry-run
+mode, but `npm run setup`, the pipeline, the tests and the dashboard have not been run on a Windows machine yet.
 
 ```bash
 npm run setup       # 1. create .venv/ and install requirements.txt
-npm test            # 2. fast tests, 172 tests in about 45 seconds (short for npm run test)
+npm test            # 2. fast tests, 177 tests in about 45 seconds (short for npm run test)
 npm run quality     # 3. rebuild reports/data_quality.json (the dashboard's Data health page reads it)
 npm run dashboard   # 4. start the dashboard, then open http://localhost:8501
 ```
@@ -82,7 +83,10 @@ npm run dashboard -- --root my_fast_run        # read the pipeline outputs of an
 ```
 
 The runner reads its own options (`--out`, `--root`, `--port`, `--address`) at the start of the arguments and passes
-everything after them to Python. Run `node scripts/run.mjs --help` for the list of targets.
+everything after them to Python. A runner option placed after another argument (for example
+`npm run dashboard -- --server.runOnSave true --port 8502`) stops the runner with an error instead of being ignored;
+put it first. Arguments after a second `--` go to Python unchanged. Run `node scripts/run.mjs --help` for the list of
+targets.
 
 | make (Linux, macOS) | npm (every OS) |
 | --- | --- |
@@ -182,7 +186,9 @@ cd notebooks
 ..\.venv\Scripts\jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 02_cleaning.ipynb
 ```
 
-Executing a notebook rewrites the files it writes (the same files as the matching pipeline stage).
+Executing a notebook rewrites the files it writes (the same files as the matching pipeline stage). The notebooks write
+their CSV files with LF line endings (`lineterminator="\n"`) on every OS, like the pipeline, so a rerun with unchanged
+results should leave the committed files byte for byte the same. On Windows this has not been tried.
 
 ## Running the pipeline
 
@@ -259,8 +265,11 @@ npm run pipeline -- --stages model --inputs-root . --out-root celeris_full
 On Windows, write to `%TEMP%\celeris_full` (cmd) or `$env:TEMP\celeris_full` (PowerShell) and check the md5 with
 `Get-FileHash -Algorithm MD5 $env:TEMP\celeris_full\outputs\submission.csv` in PowerShell or
 `certutil -hashfile %TEMP%\celeris_full\outputs\submission.csv MD5` in cmd. The same commands with
-`outputs\submission.csv` check the committed file. The pipeline writes CSV and JSON files with LF line endings on
-every OS, and `.gitattributes` keeps the committed CSVs byte for byte, so the md5 is the same on Windows.
+`outputs\submission.csv` check the committed file. The pipeline writes CSV and JSON files as UTF-8 with LF line
+endings on every OS, and `.gitattributes` keeps the committed CSVs byte for byte, so line endings and encoding do not
+change the md5 on Windows. Whether a Windows run gives the same numbers has not been checked: the LightGBM and NumPy
+wheels for Windows are built with a different compiler and math library, so the last digits of some forecasts could
+differ.
 
 ## Launching the dashboard
 
@@ -371,7 +380,7 @@ anyway. After a push to `main`, Community Cloud redeploys the app. Community Clo
 ## Tests
 
 ```bash
-npm test                # .venv/bin/python -m pytest -q: 172 tests, unit tests on small synthetic data plus the dashboard and npm runner tests, about 45 seconds
+npm test                # .venv/bin/python -m pytest -q: 177 tests, unit tests on small synthetic data plus the dashboard and npm runner tests, about 45 seconds
 npm run test-slow       # .venv/bin/python -m pytest -q -m slow: 36 real-data parity tests, about 3 minutes, about 2 GB of memory
 npm run test-dashboard  # the 47 dashboard data and app tests on the real files, about 40 seconds
 ```
@@ -388,7 +397,9 @@ PATH.
 The slow tests write only to pytest temporary folders. `tests/test_parity_stages.py` runs clean, eda and features and
 compares every table with the files in `data/processed` and `reports`. `tests/test_parity_model.py` runs the model stage
 in fast mode and the notebook code through `.agents/tasks/task-modeling-notebook/dev_run.py` with `DEV_FAST=1`, one after
-the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal.
+the other, and checks that the submission and quantile files are byte-identical and the backtest tables equal. The
+slow tests have been run on Linux only; on Windows they are expected to work (the package, the notebook code and
+`dev_run.py` write LF files and avoid Unix-only modules) but have not been run there.
 
 ## Troubleshooting
 

@@ -746,7 +746,7 @@ ramp = launch_curves[launch_curves["months_since_launch"].between(0, 23)].pivot(
 ramp_mean = ramp.mean(axis=1)
 for k, (a, b) in {"ramp_m1_3": (0, 3), "ramp_m4_6": (3, 6), "ramp_m7_12": (6, 12), "ramp_m13_24": (12, 24)}.items():
     cold_base[k] = ramp_mean.iloc[a:b].mean()
-cold_base.to_csv(DATA + "cold_start_base.csv", index=False)
+cold_base.to_csv(DATA + "cold_start_base.csv", index=False, lineterminator="\n")
 print("Mean ramp (successor units / launch base) by months since launch 0..23:")
 print(ramp_mean.round(3).to_dict())
 fig, ax = plt.subplots(figsize=(12, 4))
@@ -1128,8 +1128,8 @@ osum["role"] = ["test" if o == LAST_MONTH else "backtest" if o in MONTHS[BACKTES
 train.to_parquet(DATA + "features_train.parquet", index=False)
 test_feat.to_parquet(DATA + "features_test.parquet", index=False)
 pc_tab.to_parquet(DATA + "features_pc_uplift.parquet", index=False)
-fdict.to_csv(OUT_FEAT + "feature_dictionary.csv", index=False)
-osum.to_csv(OUT_FEAT + "origin_summary.csv", index=False)
+fdict.to_csv(OUT_FEAT + "feature_dictionary.csv", index=False, lineterminator="\n")
+osum.to_csv(OUT_FEAT + "origin_summary.csv", index=False, lineterminator="\n")
 for f, n in [(DATA + "features_train.parquet", len(train)), (DATA + "features_test.parquet", len(test_feat)),
              (DATA + "features_pc_uplift.parquet", len(pc_tab)), (DATA + "cold_start_base.csv", len(cold_base)),
              (OUT_FEAT + "feature_dictionary.csv", len(fdict)), (OUT_FEAT + "origin_summary.csv", len(osum))]:
