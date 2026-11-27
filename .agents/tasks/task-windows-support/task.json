@@ -7,5 +7,11 @@
     "FEAT-002",
     "FEAT-003"
   ],
-  "blocked_reason": null
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "summary": "Imports of celeris_forecast and dashboard.app succeed; node scripts/run.mjs --help lists all 8 targets; env -u PYTHONPATH npm test: 172 passed, 36 deselected in 42 s. tests/test_npm_runner.py runs run.mjs via node (dry-run JSON and one real run) and tests/test_portability.py exercises cli.peak_rss_mb and io writers with os.linesep patched; both target the new code. submission.csv md5 unchanged; student_data CSVs remain i/crlf attr/-text."
+  }
 }
