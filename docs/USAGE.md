@@ -29,7 +29,8 @@ Run every command from the workspace root (the folder that holds `package.json`)
 - Node.js 18 or newer with npm (the LTS installer from [nodejs.org](https://nodejs.org/)) on any OS: Windows, macOS or
   Linux. The commands are npm scripts (`npm run <target>`) and work the same in cmd, PowerShell and a Unix shell.
   On Linux and macOS the same targets also work with `make <target>`. Every command also has a plain Python form.
-- Git, to clone the repository.
+- Git, to clone the repository. Not needed if you build from the source zip: unzip it, open a terminal in the
+  `mks_hack` folder and run the same commands.
 - Memory: the full model stage needs about 3 GB of free memory. The dashboard needs about 0.5 GB.
 
 The npm commands have been run on Linux only. On Windows the runner's commands and paths are checked by the tests in
@@ -139,7 +140,7 @@ Three kinds of large, regenerable files are listed in `.gitignore` and are not c
 - `outputs/runs/<run_id>/backtest_predictions.parquet`: written by the `model` stage. The copy the dashboard reads,
   `data/processed/backtest_predictions.parquet`, is committed.
 
-The dashboard, `npm test` and `npm run quality` do not need them. To rebuild them after a fresh clone, run
+The dashboard, `npm test` and `npm run quality` do not need them. To rebuild them after a fresh clone or unzip, run
 `npm run pipeline` (about 20 minutes; it rewrites the files in `data/processed`, `reports` and `outputs`), or only the
 feature tables with `npm run pipeline -- --stages features --inputs-root .` (under a minute; it rewrites the
 feature tables and `reports/features`, refreshes `reports/data_quality.json` and writes `outputs/pipeline_manifest.json`).
@@ -406,7 +407,7 @@ A passing `npm test` looks like this:
   last line. The suite currently runs without warnings.
 - Any `failed` or `error` count in the last line means something is wrong; the exit code is then not 0.
 
-After a fresh clone `npm run test-slow` shows `s` for the parity tests until the feature tables exist, because
+After a fresh clone or unzip `npm run test-slow` shows `s` for the parity tests until the feature tables exist, because
 `features_train.parquet` and `features_pc_uplift.parquet` are not in the repository. Run `npm run pipeline` (or only
 `npm run pipeline -- --stages features --inputs-root .`) first, see
 [Files not in the repository](#files-not-in-the-repository).

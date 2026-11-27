@@ -17,6 +17,10 @@ __pycache__/
 # Scratch clone for deploy checks
 /_fresh_clone_check/
 
+# Source-code upload zip and its scratch build check (made with `git archive`)
+/mks_hack_source.zip
+/_zip_check/
+
 # Regenerable large outputs (rebuilt by `make pipeline`)
 data/processed/features_train.parquet
 data/processed/features_pc_uplift.parquet

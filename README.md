@@ -16,14 +16,14 @@ This project forecasts the monthly demand (`Units_Sold`) of every SKU and region
 
 | Tool | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| Git | [git-scm.com](https://git-scm.com/downloads) | `brew install git` | `sudo apt install git` |
+| Git (only to clone; not needed with the zip) | [git-scm.com](https://git-scm.com/downloads) | `brew install git` | `sudo apt install git` |
 | Node.js 18 or newer | [nodejs.org](https://nodejs.org/) (LTS) | [nodejs.org](https://nodejs.org/) or `brew install node` | [nodejs.org](https://nodejs.org/) or your package manager |
 | Python 3.10 | [python.org](https://www.python.org/downloads/) 3.10.x, tick the `py` launcher option | `brew install python@3.10` | `sudo apt install python3.10 python3.10-venv` |
 
 Check them in a new terminal:
 
 ```bash
-git --version
+git --version          # only if you clone
 node --version         # v18 or newer
 py -3.10 --version     # Windows
 python3.10 --version   # macOS and Linux
@@ -31,13 +31,27 @@ python3.10 --version   # macOS and Linux
 
 ## 2. Get the code and set it up
 
-The commands below are the same in PowerShell, cmd, and macOS or Linux terminals. Run them from the project folder.
+The commands below are the same in PowerShell, cmd, and macOS or Linux terminals. Get the code in one of two ways.
+
+**From the source zip** (`mks_hack_source.zip`): unzip it, then open a terminal in the unzipped `mks_hack` folder.
+On Windows, right-click the zip, choose `Extract All`, and open the `mks_hack` folder in a terminal. On macOS or
+Linux:
+
+```bash
+unzip mks_hack_source.zip
+cd mks_hack
+npm run setup
+```
+
+**With Git:**
 
 ```bash
 git clone https://github.com/anishtoppo55/mks_hack.git celeris-forecast
 cd celeris-forecast
 npm run setup
 ```
+
+The zip holds the same files as the repository, so every step below is the same for both.
 
 `npm run setup` creates the Python environment `.venv/` and installs `requirements.txt` (a few minutes the first
 time). You do not need `npm install`, because the npm scripts have no dependencies.
