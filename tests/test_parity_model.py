@@ -11,12 +11,13 @@ forecast_quantiles.csv must be byte-identical; backtest_metrics.csv, experiments
 the timing column), backtest_predictions.parquet, settings.json (without timestamps and runtimes) and the
 published copies are compared by content.
 
-Run with: .venv/bin/python -m pytest -q -m slow tests/test_parity_model.py
+Run with: python -m pytest -q -m slow tests/test_parity_model.py
 """
 import json
 import os
 import subprocess
 import sys
+import tempfile
 
 import pandas as pd
 import pytest
@@ -37,7 +38,8 @@ TIMING = {"gbm_fits.csv": ["seconds"], "run_log.csv": ["finished", "minutes"]}
 
 
 def _env(**extra):
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MPLCONFIGDIR=os.environ.get("MPLCONFIGDIR", "/tmp/mpl"))
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
+               MPLCONFIGDIR=os.environ.get("MPLCONFIGDIR", os.path.join(tempfile.gettempdir(), "mpl")))
     env.update(extra)
     return env
 
@@ -92,8 +94,8 @@ def test_run_log_equal(runs):
 
 
 def test_settings_equal(runs):
-    a = json.loads((runs["pipe_run"] / "settings.json").read_text())
-    b = json.loads((runs["nb_run"] / "settings.json").read_text())
+    a = json.loads((runs["pipe_run"] / "settings.json").read_text(encoding="utf-8"))
+    b = json.loads((runs["nb_run"] / "settings.json").read_text(encoding="utf-8"))
     for d in (a, b):
         d.pop("finished")
         d["metrics"].pop("minutes")
@@ -112,13 +114,13 @@ def test_published_copies_equal(runs, pipe_rel, nb_rel):
 
 
 def test_quality_and_manifest(runs):
-    report = json.loads((runs["pipe"] / "reports" / "data_quality.json").read_text())
+    report = json.loads((runs["pipe"] / "reports" / "data_quality.json").read_text(encoding="utf-8"))
     failed = [c["name"] for c in report["checks"] if not c["passed"]]
     assert report["status"] == "pass", failed
     names = {c["name"] for c in report["checks"]}
     assert {"submission: 58,219 rows", "forecast_quantiles: 0 <= P10 <= P50 <= P90"} <= names
     assert any(c["stage"] == "model" for c in report["checks"])
-    man = json.loads((runs["pipe"] / "outputs" / "pipeline_manifest.json").read_text())
+    man = json.loads((runs["pipe"] / "outputs" / "pipeline_manifest.json").read_text(encoding="utf-8"))
     assert man["status"] == "finished" and man["run_tag"] == RUN_TAG and man["mode"] == "fast"
     assert [s["name"] for s in man["stages"]] == ["model"]
     assert man["metrics"]["submission_rows"] == 58_219 and man["metrics"]["rounds"] in (10, 20)

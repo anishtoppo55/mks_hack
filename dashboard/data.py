@@ -250,13 +250,13 @@ def load_run_log(root=None) -> pd.DataFrame:
 
 def load_settings(root=None) -> dict:
     """Settings of the published r5_level run."""
-    return json.loads(_require("r5_settings", root).read_text())
+    return json.loads(_require("r5_settings", root).read_text(encoding="utf-8"))
 
 
 def load_optional_json(name: str, root=None) -> Optional[dict]:
     """Parsed JSON file from FILES, or None when it is missing."""
     p = path(name, root)
-    return json.loads(p.read_text()) if p.exists() else None
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 def load_optional_csv(name: str, root=None) -> Optional[pd.DataFrame]:

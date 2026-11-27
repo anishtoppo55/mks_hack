@@ -23,7 +23,7 @@ Fields:
 - stages_requested (list of str): the stages of this call, in pipeline order.
 - stages (list): one entry per stage that ran, in order:
   name (str), status ("finished" or "failed"), seconds (float), peak_rss_mb (float, the process peak
-  resident memory at the end of the stage; it never decreases, so a stage shows the highest value up to
+  resident memory at the end of the stage, 0.0 if the OS does not report it; it never decreases, so a stage shows the highest value up to
   it), counts (object, the row counts the stage returned), files (list of {path, rows, columns, bytes}
   for every file the stage created or changed under data/processed, reports and outputs; path is
   relative to out_root, rows and columns are null for JSON files).

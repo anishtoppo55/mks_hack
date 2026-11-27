@@ -45,11 +45,11 @@ def _paths(tmp_path, inputs_root=None):
 
 
 def _report(paths):
-    return json.loads(paths.data_quality_json.read_text())
+    return json.loads(paths.data_quality_json.read_text(encoding="utf-8"))
 
 
 def _manifest(paths):
-    return json.loads(paths.manifest_json.read_text())
+    return json.loads(paths.manifest_json.read_text(encoding="utf-8"))
 
 
 def test_inputs_root_applies_to_tables_whose_stage_did_not_run(tmp_path, stubs):
@@ -140,7 +140,7 @@ def test_legacy_pipeline_stage_check_is_dropped_by_the_next_run(tmp_path, stubs)
     report = _report(paths)
     report["checks"].append({"stage": "pipeline", "name": "pipeline: stage eda finished", "passed": False,
                              "observed": "RuntimeError: old", "expected": "finished", "detail": ""})
-    paths.data_quality_json.write_text(json.dumps(report))
+    paths.data_quality_json.write_text(json.dumps(report), encoding="utf-8")
     cli.run_pipeline(paths, ["eda"])
     assert _report(paths)["status"] == "pass"
 

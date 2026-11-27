@@ -237,11 +237,11 @@ def test_loaders_use_root_and_tolerate_optional(monkeypatch, tmp_path):
     with pytest.raises(FileNotFoundError, match="CELERIS_DASHBOARD_ROOT"):
         d.load_run_log()
     (tmp_path / "outputs").mkdir()
-    (tmp_path / "outputs" / "pipeline_manifest.json").write_text(json.dumps({"stages": ["clean"]}))
+    (tmp_path / "outputs" / "pipeline_manifest.json").write_text(json.dumps({"stages": ["clean"]}), encoding="utf-8")
     assert d.load_optional_json("pipeline_manifest") == {"stages": ["clean"]}
-    (tmp_path / "outputs" / "submission.csv").write_text("Date,SKU_ID,Region,Units_Sold_Forecast\n2026-11,A,Europe,7\n")
+    (tmp_path / "outputs" / "submission.csv").write_text("Date,SKU_ID,Region,Units_Sold_Forecast\n2026-11,A,Europe,7\n", encoding="utf-8")
     (tmp_path / "outputs" / "forecast_quantiles.csv").write_text(
-        "Date,SKU_ID,Region,Product_Family,Customer_Name,Sales_Channel,P10,P50,P90\n2026-11,A,Europe,F,C,Export,3,8,12\n")
+        "Date,SKU_ID,Region,Product_Family,Customer_Name,Sales_Channel,P10,P50,P90\n2026-11,A,Europe,F,C,Export,3,8,12\n", encoding="utf-8")
     f = d.load_forecast()
     assert f["Date"].iloc[0] == pd.Timestamp("2026-11-01")
     assert f.attrs["submission_mismatch"] == 1

@@ -371,7 +371,7 @@ class ModelRun:
                             FINAL_ROUNDS=self.FINAL_ROUNDS, COLD_BASE=self.COLD_BASE, ORION_FACTOR=self.ORION_FACTOR,
                             PRED_TAPER_FACTOR=self.PRED_TAPER_FACTOR, QUANTILE_LEVELS=self.QUANTILE_LEVELS,
                             QUANTILE_BINS=self.QUANTILE_BINS, QUANTILE_FIT=self.QUANTILE_FIT, RUN_TAG=self.RUN_TAG, PUBLISH=self.PUBLISH)
-        with open(self.RUN_DIR / "settings.json", "w") as fh:
+        with open(self.RUN_DIR / "settings.json", "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"run_id": self.RUN_ID, "status": "started", "started": time.strftime("%Y-%m-%d %H:%M:%S"),
                        "options": self.OPTIONS}, fh, indent=2, default=to_json)
         log(f"run {self.RUN_ID}: ROUND_GRID {self.ROUND_GRID}, files go to {self.RUN_DIR}")
@@ -754,9 +754,9 @@ class ModelRun:
                     recs.append(t)
         bm = pd.concat(recs, ignore_index=True)
         bm["group"] = bm["group"].astype(str)
-        bm.to_csv(self.RUN_DIR / "backtest_metrics.csv", index=False)
-        pd.DataFrame(self.EXPERIMENTS).to_csv(self.RUN_DIR / "experiments.csv", index=False)
-        pd.DataFrame(self.FIT_LOG).to_csv(self.RUN_DIR / "gbm_fits.csv", index=False)
+        bm.to_csv(self.RUN_DIR / "backtest_metrics.csv", index=False, lineterminator="\n")
+        pd.DataFrame(self.EXPERIMENTS).to_csv(self.RUN_DIR / "experiments.csv", index=False, lineterminator="\n")
+        pd.DataFrame(self.FIT_LOG).to_csv(self.RUN_DIR / "gbm_fits.csv", index=False, lineterminator="\n")
         keep = KEYS + ["fold", "y", "Product_Family", "Powertrain_Application", "Customer_Name", "SB_Class_24", "h_bucket", "dormant",
                        "was_negative"] + MODELS
         bp = bt[keep].copy()
@@ -1083,7 +1083,7 @@ class ModelRun:
         self.check("quantiles: zero-rule rows are 0, 0, 0", bool((fc.loc[zero_rows, QCOLS] == 0).all().all()), int(zero_rows.sum()))
         qout = fc[["Date", "SKU_ID", "Region", "Product_Family", "Customer_Name", "Sales_Channel"] + QCOLS].copy()
         qout["Date"] = qout["Date"].dt.strftime("%Y-%m")
-        qout.to_csv(self.QUANTILES_PATH, index=False)
+        qout.to_csv(self.QUANTILES_PATH, index=False, lineterminator="\n")
         log(f"quantiles written: totals {', '.join(f'{c} {qout[c].sum():,}' for c in QCOLS)}")
 
     # -- hierarchy (file checks) -----------------------------------------------------
@@ -1114,7 +1114,7 @@ class ModelRun:
         sub = build_submission(test_keys, self.fc, self.te["after_eol"].to_numpy(), sample.columns, self.checks)
         self.check("submission: Date is YYYY-MM in sample and submission",
                    bool(sample["Date"].str.fullmatch(r"\d{4}-\d{2}").all() and sub["Date"].str.fullmatch(r"\d{4}-\d{2}").all()))
-        sub.to_csv(self.SUBMISSION_PATH, index=False)
+        sub.to_csv(self.SUBMISSION_PATH, index=False, lineterminator="\n")
         chk = pd.read_csv(self.SUBMISSION_PATH)
         qchk = pd.read_csv(self.QUANTILES_PATH)
         problems = validate_submission(chk, test_keys, sample)
@@ -1128,7 +1128,7 @@ class ModelRun:
     # -- save_run ------------------------------------------------------------------------
     def save_run(self):
         bt, fc, QCOLS, GBM_CONFIG = self.bt, self.fc, self.QCOLS, self.GBM_CONFIG
-        pd.DataFrame(self.FIT_LOG).to_csv(self.RUN_DIR / "gbm_fits.csv", index=False)
+        pd.DataFrame(self.FIT_LOG).to_csv(self.RUN_DIR / "gbm_fits.csv", index=False, lineterminator="\n")
         wt, bs = fold_table(bt, ["f_final_round", "f_snaive"]), fold_table(bt, ["f_final_round"], "bias")
         QCAL = self.QCAL
         self.RUN_METRICS = RUN_METRICS = {
@@ -1145,7 +1145,7 @@ class ModelRun:
                   "cold_base": self.COLD_BASE_USED, "orion_factor": self.ORION_FACTOR_USED, "taper_factor": self.TAPER_USED,
                   "quantile_widening": self.QWIDEN, "final_fit": self.FINAL_FIT}
         finished = time.strftime("%Y-%m-%d %H:%M:%S")
-        with open(self.RUN_DIR / "settings.json", "w") as fh:
+        with open(self.RUN_DIR / "settings.json", "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"run_id": self.RUN_ID, "status": "finished", "finished": finished, "published": self.PUBLISH,
                        "options": self.OPTIONS, "chosen": CHOSEN, "metrics": RUN_METRICS}, fh, indent=2, default=to_json)
         log_row = {"run_id": self.RUN_ID, "finished": finished, "RUN_EXPERIMENTS": self.RUN_EXPERIMENTS,
@@ -1158,7 +1158,7 @@ class ModelRun:
         old_log = pd.read_csv(self.RUN_LOG) if os.path.exists(self.RUN_LOG) else None
         run_log = pd.DataFrame([log_row]) if old_log is None else \
             pd.concat([old_log[old_log["run_id"].astype(str) != self.RUN_ID], pd.DataFrame([log_row])], ignore_index=True)
-        run_log.to_csv(self.RUN_LOG, index=False)
+        run_log.to_csv(self.RUN_LOG, index=False, lineterminator="\n")
         missing = [n for n in self.PUBLISH_TO if not os.path.exists(self.RUN_DIR / n)]
         self.check("run folder holds the six output files", not missing, missing, [])
         if self.PUBLISH:

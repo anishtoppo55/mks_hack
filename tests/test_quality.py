@@ -76,7 +76,7 @@ def test_generic_check_catches_negative_demand(mini_root):
 
 def test_json_round_trip_and_checks_csv(mini_root):
     report = quality.run(mini_root, stage_checks())
-    text = mini_root.data_quality_json.read_text()
+    text = mini_root.data_quality_json.read_text(encoding="utf-8")
     assert "NaN" not in text
     back = json.loads(text)
     assert back == json.loads(json.dumps(report, sort_keys=True))

@@ -61,7 +61,7 @@ def test_default_config_is_r5_level():
     assert list(opts) == model.OPTION_KEYS
     settings = ROOT / "outputs" / "runs" / "r5_level" / "settings.json"
     if settings.exists():
-        st = json.loads(settings.read_text())
+        st = json.loads(settings.read_text(encoding="utf-8"))
         assert opts == st["options"]
         params = {**cfg["lgb_base_params"], **cfg["objectives"]["tweedie"], **opts["EXTRA_PARAMS"]}
         assert params == st["chosen"]["lgb_params"]
@@ -272,12 +272,12 @@ def test_manifest_records_stages_files_and_metrics(tmp_path):
     (run_dir / "settings.json").write_text(json.dumps({
         "metrics": {"WAPE_backtest": 0.29, "WAPE_holdout": 0.28, "bias_backtest": -0.06, "bias_holdout": 0.05,
                     "units_P10": 1, "units_P50": 2, "units_P90": 3},
-        "chosen": {"rounds": 800, "final_rounds": 800, "features": ["x", "y"]}, "finished": "2026-11-26 10:00:00"}))
+        "chosen": {"rounds": 800, "final_rounds": 800, "features": ["x", "y"]}, "finished": "2026-11-26 10:00:00"}), encoding="utf-8")
     pd.DataFrame({"Date": ["2026-11"] * 4, "Units_Sold_Forecast": [1, 2, 3, 4]}).to_csv(paths.outputs / "submission.csv", index=False)
     quality.io.write_json({"status": "pass"}, paths.data_quality_json)
     rec.end_stage("model", {"run_id": "tag1", "test_rows": 4}, 200.0)
     man = rec.write()
-    back = json.loads(paths.manifest_json.read_text())
+    back = json.loads(paths.manifest_json.read_text(encoding="utf-8"))
     assert back == man
     for key in ["schema_version", "status", "mode", "run_tag", "started", "finished", "git_commit", "git_dirty", "versions",
                 "stages", "metrics", "metrics_mode", "metrics_finished", "pointers"]:
@@ -319,10 +319,10 @@ def test_git_dirty_ignores_untracked_files(tmp_path):
         pytest.skip("git not available")
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     subprocess.run(git + ["init", "-q"], cwd=tmp_path, check=True)
-    (tmp_path / "code.py").write_text("x = 1\n")
+    (tmp_path / "code.py").write_text("x = 1\n", encoding="utf-8")
     subprocess.run(git + ["add", "code.py"], cwd=tmp_path, check=True)
     subprocess.run(git + ["commit", "-q", "-m", "init"], cwd=tmp_path, check=True)
-    (tmp_path / "notes.txt").write_text("untracked\n")
+    (tmp_path / "notes.txt").write_text("untracked\n", encoding="utf-8")
     assert manifest.git_dirty(tmp_path) is False
-    (tmp_path / "code.py").write_text("x = 2\n")
+    (tmp_path / "code.py").write_text("x = 2\n", encoding="utf-8")
     assert manifest.git_dirty(tmp_path) is True

@@ -47,7 +47,7 @@ def test_relative_paths_are_resolved(tmp_path, monkeypatch):
 
 def test_no_module_uses_relative_parent_paths():
     for f in (ROOT / "celeris_forecast").glob("*.py"):
-        assert "../" not in f.read_text(), f.name
+        assert "../" not in f.read_text(encoding="utf-8"), f.name
 
 
 @pytest.mark.parametrize("stages, start, end, expected", [
@@ -83,6 +83,8 @@ def test_parser_rejects_bad_mode():
         cli.build_parser().parse_args(["run", "--mode", "slow"])
 
 
-def test_main_reports_unknown_stage(capsys):
-    assert cli.main(["run", "--stages", "nope", "--out-root", "/tmp/never_used_celeris"]) == 2
+def test_main_reports_unknown_stage(capsys, tmp_path):
+    out = tmp_path / "never_used_celeris"
+    assert cli.main(["run", "--stages", "nope", "--out-root", str(out)]) == 2
     assert "unknown stage" in capsys.readouterr().err
+    assert not out.exists()

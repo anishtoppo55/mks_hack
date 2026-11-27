@@ -6,7 +6,7 @@ table with the files under data/processed, reports/cleaning, reports/eda and rep
 Big parquet tables are compared one column at a time, so two full copies of features_train are
 never held in memory.
 
-Run with: .venv/bin/python -m pytest -q -m slow tests/test_parity_stages.py
+Run with: python -m pytest -q -m slow tests/test_parity_stages.py
 """
 import json
 import os
@@ -108,7 +108,7 @@ def test_table_matches_notebook_output(pipeline_out, rel):
 def test_data_quality_report(pipeline_out):
     path = pipeline_out / "reports" / "data_quality.json"
     assert path.exists()
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     assert report["status"] == "pass", [c for c in report["checks"] if not c["passed"]]
     assert len(report["issues"]) == 35
     for key in ["raw_inputs", "anomalies", "outputs", "checks"]:

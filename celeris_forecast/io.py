@@ -1,4 +1,8 @@
-"""Small read and write helpers. Every writer creates the parent folder first."""
+"""Small read and write helpers. Every writer creates the parent folder first.
+
+Text files are written as UTF-8 with LF line endings on every OS, so outputs and their md5s are the
+same on Windows, macOS and Linux.
+"""
 import json
 from pathlib import Path
 
@@ -21,7 +25,7 @@ def write_parquet(df: pd.DataFrame, path) -> Path:
 def write_csv(df: pd.DataFrame, path) -> Path:
     path = Path(path)
     ensure_dir(path.parent)
-    df.to_csv(path, index=False)
+    df.to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
     return path
 
 
@@ -29,7 +33,7 @@ def write_json(obj, path) -> Path:
     path = Path(path)
     ensure_dir(path.parent)
     text = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False, ensure_ascii=False)
-    path.write_text(text + "\n", encoding="utf-8")
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
     return path
 
 

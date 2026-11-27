@@ -229,16 +229,19 @@ def test_data_health_quality_report(tmp_path, monkeypatch):
         at.switch_page("views/data_health.py").run()
         assert any("make quality" in i.value for i in at.info)
     # a data root with a data_quality.json: links to the real folders plus a small report
-    for top in ("data", "outputs"):
-        (tmp_path / top).symlink_to(d.ROOT / top)
-    (tmp_path / "reports").mkdir()
-    for sub in (d.ROOT / "reports").iterdir():
-        if sub.is_dir():
-            (tmp_path / "reports" / sub.name).symlink_to(sub)
+    try:
+        for top in ("data", "outputs"):
+            (tmp_path / top).symlink_to(d.ROOT / top, target_is_directory=True)
+        (tmp_path / "reports").mkdir()
+        for sub in (d.ROOT / "reports").iterdir():
+            if sub.is_dir():
+                (tmp_path / "reports" / sub.name).symlink_to(sub, target_is_directory=True)
+    except OSError as exc:  # Windows without admin rights or Developer Mode
+        pytest.skip(f"symlinks not permitted: {exc}")
     report = {"status": "fail", "generated_at": "2026-11-26T10:00:00", "counts": {"checks": 2, "failed": 1},
               "checks": [{"stage": "clean", "name": "a", "passed": True},
                          {"stage": "quality", "name": "b check", "passed": False}]}
-    (tmp_path / "reports" / "data_quality.json").write_text(json.dumps(report))
+    (tmp_path / "reports" / "data_quality.json").write_text(json.dumps(report), encoding="utf-8")
     monkeypatch.setenv(d.ENV_ROOT, str(tmp_path))
     at = _app()
     at.switch_page("views/data_health.py").run()
