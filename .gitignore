@@ -6,3 +6,14 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Local .git backup taken before the history rewrite
+/.git-backup-*/
+
+# Scratch clone for deploy checks
+/_fresh_clone_check/
+
+# Regenerable large outputs (rebuilt by `make pipeline`)
+data/processed/features_train.parquet
+data/processed/features_pc_uplift.parquet
+outputs/runs/*/backtest_predictions.parquet

@@ -1,0 +1,6 @@
+# Dashboard-only dependencies. Streamlit Community Cloud reads this file first because it sits next to the entrypoint dashboard/app.py.
+streamlit==1.65.0
+plotly==7.2.0
+pandas==2.3.3
+pyarrow==25.0.1
+numpy==2.2.6

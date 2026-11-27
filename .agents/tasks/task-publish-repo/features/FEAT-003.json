@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Make the repo deployable on Streamlit Community Cloud and prove it from a fresh clone: add dashboard/requirements.txt, generate and commit the data-quality report, add README deploy and regeneration instructions, commit, then clone the local repo into a scratch folder and run the dashboard with a venv built only from dashboard/requirements.txt. Depends on FEAT-002.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create dashboard/requirements.txt with only the dashboard's direct packages, pinned to the versions in the root requirements.txt: streamlit==1.65.0, plotly==7.2.0, pandas==2.3.3, pyarrow==25.0.1, numpy==2.2.6, with a one-line comment that Streamlit Community Cloud reads this file first because it sits next to the entrypoint dashboard/app.py. Confirm by grepping dashboard/ that no other third-party import is used.",
     "Run `make quality` so reports/data_quality.json and reports/data_quality_checks.csv are written. Confirm it did not change outputs/submission.csv (md5 5f03b9b3050d859ce78e06c6ed6dbbd4) or any other tracked file (`git status --short` shows only the two new report files plus .gitignore and the new files from this feature). Record the overall status from data_quality.json in findings. Check what `quality` writes regarding outputs/pipeline_manifest.json (celeris_forecast/cli.py, celeris_forecast/manifest.py); do not run the full pipeline. If no manifest is produced, leave it absent (it is optional in dashboard/data.py) and record that the dashboard shows a note for it.",

@@ -11,6 +11,13 @@ shows the history, the forecast and the backtest.
 This file explains how to set up and launch the project. [Project_report.md](Project_report.md) explains the data
 cleaning, analysis, feature engineering, modelling and the pipeline.
 
+## Live demo
+
+Live app: <add the Streamlit Community Cloud URL here>
+
+The hosted app runs `dashboard/app.py` on the files committed in this repository (see
+[Deploying on Streamlit Community Cloud](#deploying-on-streamlit-community-cloud)).
+
 ## Requirements
 
 - Python 3.10 (the pinned package versions are in `requirements.txt`). `make setup` uses `python3.10` and falls back
@@ -25,7 +32,7 @@ Run every command from the workspace root.
 ```bash
 make setup        # 1. create .venv/ and install requirements.txt
 make test         # 2. fast tests, 152 tests in about 45 seconds
-make quality      # 3. write reports/data_quality.json (the dashboard's Data health page reads it)
+make quality      # 3. rebuild reports/data_quality.json (the dashboard's Data health page reads it)
 make dashboard    # 4. start the dashboard, then open http://localhost:8501
 ```
 
@@ -39,6 +46,23 @@ To rebuild every table, report and the submission from the raw CSVs:
 make pipeline       # all four stages into the workspace, about 18 minutes for the model stage; overwrites the files
 make pipeline-fast  # all four stages with a fast model into /tmp/celeris_fast, about 1.5 minutes (a code check only)
 ```
+
+### Files not in the repository
+
+Three kinds of large, regenerable files are listed in `.gitignore` and are not committed:
+
+- `data/processed/features_train.parquet` (about 50 MB) and `data/processed/features_pc_uplift.parquet`: written by
+  the `features` stage.
+- `outputs/runs/<run_id>/backtest_predictions.parquet`: written by the `model` stage. The copy the dashboard reads,
+  `data/processed/backtest_predictions.parquet`, is committed.
+
+The dashboard, `make test` and `make quality` do not need them. To rebuild them after a fresh clone, run
+`make pipeline` (about 20 minutes; it rewrites the files in `data/processed`, `reports` and `outputs`), or only the
+feature tables with `make pipeline ARGS="--stages features --inputs-root ."` (under a minute; it rewrites the
+feature tables and `reports/features`, refreshes `reports/data_quality.json` and writes `outputs/pipeline_manifest.json`).
+`make test-slow` needs the feature tables: the parity tests are skipped with a reason
+while they are missing. The model-stage command in
+[Reproducing the r5_level submission](#reproducing-the-r5_level-submission) also needs them.
 
 ## Setup in detail
 
@@ -72,8 +96,8 @@ This runs the four stages in order and overwrites the files in `data/processed`,
    from `ROUND_GRID`, the final fit at origin 2026-10, the business rules, the P10 / P50 / P90 bands and the submission.
 
 The data-quality report (`reports/data_quality.json`) is written after `clean` and refreshed at the end; the manifest
-(`outputs/pipeline_manifest.json`) is written at the end of every run. Neither file is in the workspace until
-`make quality` or a pipeline run creates it. If a stage stops with any error, the report gets a failed check
+(`outputs/pipeline_manifest.json`) is written at the end of every run. The repository holds a data-quality report
+built by `make quality`; the manifest is not in the repository until a pipeline run creates it. If a stage stops with any error, the report gets a failed check
 `pipeline: stage <name> finished` under that stage (status `fail`) and the manifest gets status `failed`. The check
 stays, also through runs of other stages, until that stage runs again and finishes. Each stage prints its runtime,
 peak memory and row counts.
@@ -198,6 +222,25 @@ way.
 The first page load reads the files in about 2 seconds; after that the frames are cached and pages switch in under
 1 second. The app process uses about 0.5 GB of memory.
 
+### Deploying on Streamlit Community Cloud
+
+The app runs on [Streamlit Community Cloud](https://share.streamlit.io) straight from this repository:
+
+1. Push the repository to GitHub (branch `main`).
+2. Open [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+3. Click `New app` (or `Create app`, then deploy from a GitHub repository).
+4. Choose the repository and the branch `main`, and set the main file path to `dashboard/app.py`.
+5. Under `Advanced settings`, choose Python 3.10.
+6. Click `Deploy`.
+
+Community Cloud installs `dashboard/requirements.txt` (streamlit, plotly, pandas, pyarrow and numpy, pinned to the
+versions in `requirements.txt`), because it looks for a requirements file next to the main file first. The app
+resolves its data root to the repository root (the parent of `dashboard/`) and reads the committed files under
+`data/processed`, `reports` and `outputs`; no pipeline run and no secrets are needed. `outputs/pipeline_manifest.json`
+is not committed; the app treats it as optional and no page needs it. The hosted app has no login and anyone with the link can
+download the filtered data from the Data download view; the raw data in `student_data/` is public in the repository
+anyway. After a push to `main`, Community Cloud redeploys the app.
+
 ## Tests
 
 ```bash
@@ -238,13 +281,13 @@ the other, and checks that the submission and quantile files are byte-identical 
 | `student_data/` | Raw competition CSVs (read-only): train, sku_master, inventory_stockouts, macro_indicators, events_calendar, test, sample_submission |
 | `notebooks/` | `audit.ipynb`, `02_cleaning`, `03_eda`, `04_features`, `05_modeling`: the documented analysis |
 | `celeris_forecast/` | The pipeline package: `clean.py`, `eda.py`, `features.py`, `model.py`, `quality.py`, `manifest.py`, `cli.py`, `configs/r5_level.json` |
-| `dashboard/` | Streamlit dashboard: `app.py` (entry point), `data.py` (loaders and filters), `context.py` (cached loaders, sidebar), `charts.py`, `views/` (one module per view) |
+| `dashboard/` | Streamlit dashboard: `app.py` (entry point), `requirements.txt` (dashboard-only packages for Streamlit Community Cloud), `data.py` (loaders and filters), `context.py` (cached loaders, sidebar), `charts.py`, `views/` (one module per view) |
 | `tests/` | Fast unit tests and slow parity tests (pytest) |
-| `data/processed/` | Cleaned tables, feature tables and backtest predictions |
-| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` after `make quality` or a pipeline run |
-| `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `runs/<run_id>/` and `runs/run_log.csv`; `pipeline_manifest.json` after a pipeline run |
+| `data/processed/` | Cleaned tables, feature tables and backtest predictions (`features_train.parquet` and `features_pc_uplift.parquet` are not committed, see [Files not in the repository](#files-not-in-the-repository)) |
+| `reports/` | CSV tables per step (`audit`, `cleaning`, `eda`, `features`, `modeling`); `data_quality.json` and `data_quality_checks.csv` (committed, rebuilt by `make quality` or a pipeline run) |
+| `outputs/` | `submission.csv`, `forecast_quantiles.csv`, `runs/<run_id>/` (without `backtest_predictions.parquet` in the repository) and `runs/run_log.csv`; `pipeline_manifest.json` after a pipeline run |
 | `.agents/tasks/` | One folder per work step (`task-*`): plans, findings, reviews, and for the notebooks the builder scripts `build_*.py` that generate them from code cells (the source the package was ported from) |
-| git branch `r6-origins` | The `r6_origins` experiment (monthly origins), not adopted; its run folder `outputs/runs/r6_origins/` is on that branch, its line in `outputs/runs/run_log.csv` is on `main` |
+| git branch `r6-origins` (local only, not pushed) | The `r6_origins` experiment (monthly origins), not adopted; its run folder `outputs/runs/r6_origins/` is on that branch, its line in `outputs/runs/run_log.csv` is on `main` |
 
 ## Outputs
 

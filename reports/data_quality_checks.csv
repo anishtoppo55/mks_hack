@@ -1,0 +1,16 @@
+stage,name,passed,observed,expected,detail
+quality,clean_monthly: Date-SKU-Region keys unique,True,0,0,
+quality,clean_monthly: no negative Units_Demand,True,0,0,
+quality,clean_monthly: Date range 2019-01 to 2026-10,True,"""2019-01 to 2026-10""","""2019-01 to 2026-10""",
+quality,features_test: covers every test.csv key,True,0,0,"58219 test rows, 58219 feature rows"
+quality,"submission: 58,219 rows",True,58219,58219,
+quality,"submission: columns Date, SKU_ID, Region, Units_Sold_Forecast",True,"[""Date"", ""SKU_ID"", ""Region"", ""Units_Sold_Forecast""]","[""Date"", ""SKU_ID"", ""Region"", ""Units_Sold_Forecast""]",
+quality,submission: keys in test.csv order,True,true,true,
+quality,submission: no missing values,True,0,0,
+quality,submission: Units_Sold_Forecast are integers,True,"""int64""","""int64""",
+quality,submission: no negative forecast,True,0,0,
+quality,submission: columns and keys match sample_submission.csv,True,[],[],
+quality,"forecast_quantiles: P10, P50, P90 columns, one row per submission row",True,"[58219, [""Date"", ""SKU_ID"", ""Region"", ""Product_Family"", ""Customer_Name"", ""Sales_Channel"", ""P10"", ""P50"", ""P90""]]",null,
+quality,forecast_quantiles: 0 <= P10 <= P50 <= P90,True,0,0,
+quality,forecast_quantiles: same keys as the submission and P50 = Units_Sold_Forecast,True,true,true,
+quality,backtest_predictions.parquet present,True,"""backtest_predictions.parquet""","""data/processed/backtest_predictions.parquet""",

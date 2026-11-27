@@ -1,0 +1,752 @@
+{
+  "anomalies": {
+    "by_category": {
+      "Data error": 45080,
+      "Master data error": 18,
+      "Real event": 23314,
+      "Unknown": 2542
+    },
+    "by_file": {
+      "events": 21,
+      "macro": 20,
+      "sku_master": 18,
+      "stockouts": 13488,
+      "train": 57407
+    },
+    "by_issue": {
+      "1": 3682,
+      "10": 1228,
+      "11": 982,
+      "12": 4144,
+      "13": 44,
+      "14": 75,
+      "15": 293,
+      "16": 614,
+      "17": 770,
+      "18": 609,
+      "19": 996,
+      "2": 9967,
+      "20": 590,
+      "21": 380,
+      "22": 982,
+      "23": 946,
+      "24": 14153,
+      "25": 1,
+      "26": 8777,
+      "27": 4645,
+      "28": 66,
+      "29": 1,
+      "3": 30,
+      "30": 17,
+      "31": 2,
+      "32": 1,
+      "33": 12,
+      "34": 5,
+      "35": 21,
+      "4": 246,
+      "5": 3683,
+      "6": 6117,
+      "7": 737,
+      "8": 3683,
+      "9": 2455
+    },
+    "total_rows": 70954
+  },
+  "checks": [
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "clean_monthly: Date-SKU-Region keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "clean_monthly: no negative Units_Demand",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": "2019-01 to 2026-10",
+      "name": "clean_monthly: Date range 2019-01 to 2026-10",
+      "observed": "2019-01 to 2026-10",
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "58219 test rows, 58219 feature rows",
+      "expected": 0,
+      "name": "features_test: covers every test.csv key",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": 58219,
+      "name": "submission: 58,219 rows",
+      "observed": 58219,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "Date",
+        "SKU_ID",
+        "Region",
+        "Units_Sold_Forecast"
+      ],
+      "name": "submission: columns Date, SKU_ID, Region, Units_Sold_Forecast",
+      "observed": [
+        "Date",
+        "SKU_ID",
+        "Region",
+        "Units_Sold_Forecast"
+      ],
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": true,
+      "name": "submission: keys in test.csv order",
+      "observed": true,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "submission: no missing values",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": "int64",
+      "name": "submission: Units_Sold_Forecast are integers",
+      "observed": "int64",
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "submission: no negative forecast",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": [],
+      "name": "submission: columns and keys match sample_submission.csv",
+      "observed": [],
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "forecast_quantiles: P10, P50, P90 columns, one row per submission row",
+      "observed": [
+        58219,
+        [
+          "Date",
+          "SKU_ID",
+          "Region",
+          "Product_Family",
+          "Customer_Name",
+          "Sales_Channel",
+          "P10",
+          "P50",
+          "P90"
+        ]
+      ],
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "forecast_quantiles: 0 <= P10 <= P50 <= P90",
+      "observed": 0,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": true,
+      "name": "forecast_quantiles: same keys as the submission and P50 = Units_Sold_Forecast",
+      "observed": true,
+      "passed": true,
+      "stage": "quality"
+    },
+    {
+      "detail": "",
+      "expected": "data/processed/backtest_predictions.parquet",
+      "name": "backtest_predictions.parquet present",
+      "observed": "backtest_predictions.parquet",
+      "passed": true,
+      "stage": "quality"
+    }
+  ],
+  "counts": {
+    "checks": 15,
+    "checks_by_stage": {
+      "quality": {
+        "checks": 15,
+        "failed": 0
+      }
+    },
+    "failed": 0,
+    "passed": 15
+  },
+  "generated_at": "2026-11-27T09:51:25+00:00",
+  "issues": [
+    {
+      "Action": "Dropped exact copy; Dropped older load (units and revenue differ, later load kept); Dropped older load (only Load_Timestamp differs)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Duplicate Record_ID (double loads)",
+      "Issue_ID": 1,
+      "Rows_Before": 3682,
+      "Rows_Changed_Or_Flagged": 3682
+    },
+    {
+      "Action": "Parsed YYYY/MM to month start; Parsed Mon YYYY to month start; Parsed YYYY-MM-DD to month start",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Date in a non-standard format",
+      "Issue_ID": 2,
+      "Rows_Before": 9967,
+      "Rows_Changed_Or_Flagged": 9967
+    },
+    {
+      "Action": "Year 2062 read as 2026 (Year column and load date say 2026)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Date year 2062 instead of 2026",
+      "Issue_ID": 3,
+      "Rows_Before": 30,
+      "Rows_Changed_Or_Flagged": 30
+    },
+    {
+      "Action": "Rebuilt from Date",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Month column one month ahead of Date",
+      "Issue_ID": 4,
+      "Rows_Before": 246,
+      "Rows_Changed_Or_Flagged": 246
+    },
+    {
+      "Action": "Canonicalised to AAA-NNN",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "SKU_ID variant spelling",
+      "Issue_ID": 5,
+      "Rows_Before": 3741,
+      "Rows_Changed_Or_Flagged": 3683
+    },
+    {
+      "Action": "Mapped alias or case variant to clean region",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Region alias or case variant",
+      "Issue_ID": 6,
+      "Rows_Before": 6199,
+      "Rows_Changed_Or_Flagged": 6117
+    },
+    {
+      "Action": "unique gap match; fallback: SKU + customer modal region (no gap match); Dropped: fallback region lands on a key that already has a row (fallback: SKU + customer modal region (no gap match); key already has a row, dropped)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Region missing",
+      "Issue_ID": 7,
+      "Rows_Before": 745,
+      "Rows_Changed_Or_Flagged": 737
+    },
+    {
+      "Action": "Mapped variant to clean channel",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Sales_Channel variant spelling",
+      "Issue_ID": 8,
+      "Rows_Before": 3745,
+      "Rows_Changed_Or_Flagged": 3683
+    },
+    {
+      "Action": "Mapped variant to clean customer (exact after normalising); Mapped variant to clean customer (fuzzy match)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Customer_Name variant spelling",
+      "Issue_ID": 9,
+      "Rows_Before": 2490,
+      "Rows_Changed_Or_Flagged": 2455
+    },
+    {
+      "Action": "Filled from sku_master",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Product_Family or Business_Unit missing or different from master",
+      "Issue_ID": 10,
+      "Rows_Before": 1252,
+      "Rows_Changed_Or_Flagged": 1228
+    },
+    {
+      "Action": "Filled from sku_master",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "SKU_Description missing or different from master",
+      "Issue_ID": 11,
+      "Rows_Before": 996,
+      "Rows_Changed_Or_Flagged": 982
+    },
+    {
+      "Action": "Rebuilt as revenue / price; Left missing; price 0 and revenue 0 look like a zero order; Flagged Is_ERP_Migration (EV-033)",
+      "Category": "Unknown",
+      "File": "train",
+      "Issue": "Units_Sold missing or '-'",
+      "Issue_ID": 12,
+      "Rows_Before": 3580,
+      "Rows_Changed_Or_Flagged": 4144
+    },
+    {
+      "Action": "Removed thousands separator (scale checked later)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Units_Sold with thousands separator",
+      "Issue_ID": 13,
+      "Rows_Before": 44,
+      "Rows_Changed_Or_Flagged": 44
+    },
+    {
+      "Action": "Divided by 100 (revenue / (units x price) was 1/100)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Units_Sold x100",
+      "Issue_ID": 14,
+      "Rows_Before": 75,
+      "Rows_Changed_Or_Flagged": 75
+    },
+    {
+      "Action": "Divided by 10 (revenue / (units x price) was 1/10)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Units_Sold x10",
+      "Issue_ID": 15,
+      "Rows_Before": 294,
+      "Rows_Changed_Or_Flagged": 293
+    },
+    {
+      "Action": "Divided by 100 (price in cents)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Unit price x100 (cents)",
+      "Issue_ID": 16,
+      "Rows_Before": 614,
+      "Rows_Changed_Or_Flagged": 614
+    },
+    {
+      "Action": "Divided by 10 (price and revenue both x10)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Unit price and revenue x10 (India)",
+      "Issue_ID": 17,
+      "Rows_Before": 385,
+      "Rows_Changed_Or_Flagged": 770
+    },
+    {
+      "Action": "Recomputed as units x price (was x10); Recomputed as units x price (did not reconcile)",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Revenue does not match units x price",
+      "Issue_ID": 18,
+      "Rows_Before": 425,
+      "Rows_Changed_Or_Flagged": 609
+    },
+    {
+      "Action": "Recomputed as units x USD price; Replaced EUR price with USD list price",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Europe price 10 to 20% low in 2022-Q1 (EUR stored as USD)",
+      "Issue_ID": 19,
+      "Rows_Before": 498,
+      "Rows_Changed_Or_Flagged": 996
+    },
+    {
+      "Action": "Filled with SKU-year list price; Recomputed as units x list price",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Price 0 with units > 0",
+      "Issue_ID": 20,
+      "Rows_Before": 295,
+      "Rows_Changed_Or_Flagged": 590
+    },
+    {
+      "Action": "Left missing; units also missing, cannot recompute",
+      "Category": "Unknown",
+      "File": "train",
+      "Issue": "Revenue missing",
+      "Issue_ID": 21,
+      "Rows_Before": 383,
+      "Rows_Changed_Or_Flagged": 380
+    },
+    {
+      "Action": "abs(), flagged Was_Negative; modelling can drop",
+      "Category": "Data error",
+      "File": "train",
+      "Issue": "Negative Units_Sold",
+      "Issue_ID": 22,
+      "Rows_Before": 497,
+      "Rows_Changed_Or_Flagged": 982
+    },
+    {
+      "Action": "Added grid row, units left missing (inside the series span); Added grid row, units left missing (after the last observed month, before 2026-10 or EOL)",
+      "Category": "Unknown",
+      "File": "train",
+      "Issue": "Missing month inside a series",
+      "Issue_ID": 23,
+      "Rows_Before": 1678,
+      "Rows_Changed_Or_Flagged": 946
+    },
+    {
+      "Action": "Kept, flagged Is_Surcharge (EV-027 +6%)",
+      "Category": "Real event",
+      "File": "train",
+      "Issue": "Price +6% in 2022-07 to 2022-12 (EV-027 surcharge)",
+      "Issue_ID": 24,
+      "Rows_Before": 13879,
+      "Rows_Changed_Or_Flagged": 14153
+    },
+    {
+      "Action": "Kept, flagged Is_One_Off_Order; cap or exclude in training",
+      "Category": "Real event",
+      "File": "train",
+      "Issue": "One-off large order (THM-044, Latin America, 2021-03)",
+      "Issue_ID": 25,
+      "Rows_Before": 1,
+      "Rows_Changed_Or_Flagged": 1
+    },
+    {
+      "Action": "Units_Demand set to Requested_Units (stockout month); Flagged Possible_Constraint (EV-019, not in stockout file); no value change; Subtracted previous month back-order",
+      "Category": "Real event",
+      "File": "stockouts",
+      "Issue": "Supply-constrained month (stockout)",
+      "Issue_ID": 26,
+      "Rows_Before": 5830,
+      "Rows_Changed_Or_Flagged": 8777
+    },
+    {
+      "Action": "Recomputed as Shipped / (Requested + Carried_In) x 100",
+      "Category": "Data error",
+      "File": "stockouts",
+      "Issue": "Fill_Rate_Pct does not match its formula",
+      "Issue_ID": 27,
+      "Rows_Before": 4645,
+      "Rows_Changed_Or_Flagged": 4645
+    },
+    {
+      "Action": "Created row from stockout file (units = shipped, demand = requested); Filled from stockout Shipped_Units; Recomputed as shipped units x list price",
+      "Category": "Data error",
+      "File": "stockouts",
+      "Issue": "Stockout row without usable train units",
+      "Issue_ID": 28,
+      "Rows_Before": 131,
+      "Rows_Changed_Or_Flagged": 66
+    },
+    {
+      "Action": "Set to the family's business unit (train rows agree)",
+      "Category": "Master data error",
+      "File": "sku_master",
+      "Issue": "PMP-004 Business_Unit wrong in sku_master",
+      "Issue_ID": 29,
+      "Rows_Before": 1,
+      "Rows_Changed_Or_Flagged": 1
+    },
+    {
+      "Action": "Kept, flagged Is_Before_Launch (early launch); Launch_Date moved to first sales month",
+      "Category": "Master data error",
+      "File": "sku_master",
+      "Issue": "BSS-018 sold before its Launch_Date",
+      "Issue_ID": 30,
+      "Rows_Before": 15,
+      "Rows_Changed_Or_Flagged": 17
+    },
+    {
+      "Action": "Duplicate month rows averaged",
+      "Category": "Data error",
+      "File": "macro",
+      "Issue": "Duplicate month 2022-06",
+      "Issue_ID": 31,
+      "Rows_Before": 2,
+      "Rows_Changed_Or_Flagged": 2
+    },
+    {
+      "Action": "Multiplied by 10 (decimal shift)",
+      "Category": "Data error",
+      "File": "macro",
+      "Issue": "PMI 4.79 in 2023-05 (decimal shift)",
+      "Issue_ID": 32,
+      "Rows_Before": 1,
+      "Rows_Changed_Or_Flagged": 1
+    },
+    {
+      "Action": "Multiplied by 100 (fraction to percent)",
+      "Category": "Data error",
+      "File": "macro",
+      "Issue": "Auto_Production_YoY_Pct stored as a fraction in 2019",
+      "Issue_ID": 33,
+      "Rows_Before": 12,
+      "Rows_Changed_Or_Flagged": 12
+    },
+    {
+      "Action": "Linear interpolation in time",
+      "Category": "Data error",
+      "File": "macro",
+      "Issue": "Missing indicator cell",
+      "Issue_ID": 34,
+      "Rows_Before": 5,
+      "Rows_Changed_Or_Flagged": 5
+    },
+    {
+      "Action": "Day-precision date kept; expanded to month shares; Open-ended event set to the end of the forecast window",
+      "Category": "Data error",
+      "File": "events",
+      "Issue": "Event date format (day precision or open-ended)",
+      "Issue_ID": 35,
+      "Rows_Before": 21,
+      "Rows_Changed_Or_Flagged": 21
+    }
+  ],
+  "mode": "full",
+  "outputs": {
+    "anomaly_register.csv": {
+      "columns": 13,
+      "path": "data/processed/anomaly_register.csv",
+      "rows": 70954,
+      "source": "out_root"
+    },
+    "backtest_metrics.csv": {
+      "columns": 9,
+      "path": "reports/modeling/backtest_metrics.csv",
+      "rows": 2494,
+      "source": "out_root"
+    },
+    "backtest_predictions.parquet": {
+      "columns": 24,
+      "path": "data/processed/backtest_predictions.parquet",
+      "rows": 226104,
+      "source": "out_root"
+    },
+    "clean_monthly.parquet": {
+      "columns": 34,
+      "path": "data/processed/clean_monthly.parquet",
+      "rows": 245537,
+      "source": "out_root"
+    },
+    "cleaning_summary.csv": {
+      "columns": 7,
+      "path": "reports/cleaning/cleaning_summary.csv",
+      "rows": 35,
+      "source": "out_root"
+    },
+    "cold_start_base.csv": {
+      "columns": 16,
+      "path": "data/processed/cold_start_base.csv",
+      "rows": 3,
+      "source": "out_root"
+    },
+    "events_clean.parquet": {
+      "columns": 11,
+      "path": "data/processed/events_clean.parquet",
+      "rows": 68,
+      "source": "out_root"
+    },
+    "events_monthly.parquet": {
+      "columns": 9,
+      "path": "data/processed/events_monthly.parquet",
+      "rows": 150,
+      "source": "out_root"
+    },
+    "experiments.csv": {
+      "columns": 9,
+      "path": "reports/modeling/experiments.csv",
+      "rows": 22,
+      "source": "out_root"
+    },
+    "feature_dictionary.csv": {
+      "columns": 6,
+      "path": "reports/features/feature_dictionary.csv",
+      "rows": 100,
+      "source": "out_root"
+    },
+    "features_pc_uplift.parquet": {
+      "columns": 50,
+      "path": "data/processed/features_pc_uplift.parquet",
+      "rows": 155017,
+      "source": "out_root"
+    },
+    "features_test.parquet": {
+      "columns": 95,
+      "path": "data/processed/features_test.parquet",
+      "rows": 58219,
+      "source": "out_root"
+    },
+    "features_train.parquet": {
+      "columns": 100,
+      "path": "data/processed/features_train.parquet",
+      "rows": 1040076,
+      "source": "out_root"
+    },
+    "forecast_quantiles.csv": {
+      "columns": 9,
+      "path": "outputs/forecast_quantiles.csv",
+      "rows": 58219,
+      "source": "out_root"
+    },
+    "gbm_fits.csv": {
+      "columns": 7,
+      "path": "reports/modeling/gbm_fits.csv",
+      "rows": 5,
+      "source": "out_root"
+    },
+    "intermittency_by_series.csv": {
+      "columns": 14,
+      "path": "reports/eda/intermittency_by_series.csv",
+      "rows": 3083,
+      "source": "out_root"
+    },
+    "launch_curves.csv": {
+      "columns": 6,
+      "path": "reports/eda/launch_curves.csv",
+      "rows": 366,
+      "source": "out_root"
+    },
+    "macro_best_lag.csv": {
+      "columns": 16,
+      "path": "reports/eda/macro_best_lag.csv",
+      "rows": 56,
+      "source": "out_root"
+    },
+    "macro_clean.parquet": {
+      "columns": 11,
+      "path": "data/processed/macro_clean.parquet",
+      "rows": 113,
+      "source": "out_root"
+    },
+    "macro_lag_correlations.csv": {
+      "columns": 11,
+      "path": "reports/eda/macro_lag_correlations.csv",
+      "rows": 392,
+      "source": "out_root"
+    },
+    "origin_summary.csv": {
+      "columns": 7,
+      "path": "reports/features/origin_summary.csv",
+      "rows": 23,
+      "source": "out_root"
+    },
+    "powertrain_trend.csv": {
+      "columns": 10,
+      "path": "reports/eda/powertrain_trend.csv",
+      "rows": 171,
+      "source": "out_root"
+    },
+    "run_log.csv": {
+      "columns": 29,
+      "path": "outputs/runs/run_log.csv",
+      "rows": 5,
+      "source": "out_root"
+    },
+    "seasonal_index_family_region.csv": {
+      "columns": 5,
+      "path": "reports/eda/seasonal_index_family_region.csv",
+      "rows": 504,
+      "source": "out_root"
+    },
+    "seasonal_index_region.csv": {
+      "columns": 4,
+      "path": "reports/eda/seasonal_index_region.csv",
+      "rows": 72,
+      "source": "out_root"
+    },
+    "series_profile.parquet": {
+      "columns": 34,
+      "path": "data/processed/series_profile.parquet",
+      "rows": 3093,
+      "source": "out_root"
+    },
+    "sku_master_clean.parquet": {
+      "columns": 10,
+      "path": "data/processed/sku_master_clean.parquet",
+      "rows": 601,
+      "source": "out_root"
+    },
+    "stockouts_clean.parquet": {
+      "columns": 11,
+      "path": "data/processed/stockouts_clean.parquet",
+      "rows": 5830,
+      "source": "out_root"
+    },
+    "submission.csv": {
+      "columns": 4,
+      "path": "outputs/submission.csv",
+      "rows": 58219,
+      "source": "out_root"
+    }
+  },
+  "raw_inputs": [
+    {
+      "columns": 7,
+      "file": "events_calendar.csv",
+      "md5": "88ad035abae6c07d90c87962bb4b0cb2",
+      "rows": 68
+    },
+    {
+      "columns": 11,
+      "file": "inventory_stockouts.csv",
+      "md5": "3f3135756c003657532cbbc990893b7c",
+      "rows": 5830
+    },
+    {
+      "columns": 11,
+      "file": "macro_indicators.csv",
+      "md5": "56f4c214c0ea2a10a101082f7ab97379",
+      "rows": 114
+    },
+    {
+      "columns": 4,
+      "file": "sample_submission.csv",
+      "md5": "d554f02a9db43213fa72e66357bf5485",
+      "rows": 5
+    },
+    {
+      "columns": 10,
+      "file": "sku_master.csv",
+      "md5": "fc873157a6d8ed74293d107a3a8c34d0",
+      "rows": 601
+    },
+    {
+      "columns": 10,
+      "file": "test.csv",
+      "md5": "8f90dfbbfad7322eeb6c02282e3ea6e3",
+      "rows": 58219
+    },
+    {
+      "columns": 15,
+      "file": "train.csv",
+      "md5": "493b37e56f37ab36689aa9f96f5d034d",
+      "rows": 248248
+    }
+  ],
+  "schema_version": 1,
+  "status": "pass"
+}
