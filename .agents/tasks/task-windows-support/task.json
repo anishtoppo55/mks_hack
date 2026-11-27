@@ -1,7 +1,7 @@
 {
   "task_id": "task-windows-support",
   "task_description": "Make the project buildable and runnable on Windows (cmd/PowerShell, no make) as well as Linux/macOS through the npm package manager: package.json scripts (setup, pipeline, pipeline-fast, quality, test, test-slow, test-dashboard, dashboard) backed by a dependency-free Node script scripts/run.mjs, Windows-compatibility fixes in the package and tests (no top-level resource import, LF/UTF-8 writers, UTF-8 reads, no symlink or /tmp assumptions), .gitattributes that keeps CRLF raw data byte-exact, a Windows wheel check of the pins, README npm instructions for all three OSes, Linux verification and commits on main without pushing. Replaces the earlier tasks.py/run.bat/run.ps1 plan.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": [
     "FEAT-001",
     "FEAT-002",
@@ -12,6 +12,6 @@
     "build": "pass",
     "tests": "pass",
     "test_quality": "pass",
-    "summary": "Imports of celeris_forecast and dashboard.app succeed; node scripts/run.mjs --help lists all 8 targets; env -u PYTHONPATH npm test: 172 passed, 36 deselected in 42 s. tests/test_npm_runner.py runs run.mjs via node (dry-run JSON and one real run) and tests/test_portability.py exercises cli.peak_rss_mb and io writers with os.linesep patched; both target the new code. submission.csv md5 unchanged; student_data CSVs remain i/crlf attr/-text."
+    "summary": "Imports of celeris_forecast and dashboard.app succeed; node scripts/run.mjs --help lists all 8 targets; env -u PYTHONPATH npm test: 172 passed, 36 deselected in 42 s. tests/test_npm_runner.py runs run.mjs via node (dry-run JSON and one real run) and tests/test_portability.py exercises cli.peak_rss_mb and io writers with os.linesep patched; both target the new code. submission.csv md5 unchanged; student_data CSVs remain i/crlf attr/-text. After review v1 fixes (ce98b9d): 177 passed, 36 deselected; slow model parity 13 passed. Review v2 APPROVED (2026-11-27-165719-review.md). Open, non-blocking: no actual Windows run yet; README wording on a second '--'; no test guarding notebook to_csv line endings."
   }
 }
