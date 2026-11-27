@@ -1,0 +1,11 @@
+{
+  "task_id": "task-windows-support",
+  "task_description": "Make the project buildable and runnable on Windows (cmd/PowerShell, no make) as well as Linux/macOS through the npm package manager: package.json scripts (setup, pipeline, pipeline-fast, quality, test, test-slow, test-dashboard, dashboard) backed by a dependency-free Node script scripts/run.mjs, Windows-compatibility fixes in the package and tests (no top-level resource import, LF/UTF-8 writers, UTF-8 reads, no symlink or /tmp assumptions), .gitattributes that keeps CRLF raw data byte-exact, a Windows wheel check of the pins, README npm instructions for all three OSes, Linux verification and commits on main without pushing. Replaces the earlier tasks.py/run.bat/run.ps1 plan.",
+  "status": "in_progress",
+  "feature_order": [
+    "FEAT-001",
+    "FEAT-002",
+    "FEAT-003"
+  ],
+  "blocked_reason": null
+}
