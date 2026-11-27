@@ -1,0 +1,28 @@
+## du -sh .git
+451M	.git
+
+## git log --oneline --all
+375e72de Pipeline, dashboard, README and project report
+76ff6022 Pipeline, tests, data-quality report and dashboard on r5_level
+795be691 r5_level final model results
+95c170be r6_origins experiment (monthly origins, not adopted)
+530f4028 New features added and modelling for bias drift control
+ffca5d36 added modeling.iynb
+c0e00c89 upto feature Engineering
+3991c85b  data cleaning
+
+## branches
+* main       375e72de Pipeline, dashboard, README and project report
+  r6-origins 95c170be r6_origins experiment (monthly origins, not adopted)
+
+## top 10 blobs (type sha size path)
+blob cc69ef55e6876bda5a6a3052c687482b275260be 144287278 data/processed/features_train.parquet
+blob 62d588f06820cfcc23cc3f9443d7f03efae70d12 55368864 venv/lib/python3.10/site-packages/pyarrow/libarrow.so.2500
+blob a48a1952dabb883d26c5e650f5e2628d626f2fdb 49647890 data/processed/features_train.parquet
+blob bad7d89105d50c576f14d7aafd610f8ec9899ed4 48834690 student_data/train.csv
+blob 00609d4eab5451c322eb6a5820022d02f5b8636f 45588850 data/processed/features_train.parquet
+blob b8b160f73b3560cee8d51ceb77012898308e29f3 30025232 venv/lib/python3.10/site-packages/pyarrow/libarrow_flight.so.2500
+blob 41bb882fe0b91b2527ab79810262aa3d4bcbe9c6 25021457 venv/lib/python3.10/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so
+blob f0cd215072165fda9d1e53f688316d48602196a8 22211841 venv/lib/python3.10/site-packages/scipy.libs/libscipy_openblas-68440149.so
+blob 8c980cd51d541f82189175ec57f63d6d180f6e4d 18557840 venv/lib/python3.10/site-packages/pyarrow/libarrow_compute.so.2500
+blob db0e6773a3fc3584c93be73f336e14be6b03d398 12803744 venv/lib/python3.10/site-packages/pyarrow/libparquet.so.2500

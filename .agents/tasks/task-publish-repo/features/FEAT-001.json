@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Environment baseline and safety net before the history rewrite: confirm the fast test suite is green, record checksums of files the rewrite will delete from disk, back up the whole .git folder inside the workspace, and install git-filter-repo into .venv.",
+  "status": "completed",
+  "steps": [
+    "Run `git status` and `git log --oneline --all` and confirm the state matches context.json (main HEAD 375e72de, branch r6-origins 95c170be, clean tree). If it differs, record the difference in findings and adapt; do not discard any uncommitted work.",
+    "Run `make test` and record the pass count. Run `md5sum outputs/submission.csv` and confirm 5f03b9b3050d859ce78e06c6ed6dbbd4.",
+    "Record `du -sh .git` and the top 10 blobs from `git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)'` into .agents/tasks/task-publish-repo/history_before.txt, together with `git log --oneline --all`.",
+    "Back up .git with `cp -a .git .git-backup-pre-filter-repo` (inside the workspace; the parent folder is read-only). Verify with `git --git-dir=.git-backup-pre-filter-repo log --oneline --all` (same refs and hashes as .git) and `git --git-dir=.git-backup-pre-filter-repo fsck --full` (no errors). Add `/.git-backup-*/` to .git/info/exclude now so the backup never shows as untracked (it will also go into .gitignore in FEAT-002).",
+    "Copy the working-tree files that the rewrite will remove from git (and that filter-repo's final reset may delete from disk) to .git-backup-pre-filter-repo-worktree/ preserving paths: data/processed/features_train.parquet, data/processed/features_pc_uplift.parquet, outputs/runs/*/backtest_predictions.parquet. Write md5sums of the originals to .agents/tasks/task-publish-repo/worktree_md5_before.txt. Add `/.git-backup-*/` already covers this folder.",
+    "Install git-filter-repo: `.venv/bin/pip install git-filter-repo`; check `PATH=$PWD/.venv/bin:$PATH git filter-repo --version`. System git is 2.34.1; if the installed release refuses to run on it, install an older compatible release (try git-filter-repo==2.38.0, then 2.34.0) and record which version works. Do not add git-filter-repo to requirements.txt."
+  ],
+  "acceptance_criteria": [
+    "make test passes (record count) and outputs/submission.csv md5 is 5f03b9b3050d859ce78e06c6ed6dbbd4",
+    ".git-backup-pre-filter-repo/ exists, fsck is clean, and its `log --oneline --all` matches the live repo",
+    ".git-backup-pre-filter-repo-worktree/ holds copies of features_train.parquet, features_pc_uplift.parquet and every outputs/runs/*/backtest_predictions.parquet with md5s matching worktree_md5_before.txt",
+    "`git filter-repo --version` runs with .venv/bin on PATH",
+    "`git status --short` shows nothing new (backup folders excluded)"
+  ],
+  "verification": [
+    "make test",
+    "md5sum outputs/submission.csv",
+    "git --git-dir=.git-backup-pre-filter-repo fsck --full",
+    "PATH=$PWD/.venv/bin:$PATH git filter-repo --version",
+    "git status --short"
+  ],
+  "blocked_reason": null,
+  "findings": "Git state matched context.json exactly (main 375e72de, r6-origins 95c170be, 8 commits across both branches, no remote, tree clean except untracked .agents/tasks/task-publish-repo/). make test: 152 passed, 36 deselected in 44.5 s. outputs/submission.csv md5 5f03b9b3050d859ce78e06c6ed6dbbd4. history_before.txt records .git = 451M, log --all, branches and top 10 blobs (largest: cc69ef55 144.3 MB features_train.parquet on r6-origins; 62d588f0 55.4 MB venv libarrow.so; a48a1952 49.6 MB and 00609d4e 45.6 MB features_train.parquet; bad7d891 48.8 MB student_data/train.csv). Backup .git-backup-pre-filter-repo/ (451M, cp -a): log --all and show-ref identical to live repo, fsck --full clean (exit 0). /.git-backup-*/ appended to .git/info/exclude. Worktree backup .git-backup-pre-filter-repo-worktree/ holds features_train.parquet, features_pc_uplift.parquet and outputs/runs/{baseline,r2_rounds,r3_tweedie,r5_level}/backtest_predictions.parquet; md5sum -c against worktree_md5_before.txt all OK. git-filter-repo 2.47.0 (latest) installed in .venv and works with git 2.34.1: --version prints a40bce548d2c, and a --dry-run --path venv/ --invert-paths on a scratch clone succeeded (scratch clone deleted). No downgrade needed. Gotcha for FEAT-002: filter-repo refuses a non-fresh repo ('expected freshly packed repo'), so running it in-place on the live repo needs --force (safe since the .git backup exists). Not added to requirements.txt."
+}

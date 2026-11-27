@@ -1,0 +1,7 @@
+{
+  "task_id": "task-publish-repo",
+  "task_description": "Prepare the local repo for GitHub and Streamlit Community Cloud: back up .git, rewrite history with git filter-repo to remove venv/ and oversized/regenerable blobs from every commit, extend .gitignore, publish student_data/ and the dashboard data, add dashboard/requirements.txt, the data-quality report and README deploy steps, and prove a fresh clone runs the dashboard. No remote and no push.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}
