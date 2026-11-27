@@ -55,7 +55,7 @@ python3.10 --version  # macOS and Linux
 **2. Get the code.** Clone the repository and change into it:
 
 ```bash
-git clone <repository URL> celeris-forecast
+git clone https://github.com/anishtoppo55/mks_hack.git celeris-forecast
 cd celeris-forecast
 ```
 
