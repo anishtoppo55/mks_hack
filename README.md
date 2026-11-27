@@ -37,33 +37,93 @@ The hosted app runs `dashboard/app.py` on the files committed in this repository
 
 ## Quick start
 
-Run every command from the workspace root. The npm commands are the same on Windows (cmd or PowerShell), macOS and
-Linux. They have been run on Linux only. On Windows the runner's commands and paths are checked by the tests in dry-run
-mode, but `npm run setup`, the pipeline, the tests and the dashboard have not been run on a Windows machine yet.
+These steps take a new machine from nothing to a running dashboard. Run every command from the workspace root (the
+folder that holds `package.json`). The npm commands are the same on Windows (cmd or PowerShell), macOS and Linux.
+They have been run on Linux only. On Windows the runner's commands and paths are checked by the tests in dry-run mode,
+but `npm run setup`, the pipeline, the tests and the dashboard have not been run on a Windows machine yet.
+
+**1. Install the prerequisites.** Install Node.js 18 or newer and Python 3.10 as described in
+[Requirements](#requirements). Check them in a new terminal:
 
 ```bash
-npm run setup       # 1. create .venv/ and install requirements.txt
-npm test            # 2. fast tests, 177 tests in about 45 seconds (short for npm run test)
-npm run quality     # 3. rebuild reports/data_quality.json (the dashboard's Data health page reads it)
-npm run dashboard   # 4. start the dashboard, then open http://localhost:8501
+node --version      # v18 or newer
+npm --version
+py -3.10 --version  # Windows
+python3.10 --version  # macOS and Linux
 ```
 
-On Linux and macOS, `make setup`, `make test`, `make quality` and `make dashboard` do the same.
-
-Open [http://localhost:8501](http://localhost:8501) in a browser and stop the server with Ctrl+C. The workspace already
-holds the cleaned tables, reports and the published `r5_level` forecast, so the dashboard works without running the
-pipeline first.
-
-To rebuild every table, report and the submission from the raw CSVs:
+**2. Get the code.** Clone the repository and change into it:
 
 ```bash
-npm run pipeline       # all four stages into the workspace, about 18 minutes for the model stage; overwrites the files
+git clone <repository URL> celeris-forecast
+cd celeris-forecast
+```
+
+**3. Create the Python environment.**
+
+```bash
+npm run setup
+```
+
+This creates `.venv/` with Python 3.10 and installs the pinned packages of `requirements.txt` into it (a few minutes
+the first time). Run it again after `requirements.txt` changes; it reuses the existing `.venv/`. No `npm install` is
+needed.
+
+**4. Run the fast tests.**
+
+```bash
+npm test
+```
+
+`npm test` is short for `npm run test`. It runs 177 tests in about 45 seconds and should end with
+`177 passed, 36 deselected`. See [Reading the test output](#reading-the-test-output) for what the dots and counts
+mean.
+
+**5. Rebuild the data-quality report.**
+
+```bash
+npm run quality
+```
+
+This rewrites `reports/data_quality.json` and `reports/data_quality_checks.csv` from the files already in the
+workspace, in a few seconds. The dashboard's Data health page reads it. A fresh clone already holds a copy, so this
+step is optional.
+
+**6. Start the dashboard.**
+
+```bash
+npm run dashboard
+```
+
+Open [http://localhost:8501](http://localhost:8501) in a browser and stop the server with Ctrl+C. The repository
+already holds the cleaned tables, reports and the published `r5_level` forecast, so the dashboard works without
+running the pipeline first.
+
+**7. Optional: rebuild everything from the raw CSVs.**
+
+```bash
 npm run pipeline-fast  # all four stages with a fast model into <temp folder>/celeris_fast, about 1.5 minutes (a code check only)
+npm run pipeline       # all four stages into the workspace, about 20 minutes; overwrites data/processed, reports and outputs
 ```
 
-The temp folder is `/tmp` on Linux and macOS (the `TMPDIR` folder on macOS) and `%TEMP%` on Windows; the runner prints
-the folder it uses. `make pipeline` and `make pipeline-fast` (default `OUT=/tmp/celeris_fast`) do the same on Linux
-and macOS.
+`npm run pipeline-fast` leaves the workspace files alone, so it is the safe way to check that the pipeline runs. The
+temp folder is `/tmp` on Linux (the `TMPDIR` folder on macOS) and `%TEMP%` on Windows; the runner prints the folder it
+uses. `npm run pipeline` reproduces the published submission (see
+[Reproducing the r5_level submission](#reproducing-the-r5_level-submission)) and also writes the feature tables that
+`npm run test-slow` needs after a fresh clone.
+
+On Linux and macOS each step also works with make:
+
+| Step | npm (every OS) | make (Linux, macOS) |
+| --- | --- | --- |
+| 3 | `npm run setup` | `make setup` |
+| 4 | `npm test` | `make test` |
+| 5 | `npm run quality` | `make quality` |
+| 6 | `npm run dashboard` | `make dashboard` |
+| 7 | `npm run pipeline-fast`, `npm run pipeline` | `make pipeline-fast`, `make pipeline` |
+
+The make targets call `.venv/bin/python` but, unlike the npm scripts, keep `PYTHONPATH`. If your shell sets it (for
+example for ROS), use the npm scripts or run `env -u PYTHONPATH make test`.
 
 ## Commands on Windows, macOS and Linux
 
@@ -86,7 +146,9 @@ The runner reads its own options (`--out`, `--root`, `--port`, `--address`) at t
 everything after them to Python. A runner option placed after another argument (for example
 `npm run dashboard -- --server.runOnSave true --port 8502`) stops the runner with an error instead of being ignored;
 put it first. Arguments after a second `--` go to Python unchanged. Run `node scripts/run.mjs --help` for the list of
-targets.
+targets. To see the command a target would run without running it, use `node scripts/run.mjs --dry-run <target>`
+(for example `node scripts/run.mjs --dry-run dashboard --port 8502`); it prints the Python path, the arguments and the
+environment changes as JSON.
 
 | make (Linux, macOS) | npm (every OS) |
 | --- | --- |
@@ -387,6 +449,33 @@ npm run test-dashboard  # the 47 dashboard data and app tests on the real files,
 
 `make test`, `make test-slow` and `make test-dashboard` run the same commands on Linux and macOS. Extra pytest options
 go after `--`, for example `npm test -- -k quality`.
+
+### Reading the test output
+
+A passing `npm test` looks like this:
+
+```text
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+177 passed, 36 deselected in 44.00s
+```
+
+- Each `.` is one test that passed. The percentage on the right is how far the run has got.
+- Other letters in place of a dot: `s` is a skipped test (the reason shows with `npm test -- -rs`), `F` a failed test
+  and `E` an error while setting a test up. Failures and errors are printed in full after the dots.
+- `177 passed`: every test that ran passed.
+- `36 deselected`: the 36 slow real-data tests were left out on purpose, because `pytest.ini` deselects the tests
+  marked `slow` by default. They are not failures. Run them with `npm run test-slow`, which reports
+  `36 passed, 177 deselected` (the fast tests are left out the other way round).
+- A line such as `4 warnings` means the tests passed but some code printed a warning; the warnings are listed above the
+  last line. The suite currently runs without warnings.
+- Any `failed` or `error` count in the last line means something is wrong; the exit code is then not 0.
+
+After a fresh clone `npm run test-slow` shows `s` for the parity tests until the feature tables exist, because
+`features_train.parquet` and `features_pc_uplift.parquet` are not in the repository. Run `npm run pipeline` (or only
+`npm run pipeline -- --stages features --inputs-root .`) first, see
+[Files not in the repository](#files-not-in-the-repository).
 
 `pytest.ini` deselects the tests marked `slow` by default. The dashboard tests marked `dashboard` read the workspace
 files (skipped with a reason when a file is missing) and also run in `npm test`. `tests/test_dashboard_app.py`

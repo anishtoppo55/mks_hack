@@ -509,6 +509,7 @@ def add_list_price(df, reference):
 
 def classify_values(df):
     units, price, revenue, ref = df["Units_Sold"], df["Unit_Price_USD"], df["Revenue_USD"], df["List_Price_USD"]
+    price = price.astype(float)  # float before mask(), so pandas does not downcast round results to int
     price_ratio = price / ref
     in_q1_2022 = df["Date"].between("2022-01-01", "2022-03-01")
     price_class = pd.Series(np.select(
