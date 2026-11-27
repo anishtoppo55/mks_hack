@@ -321,7 +321,7 @@ cells without charts, and the notebook asserts became runtime checks.
 
 `make pipeline` (`.venv/bin/python -m celeris_forecast run`) runs clean, eda, features and model in order. The main
 options are `--stages`, `--from` / `--to`, `--mode full|fast`, `--out-root`, `--inputs-root`, `--config` and
-`--run-tag`; [README.md](README.md) lists them all. Each run writes `reports/data_quality.json` (raw input checksums,
+`--run-tag`; [docs/USAGE.md](docs/USAGE.md#options) lists them all. Each run writes `reports/data_quality.json` (raw input checksums,
 issues, anomaly counts, table shapes and every runtime check with an overall status) and `outputs/pipeline_manifest.json`
 (stages, timings, memory, files written, versions, git commit, headline metrics). Neither file is in the workspace
 until `make quality` or a pipeline run creates it.
