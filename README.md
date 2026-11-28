@@ -56,6 +56,10 @@ The zip holds the same files as the repository, so every step below is the same 
 `npm run setup` creates the Python environment `.venv/` and installs `requirements.txt` (a few minutes the first
 time). You do not need `npm install`, because the npm scripts have no dependencies.
 
+To activate `.venv/` in your terminal, run `source .venv/bin/activate` on macOS and Linux, `.venv\Scripts\Activate.ps1`
+in Windows PowerShell or `.venv\Scripts\activate.bat` in Windows cmd. The npm commands do not need this; it is only for
+running `python`, `pytest` or `jupyter` yourself.
+
 Check the setup with the fast tests (about 45 seconds):
 
 ```bash
