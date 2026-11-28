@@ -374,6 +374,13 @@ download the filtered data from the Data download view; the raw data in `student
 anyway. After a push to `main`, Community Cloud redeploys the app. Community Cloud ignores `package.json` and
 `scripts/run.mjs` (they are only for local commands) and still installs `dashboard/requirements.txt`.
 
+The deployed app is at [mks-hack-dashboard.streamlit.app](https://mks-hack-dashboard.streamlit.app/). Community Cloud
+puts an app to sleep after a period without visitors. If the page says the app has gone to sleep, click
+`Yes, get this app back up!` and wait about a minute; nothing needs rebuilding. The workflow
+`.github/workflows/keep_alive.yml` runs every 6 hours (and on demand from the Actions tab). It opens the app in headless
+Chromium with Playwright and clicks the wake-up button if it is shown; it does not fail when the app is already awake.
+GitHub turns off scheduled workflows in a repository with no activity for 60 days; re-enable it from the Actions tab.
+
 ## Tests
 
 ```bash

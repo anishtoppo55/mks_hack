@@ -10,7 +10,12 @@ This project forecasts the monthly demand (`Units_Sold`) of every SKU and region
 - [docs/USAGE.md](docs/USAGE.md) has every option, the make commands, the notebooks, troubleshooting and the full list
   of outputs.
 
-**Live demo:** <add the Streamlit Community Cloud URL here>
+**Live demo:** [mks-hack-dashboard.streamlit.app](https://mks-hack-dashboard.streamlit.app/)
+
+If the page says the app has gone to sleep, click `Yes, get this app back up!` and wait about a minute. Nothing needs
+rebuilding. If the live app is not reachable, run the dashboard locally with the setup steps below (from a clone or
+the source zip). A scheduled GitHub Actions workflow (`.github/workflows/keep_alive.yml`) opens the app every 6 hours
+to keep it awake; GitHub turns off scheduled workflows in a repository with no activity for 60 days.
 
 ## 1. Install the prerequisites
 
