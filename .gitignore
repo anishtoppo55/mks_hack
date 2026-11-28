@@ -28,3 +28,14 @@ outputs/runs/*/backtest_predictions.parquet
 
 # Local task records (plans, reviews, notebook builder and dev scripts); kept on disk, not in the repository
 /.agents/tasks/
+
+# Hyperparameter search of notebooks/06_tuning.ipynb: the SQLite Optuna study is a binary run artifact that the notebook
+# rebuilds or resumes, so it is not tracked. trials.csv, holdout_check.json and candidate_config.json in the same
+# folder stay trackable (small text results, like outputs/runs/*).
+outputs/tuning/study.db
+outputs/tuning/study.db-journal
+outputs/tuning/study.db-wal
+outputs/tuning/study.db-shm
+
+# Scratch folder of the 06_tuning smoke test
+/_tuning_smoke/
