@@ -32,6 +32,8 @@ Run every command from the workspace root (the folder that holds `package.json`)
 - Node.js 18 or newer with npm (the LTS installer from [nodejs.org](https://nodejs.org/)) on any OS: Windows, macOS or
   Linux. The commands are npm scripts (`npm run <target>`) and work the same in cmd, PowerShell and a Unix shell.
   On Linux and macOS the same targets also work with `make <target>`. Every command also has a plain Python form.
+  The install commands for Node.js, npm and uv on each OS are in
+  [the README](../README.md#1-install-the-prerequisites).
 - Git, to clone the repository. Not needed if you build from the source zip: unzip it, open a terminal in the
   `mks_hack` folder and run the same commands.
 - Memory: the full model stage needs about 3 GB of free memory. The dashboard needs about 0.5 GB.

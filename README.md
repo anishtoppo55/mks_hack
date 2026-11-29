@@ -25,11 +25,30 @@ to keep it awake; GitHub turns off scheduled workflows in a repository with no a
 | Node.js 18 or newer | [nodejs.org](https://nodejs.org/) (LTS) | [nodejs.org](https://nodejs.org/) or `brew install node` | [nodejs.org](https://nodejs.org/) or your package manager |
 | Python 3.10 (recommended; any Python 3.8 or newer is enough, see below) | [python.org](https://www.python.org/downloads/) 3.10.x, tick the `py` launcher option | `brew install python@3.10` | `sudo apt install python3.10 python3.10-venv` |
 
-Check them in a new terminal:
+**Install Node.js and npm.** npm comes with Node.js, so one install gives you both.
+
+- Windows: `winget install OpenJS.NodeJS.LTS`, or the LTS installer from [nodejs.org](https://nodejs.org/en/download).
+- macOS: `brew install node`, or the installer from [nodejs.org](https://nodejs.org/en/download).
+- Linux: the binaries from [nodejs.org](https://nodejs.org/en/download), or [nvm](https://github.com/nvm-sh/nvm) with
+  `nvm install --lts`. Distribution packages (`sudo apt install nodejs npm`) can be older than 18, so check the version.
+
+**Install uv (optional, recommended).** [uv](https://docs.astral.sh/uv/getting-started/installation/) is only used
+when Python 3.10 is not installed. If `uv` is on your PATH, `npm run setup` uses it directly. If not, setup installs a
+copy of uv with your other Python, which needs that Python and one more download. Install uv yourself if you have no
+Python at all, or to skip that step.
+
+- Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`, or
+  `winget install --id=astral-sh.uv -e`.
+- macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`, or `brew install uv`.
+- Any OS with Python: `pip install uv`.
+
+Open a new terminal after installing, so the new commands are on your PATH. Then check them:
 
 ```bash
 git --version          # only if you clone
 node --version         # v18 or newer
+npm --version
+uv --version           # only if you installed uv
 py -3.10 --version     # Windows
 python3.10 --version   # macOS and Linux
 ```
