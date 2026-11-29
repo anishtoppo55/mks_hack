@@ -1,4 +1,6 @@
 """Dashboard optional-view computations on synthetic frames: macro sensitivity, what-if shift, procurement, exceptions."""
+import os
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -178,3 +180,9 @@ def test_series_exceptions_reason_codes():
 def test_csv_bytes_months():
     df = pd.DataFrame({"Date": pd.to_datetime(["2026-11-01"]), "P50": [3.0]})
     assert a.csv_bytes(df).decode() == "Date,P50\n2026-11,3.0\n"
+
+
+def test_csv_bytes_lf_even_with_windows_linesep(monkeypatch):
+    monkeypatch.setattr(os, "linesep", "\r\n")
+    df = pd.DataFrame({"Date": pd.to_datetime(["2026-11-01"]), "P50": [3.0]})
+    assert a.csv_bytes(df) == b"Date,P50\n2026-11,3.0\n"

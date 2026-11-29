@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from dashboard import charts
+from dashboard import analysis, charts
 from dashboard import data as d
 from dashboard.views import filter_note, granularity, partial_note, pct, units
 
@@ -125,8 +125,8 @@ def forecast_table(f: pd.DataFrame) -> None:
     st.dataframe(per, hide_index=True, column_config={c: st.column_config.NumberColumn(format="localized")
                                                        for c in ("P10", "P50", "P90", "Revenue_P50")})
     rows = f[["Date", "SKU_ID", "Region", "Product_Family", "Customer_Name", "Sales_Channel", "P10", "P50", "P90"]]
-    st.download_button("Download monthly forecast rows (CSV)", rows.assign(Date=rows["Date"].dt.strftime("%Y-%m"))
-                       .to_csv(index=False), file_name="forecast_filtered.csv", mime="text/csv", key="acc_download")
+    st.download_button("Download monthly forecast rows (CSV)", analysis.csv_bytes(rows),
+                       file_name="forecast_filtered.csv", mime="text/csv", key="acc_download")
 
 
 def render(ctx) -> None:

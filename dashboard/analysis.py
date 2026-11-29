@@ -228,4 +228,4 @@ def csv_bytes(df: pd.DataFrame) -> bytes:
     for c in out.columns:
         if pd.api.types.is_datetime64_any_dtype(out[c]):
             out[c] = out[c].dt.strftime("%Y-%m")
-    return out.to_csv(index=False).encode("utf-8")
+    return out.to_csv(index=False, lineterminator="\n").encode("utf-8")
