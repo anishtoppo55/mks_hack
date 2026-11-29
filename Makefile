@@ -1,6 +1,8 @@
 # One-command targets for the Celeris forecast pipeline. Run from the workspace root.
 # The same targets work on every OS (Windows included) with `npm run <target>` (package.json, scripts/run.mjs).
-#   make setup           create .venv/ (Python 3.10) if missing and install requirements.txt
+#   make setup           create .venv/ if missing (python3.10, else `uv venv --python 3.10` when uv is on PATH, else
+#                        python3 with a warning, also when uv fails), install requirements.txt and print the Python
+#                        version of .venv/
 #   make pipeline        full run of all stages into data/processed, reports and outputs (about 20 minutes;
 #                        overwrites the files there)
 #   make pipeline-fast   all stages with the fast model (ROUND_GRID [10, 20]) into OUT (default /tmp/celeris_fast)
@@ -26,8 +28,17 @@ DASHBOARD_ROOT ?=
 .PHONY: setup pipeline pipeline-fast quality test test-slow dashboard test-dashboard
 
 setup:
-	test -x $(PY) || (command -v python3.10 >/dev/null && python3.10 -m venv .venv || python3 -m venv .venv)
+	@if [ ! -x $(PY) ]; then \
+	  if command -v python3.10 >/dev/null 2>&1; then echo "Creating .venv/ with python3.10"; python3.10 -m venv .venv; \
+	  elif command -v uv >/dev/null 2>&1; then echo "No python3.10 found; creating .venv/ with Python 3.10 through uv"; \
+	    uv venv --python 3.10 --seed .venv || { echo "Warning: uv could not create .venv/ with Python 3.10 (no internet" \
+	      "access?); falling back to python3, but requirements.txt is pinned for Python 3.10" >&2; \
+	      if [ -f .venv/pyvenv.cfg ]; then rm -rf .venv; fi; python3 -m venv .venv; }; \
+	  else echo "Warning: no python3.10 and no uv found; creating .venv/ with python3, but requirements.txt is pinned" \
+	    "for Python 3.10 (npm run setup downloads 3.10 through uv)" >&2; python3 -m venv .venv; fi; \
+	fi
 	$(PY) -m pip install -r requirements.txt
+	@$(PY) -c "import sys; v = '%d.%d' % sys.version_info[:2]; print('.venv/ uses %s (Python %s)' % (sys.executable, v)); v == '3.10' or print('Warning: .venv/ is not Python 3.10; rebuild it with npm run setup -- --recreate (or delete .venv/ and run make setup again)', file=sys.stderr)"
 
 pipeline:
 	$(PY) -m celeris_forecast run $(ARGS)

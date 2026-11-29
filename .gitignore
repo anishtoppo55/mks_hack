@@ -39,3 +39,15 @@ outputs/tuning/study.db-shm
 
 # Scratch folder of the 06_tuning smoke test
 /_tuning_smoke/
+
+# Probe folder of the npm runner real-run test (tests/test_npm_runner.py), removed when the test ends
+/_npm_probe_*/
+
+# Throwaway venv that holds uv while `npm run setup` downloads Python 3.10 (removed when setup ends)
+/.uv-bootstrap/
+
+# Old .venv/ kept by `npm run setup -- --recreate` until the new one is created (put back if the rebuild fails)
+/.venv-recreate-old/
+
+# Scratch copy for checking `npm run setup` from a clean tree
+/_setup_check/

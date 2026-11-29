@@ -1,9 +1,11 @@
 """The npm task runner: package.json scripts and scripts/run.mjs (needs Node.js, skipped without it)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 import pytest
@@ -18,7 +20,7 @@ needs_node = pytest.mark.skipif(NODE is None, reason="Node.js (node) is not inst
 
 def _env(**extra):
     env = {k: v for k, v in os.environ.items() if k not in ("OUT", "QUALITY_ROOT", "PORT", "ADDRESS", "DASHBOARD_ROOT",
-                                                             "CELERIS_RUN_DRY", "CELERIS_PYTHON")}
+                                                             "CELERIS_RUN_DRY", "CELERIS_PYTHON", "CELERIS_NO_DOWNLOAD")}
     env.update(extra)
     return env
 
@@ -145,7 +147,7 @@ def test_setup_candidates():
               " pythonCandidates('win32', {CELERIS_PYTHON: 'C:/Py310/python.exe'})]));")
     out = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
     win, nix, override = json.loads(out.stdout)
-    assert win == [["py", "-3.10"], ["python"]]
+    assert win == [["py", "-3.10"], ["python"], ["py"]]
     assert nix == [["python3.10"], ["python3"], ["python"]]
     assert override == [["C:/Py310/python.exe"]]
 
@@ -174,11 +176,233 @@ def test_real_run_clears_pythonpath_and_propagates_exit_code(tmp_path):
     venv = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not venv.exists():
         pytest.skip(f"{venv} does not exist (run npm run setup)")
-    probe = tmp_path / "test_probe_env.py"
-    probe.write_text("import os\n\ndef test_no_pythonpath():\n    assert 'PYTHONPATH' not in os.environ\n",
-                     encoding="utf-8")
-    res = _run("test", "-p", "no:cacheprovider", str(probe), env=_env(PYTHONPATH=str(tmp_path / "shadow")))
-    assert res.returncode == 0, res.stdout + res.stderr
-    assert "1 passed" in res.stdout
+    # The probe lives inside the repo: pytest picks its rootdir from the common ancestor of the given paths, so a
+    # probe in tmp_path on another drive (Windows C: while the repo is on D:) makes pytest scan the whole drive.
+    probe_dir = ROOT / f"_npm_probe_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+    try:
+        probe_dir.mkdir()
+        probe = probe_dir / "test_probe_env.py"
+        probe.write_text("import os\n\n"
+                         "def test_no_pythonpath():\n    assert 'PYTHONPATH' not in os.environ\n\n"
+                         "def test_rootdir_is_repo(pytestconfig):\n"
+                         f"    assert os.path.samefile(pytestconfig.rootpath, {str(ROOT)!r}), pytestconfig.rootpath\n",
+                         encoding="utf-8")
+        res = _run("test", "-p", "no:cacheprovider", str(probe), env=_env(PYTHONPATH=str(tmp_path / "shadow")))
+        assert res.returncode == 0, res.stdout + res.stderr
+        assert "2 passed" in res.stdout
+    finally:
+        shutil.rmtree(probe_dir, ignore_errors=True)
     res = _run("test", "-p", "no:cacheprovider", "tests/does_not_exist.py")
     assert res.returncode == 4
+
+
+# --- setup: Python 3.10 for .venv/, downloaded through uv when no 3.10 is installed ---
+
+posix_only = pytest.mark.skipif(os.name == "nt", reason="the fake interpreters are POSIX shell scripts")
+
+# Fake interpreter: prints its version, makes a venv that is a copy of itself, and runs a fake pip that fails for
+# `pip install uv==...` (like a machine without internet access) and succeeds for requirements.txt.
+FAKE_PYTHON = """#!/bin/sh
+if [ "$1" = "-c" ]; then echo {version}; exit 0; fi
+if [ "$1" = "-m" ] && [ "$2" = "venv" ]; then
+  /bin/mkdir -p "$3/bin" && /bin/cp "$0" "$3/bin/python" && : > "$3/pyvenv.cfg"; exit $?
+fi
+if [ "$1" = "-m" ] && [ "$2" = "pip" ]; then
+  case "$*" in *uv==*) echo "fake pip: no network" >&2; exit 1;; esac
+  echo "fake pip $*"; exit 0
+fi
+exit 3
+"""
+
+# Fake uv on PATH: `uv venv --python 3.10 --seed .venv` makes a .venv whose python reports 3.10.
+FAKE_UV = """#!/bin/sh
+if [ "$1" = "--version" ]; then echo "uv 0.0.0"; exit 0; fi
+if [ "$1 $2 $3 $4 $5" = "venv --python 3.10 --seed .venv" ]; then
+  /bin/mkdir -p .venv/bin && /bin/cp "{py310}" .venv/bin/python && : > .venv/pyvenv.cfg; exit $?
+fi
+exit 5
+"""
+
+
+def _node_eval(expr):
+    script = "import * as r from " + json.dumps(RUNNER.as_uri()) + f"; console.log(JSON.stringify({expr}));"
+    out = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def _write_exe(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
+def _sandbox(tmp_path, pythons=(), uv=False):
+    """Copy of the runner in tmp_path/proj with PATH holding only the fake interpreters named in pythons."""
+    proj = tmp_path / "proj"
+    (proj / "scripts").mkdir(parents=True)
+    runner = proj / "scripts" / "run.mjs"
+    shutil.copy(RUNNER, runner)
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    for name, version in pythons:
+        _write_exe(bin_ / name, FAKE_PYTHON.format(version=version))
+    if uv:
+        py310 = _write_exe(tmp_path / "py310" / "python", FAKE_PYTHON.format(version="3.10"))
+        _write_exe(bin_ / "uv", FAKE_UV.format(py310=py310))
+    return proj, runner, _env(PATH=str(bin_))
+
+
+def _probes(*pairs):
+    return json.dumps([{"candidate": c, "version": v} for c, v in pairs])
+
+
+@needs_node
+def test_plan_prefers_310_and_downloads_otherwise():
+    plan = _node_eval("r.planSetup({probes: " + _probes((["py", "-3.10"], None), (["python"], "3.12"), (["py"], "3.10"))
+                      + ", env: {}})")
+    assert plan["action"] == "venv" and plan["base"] == ["py"] and plan["version"] == "3.10" and plan["warning"] is None
+    only313 = _probes((["python3.10"], None), (["python3"], "3.13"), (["python"], "3.13"))
+    plan = _node_eval("r.planSetup({probes: " + only313 + ", env: {}})")
+    assert plan["action"] == "uv-bootstrap" and plan["base"] == ["python3"] and plan["version"] == "3.13"
+    assert _node_eval("r.planSetup({probes: " + only313 + ", env: {}, uvOnPath: true})")["action"] == "uv"
+    plan = _node_eval("r.planSetup({probes: " + only313 + ", env: {}, noDownload: true})")
+    assert plan["action"] == "venv" and plan["base"] == ["python3"] and "--no-download" in plan["warning"]
+    nothing = _probes((["python3.10"], None), (["python3"], None), (["python"], None))
+    plan = _node_eval("r.planSetup({probes: " + nothing + ", env: {}})")
+    assert plan["action"] == "error" and "No Python interpreter found" in plan["error"]
+    assert _node_eval("r.planSetup({probes: " + nothing + ", env: {}, uvOnPath: true})")["action"] == "uv"
+
+
+@needs_node
+def test_plan_honours_celeris_python():
+    plan = _node_eval("r.planSetup({probes: " + _probes((["/opt/py312/python"], "3.12"))
+                      + ", env: {CELERIS_PYTHON: '/opt/py312/python'}, uvOnPath: true})")
+    assert plan["action"] == "venv" and plan["base"] == ["/opt/py312/python"]
+    assert "CELERIS_PYTHON is Python 3.12" in plan["warning"]
+    plan = _node_eval("r.planSetup({probes: " + _probes((["/nope"], None)) + ", env: {CELERIS_PYTHON: '/nope'}})")
+    assert plan["action"] == "error" and "CELERIS_PYTHON=/nope" in plan["error"]
+
+
+@needs_node
+@pytest.mark.parametrize("platform, tail", [("linux", ("bin", "uv")), ("win32", ("Scripts", "uv.exe"))])
+def test_uv_steps_pin_the_uv_version(platform, tail):
+    version = _node_eval("r.UV_VERSION")
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+    assert _node_eval("r.PYTHON_VERSION") == "3.10"
+    steps = _node_eval(f"r.uvSteps({{action: 'uv-bootstrap', base: ['py', '-3.12']}}, 'root', '{platform}')")
+    assert steps[0] == {"cmd": "py", "args": ["-3.12", "-m", "venv", str(Path("root") / ".uv-bootstrap")]}
+    assert steps[1]["args"][-1] == f"uv=={version}" and steps[1]["args"][:3] == ["-m", "pip", "install"]
+    assert Path(steps[2]["cmd"]).parts == ("root", ".uv-bootstrap", *tail)
+    assert steps[2]["args"] == ["venv", "--python", "3.10", "--seed", ".venv"]
+    assert _node_eval("r.uvSteps({action: 'uv', base: null}, 'root')") == [
+        {"cmd": "uv", "args": ["venv", "--python", "3.10", "--seed", ".venv"]}]
+    assert _node_eval("r.uvSteps({action: 'venv', base: ['python3']}, 'root')") == []
+
+
+@needs_node
+def test_setup_flags_parsing():
+    parsed = _node_eval("r.parseOptions('setup', ['--recreate', '--no-download'], {})")
+    assert parsed == {"values": {"--recreate": True, "--no-download": True}, "extra": []}
+    assert _node_eval("r.parseOptions('setup', [], {CELERIS_NO_DOWNLOAD: '1'})")["values"] == {
+        "--recreate": False, "--no-download": True}
+    res = _run("--dry-run", "setup", "--recreate=yes")
+    assert res.returncode == 2 and "takes no value" in res.stderr
+    res = _run("--dry-run", "setup", "--bogus")
+    assert res.returncode == 2 and "setup takes only --recreate and --no-download" in res.stderr
+
+
+@needs_node
+@posix_only
+def test_setup_dry_run_plans(tmp_path):
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3", "3.13")])
+    dry = json.loads(_run("--dry-run", "setup", runner=runner, cwd=proj, env=env).stdout)
+    assert dry["venv_exists"] is False and dry["steps"][0]["args"] == ["-m", "venv", ".venv"]
+    assert dry["download_enabled"] is True and dry["python_version"] == "3.10" and dry["recreate"] is False
+    assert dry["plan"]["action"] == "uv-bootstrap" and dry["plan"]["base"] == ["python3"]
+    assert dry["uv_steps"][1]["args"][-1] == "uv==" + dry["uv_version"]
+    for extra_env, args in (({"CELERIS_NO_DOWNLOAD": "1"}, []), ({}, ["--no-download"])):
+        dry = json.loads(_run("--dry-run", "setup", *args, runner=runner, cwd=proj, env={**env, **extra_env}).stdout)
+        assert dry["download_enabled"] is False and dry["plan"]["action"] == "venv" and dry["uv_steps"] == []
+    win = json.loads(_run("--dry-run", "--platform", "win32", "setup", runner=runner, cwd=proj, env=env).stdout)
+    assert [p["candidate"] for p in win["probes"]] == [["py", "-3.10"], ["python"], ["py"]]
+
+
+@needs_node
+@posix_only
+def test_setup_without_download_falls_back_with_warning(tmp_path):
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3", "3.13")])
+    res = _run("setup", "--no-download", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "Downloads are off" in res.stderr and "(Python 3.13)" in res.stdout
+    assert "fake pip -m pip install -r requirements.txt" in res.stdout
+    assert (proj / ".venv" / "bin" / "python").exists()
+
+
+@needs_node
+@posix_only
+def test_setup_uv_bootstrap_failure_falls_back(tmp_path):
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3", "3.13")])
+    res = _run("setup", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "through uv" in res.stdout and "fake pip: no network" in res.stderr
+    assert "uv could not create .venv/ with Python 3.10" in res.stderr
+    assert f".venv/ uses {proj / '.venv' / 'bin' / 'python'} (Python 3.13)" in res.stdout
+    assert not (proj / ".uv-bootstrap").exists()
+
+
+@needs_node
+@posix_only
+def test_setup_uses_uv_on_path(tmp_path):
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3", "3.12")], uv=True)
+    res = _run("setup", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "(found on PATH)" in res.stdout and "(Python 3.10)" in res.stdout and "Warning" not in res.stderr
+
+
+@needs_node
+@posix_only
+def test_setup_existing_venv_version_warning_and_recreate(tmp_path):
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3.10", "3.10")])
+    _write_exe(proj / ".venv" / "bin" / "python", FAKE_PYTHON.format(version="3.12"))
+    (proj / ".venv" / "pyvenv.cfg").write_text("", encoding="utf-8")
+    (proj / ".venv" / "marker").write_text("old", encoding="utf-8")
+    res = _run("setup", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "(Python 3.12)" in res.stdout and "npm run setup -- --recreate" in res.stderr
+    assert json.loads(_run("--dry-run", "setup", runner=runner, cwd=proj, env=env).stdout)["venv_version"] == "3.12"
+    res = _run("setup", "--recreate", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "Moved" in res.stdout and "(Python 3.10)" in res.stdout and "Warning" not in res.stderr
+    assert not (proj / ".venv" / "marker").exists() and not (proj / ".venv-recreate-old").exists()
+
+
+@needs_node
+@posix_only
+def test_setup_recreate_offline_keeps_the_310_venv(tmp_path):
+    # Only a 3.13 on PATH and pip cannot install uv: --recreate must not swap the working 3.10 .venv/ for a 3.13 one.
+    proj, runner, env = _sandbox(tmp_path, pythons=[("python3", "3.13")])
+    _write_exe(proj / ".venv" / "bin" / "python", FAKE_PYTHON.format(version="3.10"))
+    (proj / ".venv" / "pyvenv.cfg").write_text("", encoding="utf-8")
+    (proj / ".venv" / "marker").write_text("old", encoding="utf-8")
+    res = _run("setup", "--recreate", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 1, res.stdout + res.stderr
+    assert "uv could not create .venv/ with Python 3.10" in res.stderr
+    assert "previous .venv/ (Python 3.10) was put back" in res.stderr and "Falling back" not in res.stderr
+    assert (proj / ".venv" / "marker").read_text(encoding="utf-8") == "old"
+    assert "requirements.txt" not in res.stdout
+    assert not (proj / ".venv-recreate-old").exists() and not (proj / ".uv-bootstrap").exists()
+    # A backup left by an interrupted run is never overwritten.
+    (proj / ".venv-recreate-old").mkdir()
+    res = _run("setup", "--recreate", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 1 and "left from an earlier" in res.stderr
+    assert (proj / ".venv" / "marker").exists()
+
+
+@needs_node
+@posix_only
+def test_setup_fails_without_any_python(tmp_path):
+    proj, runner, env = _sandbox(tmp_path)
+    res = _run("setup", runner=runner, cwd=proj, env=env)
+    assert res.returncode == 1 and "No Python interpreter found" in res.stderr and "install uv" in res.stderr
+    assert not (proj / ".venv").exists()

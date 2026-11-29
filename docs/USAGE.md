@@ -21,7 +21,10 @@ Run every command from the workspace root (the folder that holds `package.json`)
 
 ## Requirements
 
-- Python 3.10 (the pinned package versions are in `requirements.txt`).
+- Python 3.10 for `.venv/` (the pinned package versions are in `requirements.txt`). Installing it yourself is
+  recommended but not required: with any Python 3.8 or newer, or with [uv](https://docs.astral.sh/uv/) alone,
+  `npm run setup` downloads Python 3.10 through uv (internet access needed the first time; see
+  [Setup in detail](#setup-in-detail)).
   - Windows: the installer from [python.org](https://www.python.org/downloads/) (3.10.x), with the option that
     installs the `py` launcher ticked.
   - macOS and Linux: `python3.10` from the package manager (for example `brew install python@3.10` or
@@ -109,11 +112,13 @@ npm run dashboard
 PORT=8502 npm run dashboard
 ```
 
-`npm run setup` looks for Python in this order: `py -3.10`, then `python` on Windows; `python3.10`, `python3`, then
-`python` on macOS and Linux. Set `CELERIS_PYTHON` to the full path of an interpreter to choose one yourself, for example
-`$env:CELERIS_PYTHON = "C:\Python310\python.exe"` in PowerShell or `set CELERIS_PYTHON=C:\Python310\python.exe` in
-cmd. It prints a warning when the interpreter is not Python 3.10. When `.venv/` already exists, setup only installs
-`requirements.txt` into it.
+`npm run setup` looks for Python in this order: `py -3.10`, `python`, then `py` on Windows; `python3.10`, `python3`,
+then `python` on macOS and Linux. It uses the first one that is Python 3.10. If none is, it downloads Python 3.10
+through uv (see [Setup in detail](#setup-in-detail)). Set `CELERIS_PYTHON` to the full path of an interpreter to choose
+one yourself, for example `$env:CELERIS_PYTHON = "C:\Python310\python.exe"` in PowerShell or
+`set CELERIS_PYTHON=C:\Python310\python.exe` in cmd. Setup then uses exactly that interpreter, never downloads, and
+prints a warning when it is not Python 3.10. `CELERIS_NO_DOWNLOAD=1` has the same effect as
+`npm run setup -- --no-download`. When `.venv/` already exists, setup only installs `requirements.txt` into it.
 
 ### Without npm
 
@@ -163,7 +168,42 @@ py -3.10 -m venv .venv
 `npm run setup` and `make setup` create `.venv/` only when the venv Python (`.venv/bin/python`, on Windows
 `.venv\Scripts\python.exe`) does not exist yet, then install `requirements.txt` into it (a few minutes the first
 time). Run it again after `requirements.txt` changes; it reuses the existing `.venv/`. All npm scripts and make
-targets call that Python. Every pinned package has a wheel for CPython 3.10 on Windows (win_amd64), Linux and
+targets call that Python.
+
+How `npm run setup` gets Python 3.10 for a new `.venv/`:
+
+1. If one of the interpreters in the search order (see [Environment variables](#environment-variables)) is Python
+   3.10, it runs `<that python> -m venv .venv`.
+2. Otherwise, if the `uv` command is on PATH, it runs `uv venv --python 3.10 --seed .venv`. uv uses an installed
+   Python 3.10 it can find, or downloads a standalone CPython 3.10 into its own folder: on Windows
+   `%APPDATA%\uv\data\python`, elsewhere `~/.local/share/uv/python` (unless `UV_PYTHON_INSTALL_DIR` is set; with uv
+   installed, `uv python dir` prints it). `.venv/` keeps using that Python, so do not delete that folder while you use
+   `.venv/`. To remove the downloaded Python later, delete its `cpython-3.10.*` folder there together with `.venv/`.
+   `--seed` puts pip into `.venv/`.
+3. Otherwise it uses the first other Python it found (for example 3.12) to make a temporary venv in `.uv-bootstrap/`,
+   installs the pinned uv release there with `pip install uv==<version>` (the version is `UV_VERSION` in
+   `scripts/run.mjs`), runs the same `uv venv` command, and deletes `.uv-bootstrap/`. Nothing is installed into your
+   system Python.
+4. If uv fails (for example without internet access), setup falls back to `<other python> -m venv .venv` and prints a
+   warning that `.venv/` is not Python 3.10, with the ways to fix it.
+5. If no Python and no uv are found, setup stops with `No Python interpreter found`.
+
+After creating `.venv/` setup prints the venv Python and its version, for example
+`.venv/ uses /path/to/.venv/bin/python (Python 3.10)`. When `.venv/` already exists, setup prints the same line and
+warns when it is not Python 3.10.
+
+| Option | Effect |
+| --- | --- |
+| `npm run setup -- --recreate` | Build `.venv/` again. The old `.venv/` (only if it holds `pyvenv.cfg`) is moved to `.venv-recreate-old/`, deleted once the new one is created, and put back if the rebuild fails. A Python 3.10 `.venv/` is never replaced by another version: when uv cannot download 3.10 (no internet access), setup puts the old one back and exits with an error |
+| `npm run setup -- --no-download` | Never use uv; without Python 3.10 use the Python found, with a warning (same as `CELERIS_NO_DOWNLOAD=1`) |
+| `node scripts/run.mjs --dry-run setup` | Print the plan as JSON (interpreters found, chosen action, uv steps) without running it |
+
+`make setup` uses `python3.10` when it exists, else `uv venv --python 3.10 --seed .venv` when `uv` is on PATH, else
+`python3` with a warning. When `uv venv` fails (for example without internet access) it also falls back to `python3`
+with a warning, like `npm run setup`. It does not install uv for you and has no `--recreate`: to rebuild, delete
+`.venv/` and run `make setup` again. It prints the Python version of `.venv/` at the end.
+
+Every pinned package has a wheel for CPython 3.10 on Windows (win_amd64), Linux and
 macOS, so no compiler is needed. If matplotlib complains about its config folder, set `MPLCONFIGDIR` to a writable
 folder (for example `/tmp/mpl`, or `%TEMP%\mpl` on Windows).
 
@@ -384,7 +424,7 @@ GitHub turns off scheduled workflows in a repository with no activity for 60 day
 ## Tests
 
 ```bash
-npm test                # .venv/bin/python -m pytest -q: 177 tests, unit tests on small synthetic data plus the dashboard and npm runner tests, about 45 seconds
+npm test                # .venv/bin/python -m pytest -q: 202 tests (7 of them skipped on Windows), unit tests on small synthetic data plus the dashboard and npm runner tests, about 45 seconds
 npm run test-slow       # .venv/bin/python -m pytest -q -m slow: 36 real-data parity tests, about 3 minutes, about 2 GB of memory
 npm run test-dashboard  # the 47 dashboard data and app tests on the real files, about 40 seconds
 ```
@@ -397,19 +437,19 @@ on Linux and macOS. Extra pytest options go after `--`, for example `npm test --
 A passing `npm test` looks like this:
 
 ```text
-........................................................................ [ 40%]
-........................................................................ [ 81%]
-.................................                                        [100%]
-177 passed, 36 deselected in 44.00s
+........................................................................ [ 35%]
+........................................................................ [ 71%]
+..........................................................               [100%]
+202 passed, 36 deselected in 50.00s
 ```
 
 - Each `.` is one test that passed. The percentage on the right is how far the run has got.
 - Other letters in place of a dot: `s` is a skipped test (the reason shows with `npm test -- -rs`), `F` a failed test
   and `E` an error while setting a test up. Failures and errors are printed in full after the dots.
-- `177 passed`: every test that ran passed.
+- `202 passed`: every test that ran passed.
 - `36 deselected`: the 36 slow real-data tests were left out on purpose, because `pytest.ini` deselects the tests
   marked `slow` by default. They are not failures. Run them with `npm run test-slow`, which reports
-  `36 passed, 177 deselected` (the fast tests are left out the other way round).
+  `36 passed, 202 deselected` (the fast tests are left out the other way round).
 - A line such as `4 warnings` means the tests passed but some code printed a warning; the warnings are listed above the
   last line. The suite currently runs without warnings.
 - Any `failed` or `error` count in the last line means something is wrong; the exit code is then not 0.
@@ -443,7 +483,18 @@ slow tests have been run on Linux only; on Windows they are expected to work (th
 - ``The virtual environment is missing. Run `npm run setup` first.``: the npm scripts need `.venv/`. Run
   `npm run setup` from the workspace root.
 - `No Python interpreter found` from `npm run setup`: install Python 3.10 from python.org (on Windows with the `py`
-  launcher), open a new terminal, and run it again, or set `CELERIS_PYTHON` to the interpreter path.
+  launcher), open a new terminal, and run it again, or set `CELERIS_PYTHON` to the interpreter path. Any other Python 3
+  or [uv](https://docs.astral.sh/uv/getting-started/installation/) is also enough, because setup then downloads 3.10.
+- `uv could not create .venv/ with Python 3.10` from `npm run setup`: uv needs internet access to download Python
+  3.10 (and pip needs it to install uv). Setup then made `.venv/` with the other Python and warned. Connect and run
+  `npm run setup -- --recreate`, or install Python 3.10. Behind a proxy, set `HTTPS_PROXY` before running setup.
+- `Warning: .venv/ uses Python 3.x, but requirements.txt is pinned for Python 3.10`: the existing `.venv/` was made
+  with another version. Run `npm run setup -- --recreate`.
+- `npm run setup -- --recreate` ends with `The previous .venv/ (Python 3.10) was put back unchanged`: uv could not
+  download Python 3.10 (no internet access?), so your old `.venv/` was kept. It still works; run the command again
+  when you are online if you want a fresh one.
+- `.venv-recreate-old ... is left from an earlier setup --recreate`: a `--recreate` was interrupted. If `.venv/` is
+  missing or broken, rename `.venv-recreate-old` back to `.venv`; otherwise delete `.venv-recreate-old`.
 - Windows: typing `python` opens the Microsoft Store, or `npm run setup` picks an unexpected Python. That `python` is the
   Store alias. Install Python 3.10 from python.org with the `py` launcher (setup tries `py -3.10` first), or turn off
   the `python.exe` and `python3.exe` entries under Settings > Apps > Advanced app settings > App execution aliases.

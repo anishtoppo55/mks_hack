@@ -23,7 +23,7 @@ to keep it awake; GitHub turns off scheduled workflows in a repository with no a
 | --- | --- | --- | --- |
 | Git (only to clone; not needed with the zip) | [git-scm.com](https://git-scm.com/downloads) | `brew install git` | `sudo apt install git` |
 | Node.js 18 or newer | [nodejs.org](https://nodejs.org/) (LTS) | [nodejs.org](https://nodejs.org/) or `brew install node` | [nodejs.org](https://nodejs.org/) or your package manager |
-| Python 3.10 | [python.org](https://www.python.org/downloads/) 3.10.x, tick the `py` launcher option | `brew install python@3.10` | `sudo apt install python3.10 python3.10-venv` |
+| Python 3.10 (recommended; any Python 3.8 or newer is enough, see below) | [python.org](https://www.python.org/downloads/) 3.10.x, tick the `py` launcher option | `brew install python@3.10` | `sudo apt install python3.10 python3.10-venv` |
 
 Check them in a new terminal:
 
@@ -33,6 +33,10 @@ node --version         # v18 or newer
 py -3.10 --version     # Windows
 python3.10 --version   # macOS and Linux
 ```
+
+If you only have another Python version (for example 3.12), you do not need to install 3.10 yourself.
+`npm run setup` then downloads Python 3.10 for `.venv/` through [uv](https://docs.astral.sh/uv/) (needs internet
+access the first time).
 
 ## 2. Get the code and set it up
 
@@ -58,8 +62,21 @@ npm run setup
 
 The zip holds the same files as the repository, so every step below is the same for both.
 
-`npm run setup` creates the Python environment `.venv/` and installs `requirements.txt` (a few minutes the first
-time). You do not need `npm install`, because the npm scripts have no dependencies.
+`npm run setup` creates the Python environment `.venv/` with Python 3.10 and installs `requirements.txt` (a few
+minutes the first time). You do not need `npm install`, because the npm scripts have no dependencies. It looks for
+Python 3.10 first (`py -3.10` on Windows, `python3.10` on macOS and Linux). If there is none, it uses uv to download
+Python 3.10: the `uv` command if you have it, or else a pinned uv release that it installs with your other Python into
+a temporary `.uv-bootstrap/` folder and deletes afterwards. Your system Python packages are not changed. At the end it
+prints which Python `.venv/` uses, for example `.venv/ uses .../.venv/bin/python (Python 3.10)`.
+
+Setup options:
+
+- `npm run setup -- --recreate` builds `.venv/` again, for example when it was made with another Python version
+  (setup warns about that). The old `.venv/` is kept as `.venv-recreate-old/` until the new one is created and is put
+  back if the rebuild fails, so a `--recreate` without internet access leaves a working `.venv/` in place.
+- `npm run setup -- --no-download` (or the environment variable `CELERIS_NO_DOWNLOAD=1`) never downloads; without
+  Python 3.10 it uses the Python it found, with a warning.
+- Set `CELERIS_PYTHON` to the full path of an interpreter to use exactly that one.
 
 To activate `.venv/` in your terminal, run `source .venv/bin/activate` on macOS and Linux, `.venv\Scripts\Activate.ps1`
 in Windows PowerShell or `.venv\Scripts\activate.bat` in Windows cmd. The npm commands do not need this; it is only for
@@ -71,8 +88,9 @@ Check the setup with the fast tests (about 45 seconds):
 npm test
 ```
 
-It should end with `177 passed, 36 deselected`. The 36 deselected tests are the slow tests, skipped on purpose. Run
-them with `npm run test-slow`.
+It should end with `202 passed, 36 deselected`. The 36 deselected tests are the slow tests, skipped on purpose. Run
+them with `npm run test-slow`. On Windows it ends with `195 passed, 7 skipped, 36 deselected`: 7 setup tests use small
+shell scripts as fake Python interpreters and only run on macOS and Linux.
 
 ## 3. Launch the dashboard
 
@@ -110,7 +128,7 @@ Streamlit Community Cloud installs `dashboard/requirements.txt` and ignores `pac
 
 | Command | What it does |
 | --- | --- |
-| `npm run setup` | Create `.venv/` and install the Python packages |
+| `npm run setup` | Create `.venv/` with Python 3.10 (downloaded if needed) and install the Python packages |
 | `npm test` | Fast tests |
 | `npm run test-slow` | Slow real-data tests (about 3 minutes) |
 | `npm run test-dashboard` | Dashboard tests only |
@@ -126,8 +144,11 @@ runs the same targets. See [docs/USAGE.md](docs/USAGE.md#commands-and-options) f
 
 - **PowerShell says running `npm.ps1` is disabled:** use `npm.cmd` instead of `npm` (for example `npm.cmd run setup`),
   or use cmd.
-- **`No Python interpreter found`:** install Python 3.10, open a new terminal and run `npm run setup` again. You can
-  also set `CELERIS_PYTHON` to the full path of a Python 3.10 interpreter.
+- **`No Python interpreter found`:** install Python 3.10 (or any Python 3, or uv), open a new terminal and run
+  `npm run setup` again. You can also set `CELERIS_PYTHON` to the full path of a Python 3.10 interpreter.
+- **`uv could not create .venv/ with Python 3.10`:** the download needs internet access. Setup then falls back to the
+  Python it found and warns. Connect and run `npm run setup -- --recreate`, or install Python 3.10.
+- **Warning that `.venv/` uses another Python version:** run `npm run setup -- --recreate`.
 - **`The virtual environment is missing`:** run `npm run setup` first.
 
 More fixes are in [docs/USAGE.md](docs/USAGE.md#troubleshooting).
