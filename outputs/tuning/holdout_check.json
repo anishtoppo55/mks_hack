@@ -1,0 +1,16 @@
+{
+  "trial": 17,
+  "params": {
+    "num_leaves": 41,
+    "min_data_in_leaf": 395,
+    "feature_fraction": 0.7387932103191539,
+    "bagging_fraction": 0.8798027595941076,
+    "lambda_l2": 5.552773708173464,
+    "tweedie_variance_power": 1.3661096559849133
+  },
+  "rounds": 800,
+  "WAPE_holdout": 0.2892533567910551,
+  "bias_holdout": 0.05510331965462375,
+  "seconds": 27.6,
+  "source": "new fit"
+}

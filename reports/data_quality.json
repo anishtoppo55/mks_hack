@@ -56,6 +56,1067 @@
     {
       "detail": "",
       "expected": 0,
+      "name": "dates: every Date parsed",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "2019-01 to 2026-10",
+      "name": "dates: range 2019-01 to 2026-10",
+      "observed": "2019-01 to 2026-10",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 94,
+      "name": "dates: 94 distinct months",
+      "observed": 94,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "dates: month start",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "dates: Year agrees with Date",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "dates: Month agrees with Date",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "dates: Load_Timestamp parsed",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "dedup: Record_ID unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 244566,
+      "name": "dedup: 244,566 rows after dedup",
+      "observed": 244566,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "3 types, 3682 rows",
+      "name": "dedup: 3 drop types, 3,682 rows dropped",
+      "observed": "3 types, 3682 rows",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "labels: every SKU in sku_master",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "labels: regions are test regions or missing",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "labels: channels are test channels",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "labels: customers are test customers",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "labels: family, business unit and description filled",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "Advanced Manufacturing",
+      "name": "labels: PMP-004 business unit is Advanced Manufacturing",
+      "observed": "Advanced Manufacturing",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 1,
+      "name": "labels: one business unit per family",
+      "observed": 1,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "regions: no missing region",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "regions: every region is a test region",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "regions: Date-SKU-Region keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 1,
+      "name": "regions: dropped collision rows match the register",
+      "observed": 1,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "values: every unit price parsed",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "values: every row has a list price",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "values: known units not negative",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "values: known units are whole",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "< 0.01",
+      "name": "values: revenue equals units x price within 1%",
+      "observed": 0.009650178871426591,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "0.8 to 1.25",
+      "name": "values: price within 0.8 to 1.25 of list price",
+      "observed": "1.000 to 1.000",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "values: zero-unit rows have price 0",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 1,
+      "name": "values: exactly one one-off order",
+      "observed": 1,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "lifecycle: no sale before launch",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "lifecycle: no row after EOL",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "2025-02",
+      "name": "lifecycle: BSS-018 launch moved to 2025-02",
+      "observed": "2025-02",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "stockouts: Lost_Units identity holds",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "stockouts: keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "stockouts: SKUs and regions are clean",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "demand: Units_Demand not negative",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "demand: demand >= shipped where requested >= shipped",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "demand: every stockout key has a sales row",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "demand: customers and channels are clean",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "demand: demand equals units sold outside stockout and back-order months",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "aggregate: keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 11704894.0,
+      "name": "aggregate: units total preserved",
+      "observed": 11704894.0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "Asia Pacific",
+        "Europe",
+        "India",
+        "Latin America",
+        "Middle East & Africa",
+        "North America"
+      ],
+      "name": "grid: regions are the 6 test regions",
+      "observed": [
+        "Asia Pacific",
+        "Europe",
+        "India",
+        "Latin America",
+        "Middle East & Africa",
+        "North America"
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: every SKU in sku_master",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "2019-01 to 2026-10",
+      "name": "grid: date range 2019-01 to 2026-10",
+      "observed": "2019-01 to 2026-10",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: unknown and missing units are NaN",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: missing rows have no demand",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: Demand_Status and Units_Status agree on missing rows",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: unknown demand is NaN",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: zero_order demand is 0",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "grid: demand not negative",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 244591,
+      "name": "grid: every aggregated key kept",
+      "observed": 244591,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "10 series: PMP-020, PTC-029, THM-012",
+      "name": "grid: only the 10 cold-start test series lack history",
+      "observed": "10 series: ['PMP-020', 'PTC-029', 'THM-012']",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 113,
+      "name": "macro: 113 unique months",
+      "observed": 113,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "2019-01 to 2028-05",
+      "name": "macro: range 2019-01 to 2028-05",
+      "observed": "2019-01 to 2028-05",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "macro: no month gaps",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "macro: no missing values",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "35 to 70",
+      "name": "macro: PMI between 35 and 70",
+      "observed": "41.1 to 63.6",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 68,
+      "name": "events: 68 events, each with month rows",
+      "observed": 68,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": "(0, 1]",
+      "name": "events: share in (0, 1]",
+      "observed": "0.0323 to 1.0",
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "events: no event ends before it starts",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "events: customer scopes split",
+      "observed": 0,
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        245537,
+        34
+      ],
+      "name": "export: clean_monthly.parquet reads back with the same shape",
+      "observed": [
+        245537,
+        34
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        601,
+        10
+      ],
+      "name": "export: sku_master_clean.parquet reads back with the same shape",
+      "observed": [
+        601,
+        10
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        5830,
+        11
+      ],
+      "name": "export: stockouts_clean.parquet reads back with the same shape",
+      "observed": [
+        5830,
+        11
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        113,
+        11
+      ],
+      "name": "export: macro_clean.parquet reads back with the same shape",
+      "observed": [
+        113,
+        11
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        68,
+        11
+      ],
+      "name": "export: events_clean.parquet reads back with the same shape",
+      "observed": [
+        68,
+        11
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [
+        150,
+        9
+      ],
+      "name": "export: events_monthly.parquet reads back with the same shape",
+      "observed": [
+        150,
+        9
+      ],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": [],
+      "name": "export: every issue 1 to 35 in the register",
+      "observed": [],
+      "passed": true,
+      "stage": "clean"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "load: grid has no gaps inside a series",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no duplicate series in intermittency table",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 3083,
+      "name": "asserts: intermittency table covers every history series",
+      "observed": 3083,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "erratic",
+        "intermittent",
+        "lumpy",
+        "smooth"
+      ],
+      "name": "asserts: known SB classes only",
+      "observed": [
+        "erratic",
+        "intermittent",
+        "lumpy",
+        "smooth"
+      ],
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: every test series in series_profile",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 10,
+      "name": "asserts: 10 no_history test series",
+      "observed": 10,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 392,
+      "name": "asserts: macro_lag_correlations has 392 unique rows",
+      "observed": 392,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN correlations",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 56,
+      "name": "asserts: macro_best_lag has 56 rows",
+      "observed": 56,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of seasonal_index_region.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of seasonal_index_family_region.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of intermittency_by_series.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of powertrain_trend.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of macro_lag_correlations.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of macro_best_lag.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: no NaN in key columns of launch_curves.csv",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "asserts: series_profile key columns filled",
+      "observed": 0,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 72,
+      "name": "asserts: seasonal_index_region has 72 rows",
+      "observed": 72,
+      "passed": true,
+      "stage": "eda"
+    },
+    {
+      "detail": "",
+      "expected": 113,
+      "name": "load: macro covers 2019-01 to 2028-05 without gaps",
+      "observed": 113,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "matrices: every clean_monthly series in series_profile",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 1,
+      "name": "matrices: one channel per series",
+      "observed": 1,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "matrices: channel and customer codes defined",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "fr_level_12",
+        "fr_trend_12_24",
+        "fam_trend_12_24",
+        "reg_trend_12_24",
+        "fr_share_12",
+        "fr_share_change"
+      ],
+      "name": "group_trend: group feature columns",
+      "observed": [
+        "fr_level_12",
+        "fr_trend_12_24",
+        "fam_trend_12_24",
+        "reg_trend_12_24",
+        "fr_share_12",
+        "fr_share_change"
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 1.0,
+      "name": "group_trend: fr_share_12 sums to 1 in every family x region at 2026-10",
+      "observed": [
+        0.9999999999999994,
+        1.0000000000000004
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "PMP-020",
+        "PTC-029",
+        "THM-012"
+      ],
+      "name": "cold_start: successors are PMP-020, PTC-029, THM-012",
+      "observed": [
+        "PMP-020",
+        "PTC-029",
+        "THM-012"
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "tolerance 0.1",
+      "expected": [
+        315.1,
+        314.6,
+        364.0
+      ],
+      "name": "cold_start: base_plain matches 03_eda",
+      "observed": [
+        315.08,
+        314.58,
+        364.0
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "tolerance 0.1",
+      "expected": [
+        271.7,
+        284.7,
+        288.2
+      ],
+      "name": "cold_start: base_taper matches 03_eda",
+      "observed": [
+        271.65,
+        284.65,
+        288.16
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "tolerance 0.1",
+      "expected": 300.6,
+      "name": "cold_start: THM-012 base_family_norm is 300.6",
+      "observed": 300.54,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 1.0,
+      "name": "cold_start: split shares sum to 1 per SKU",
+      "observed": {
+        "PMP-020": 1.0,
+        "PTC-029": 1.0,
+        "THM-012": 1.0
+      },
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "assemble: every test row has a series",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "assemble: test Date equals test.csv row by row",
+      "observed": null,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "assemble: test SKU_ID equals test.csv row by row",
+      "observed": null,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "assemble: test Region equals test.csv row by row",
+      "observed": null,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 3068,
+      "name": "assemble: test h in 1..19 and 3,068 series",
+      "observed": 3068,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 0,
+      "name": "assemble: train keys unique",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "origin 2023-03, 55670 rows, 100 columns",
+      "expected": [],
+      "name": "test_leakage: only y and y_pc_uplift change when the future is noise",
+      "observed": [],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [
+        "y",
+        "y_pc_uplift"
+      ],
+      "name": "test_leakage: the noise reached the targets",
+      "observed": [
+        "y",
+        "y_pc_uplift"
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "450 values checked",
+      "expected": 0,
+      "name": "test_recompute: pandas recomputation matches the training table",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "3083 history series",
+      "expected": 0,
+      "name": "test_profile: Last12_Demand matches series_profile",
+      "observed": 0,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "test_tables: train Origin < Date <= 2026-10",
+      "observed": null,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": null,
+      "name": "test_tables: h equals the month difference",
+      "observed": null,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": "2026-11 to 2028-05",
+      "name": "test_tables: test Date 2026-11 to 2028-05",
+      "observed": "2026-11 to 2028-05",
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [],
+      "name": "test_tables: every train column in exactly one group",
+      "observed": [],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [],
+      "name": "test_tables: test columns are train columns without targets",
+      "observed": [],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": [],
+      "name": "test_tables: no feature entirely NaN in train",
+      "observed": [],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 155017,
+      "name": "export: uplift table rows equal Electrical Assemblies rows",
+      "observed": 155017,
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "built in 8.8s",
+      "expected": "100 columns",
+      "name": "export: features_train shape",
+      "observed": [
+        1040076,
+        100
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": "95 columns",
+      "name": "export: features_test shape",
+      "observed": [
+        58219,
+        95
+      ],
+      "passed": true,
+      "stage": "features"
+    },
+    {
+      "detail": "",
+      "expected": 0,
       "name": "clean_monthly: Date-SKU-Region keys unique",
       "observed": 0,
       "passed": true,
@@ -198,17 +1259,29 @@
     }
   ],
   "counts": {
-    "checks": 15,
+    "checks": 133,
     "checks_by_stage": {
+      "clean": {
+        "checks": 70,
+        "failed": 0
+      },
+      "eda": {
+        "checks": 18,
+        "failed": 0
+      },
+      "features": {
+        "checks": 30,
+        "failed": 0
+      },
       "quality": {
         "checks": 15,
         "failed": 0
       }
     },
     "failed": 0,
-    "passed": 15
+    "passed": 133
   },
-  "generated_at": "2026-11-27T09:51:25+00:00",
+  "generated_at": "2026-11-29T05:40:42+00:00",
   "issues": [
     {
       "Action": "Dropped exact copy; Dropped older load (units and revenue differ, later load kept); Dropped older load (only Load_Timestamp differs)",

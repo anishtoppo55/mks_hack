@@ -1,0 +1,227 @@
+{
+  "error": null,
+  "finished": "2026-11-29T11:10:43",
+  "git_commit": "54a6eb04437f6e114283d3439371f20cce3e6768",
+  "git_dirty": true,
+  "inputs_root": null,
+  "metrics": null,
+  "metrics_finished": null,
+  "metrics_from_previous_run": false,
+  "metrics_mode": null,
+  "mode": "full",
+  "out_root": "D:\\Anish\\mks_hack",
+  "pointers": {
+    "backtest_predictions": "data/processed/backtest_predictions.parquet",
+    "data_quality_checks_csv": "reports/data_quality_checks.csv",
+    "data_quality_json": "reports/data_quality.json",
+    "forecast_quantiles": "outputs/forecast_quantiles.csv",
+    "reports_modeling": "reports/modeling",
+    "run_folder": null,
+    "run_log": "outputs/runs/run_log.csv",
+    "submission": "outputs/submission.csv"
+  },
+  "raw_dir": "D:\\Anish\\mks_hack\\student_data",
+  "run_tag": null,
+  "schema_version": 1,
+  "seconds": 30.0,
+  "stages": [
+    {
+      "counts": {
+        "anomaly_register.csv": 70954,
+        "clean_monthly.parquet": 245537,
+        "cleaning_summary.csv": 35,
+        "events_clean.parquet": 68,
+        "events_monthly.parquet": 150,
+        "macro_clean.parquet": 113,
+        "sku_master_clean.parquet": 601,
+        "stockouts_clean.parquet": 5830
+      },
+      "files": [
+        {
+          "bytes": 12540289,
+          "columns": 13,
+          "path": "data/processed/anomaly_register.csv",
+          "rows": 70954
+        },
+        {
+          "bytes": 2323009,
+          "columns": 34,
+          "path": "data/processed/clean_monthly.parquet",
+          "rows": 245537
+        },
+        {
+          "bytes": 10258,
+          "columns": 11,
+          "path": "data/processed/events_clean.parquet",
+          "rows": 68
+        },
+        {
+          "bytes": 8390,
+          "columns": 9,
+          "path": "data/processed/events_monthly.parquet",
+          "rows": 150
+        },
+        {
+          "bytes": 12764,
+          "columns": 11,
+          "path": "data/processed/macro_clean.parquet",
+          "rows": 113
+        },
+        {
+          "bytes": 19532,
+          "columns": 10,
+          "path": "data/processed/sku_master_clean.parquet",
+          "rows": 601
+        },
+        {
+          "bytes": 61515,
+          "columns": 11,
+          "path": "data/processed/stockouts_clean.parquet",
+          "rows": 5830
+        },
+        {
+          "bytes": 4738,
+          "columns": 7,
+          "path": "reports/cleaning/cleaning_summary.csv",
+          "rows": 35
+        }
+      ],
+      "name": "clean",
+      "peak_rss_mb": 739.2,
+      "seconds": 10.2,
+      "status": "finished"
+    },
+    {
+      "counts": {
+        "intermittency_by_series.csv": 3083,
+        "launch_curves.csv": 366,
+        "macro_best_lag.csv": 56,
+        "macro_lag_correlations.csv": 392,
+        "powertrain_trend.csv": 171,
+        "seasonal_index_family_region.csv": 504,
+        "seasonal_index_region.csv": 72,
+        "series_profile.parquet": 3093
+      },
+      "files": [
+        {
+          "bytes": 114302,
+          "columns": 34,
+          "path": "data/processed/series_profile.parquet",
+          "rows": 3093
+        },
+        {
+          "bytes": 388038,
+          "columns": 14,
+          "path": "reports/eda/intermittency_by_series.csv",
+          "rows": 3083
+        },
+        {
+          "bytes": 20116,
+          "columns": 6,
+          "path": "reports/eda/launch_curves.csv",
+          "rows": 366
+        },
+        {
+          "bytes": 11009,
+          "columns": 16,
+          "path": "reports/eda/macro_best_lag.csv",
+          "rows": 56
+        },
+        {
+          "bytes": 53731,
+          "columns": 11,
+          "path": "reports/eda/macro_lag_correlations.csv",
+          "rows": 392
+        },
+        {
+          "bytes": 19026,
+          "columns": 10,
+          "path": "reports/eda/powertrain_trend.csv",
+          "rows": 171
+        },
+        {
+          "bytes": 28779,
+          "columns": 5,
+          "path": "reports/eda/seasonal_index_family_region.csv",
+          "rows": 504
+        },
+        {
+          "bytes": 2592,
+          "columns": 4,
+          "path": "reports/eda/seasonal_index_region.csv",
+          "rows": 72
+        }
+      ],
+      "name": "eda",
+      "peak_rss_mb": 739.2,
+      "seconds": 4.0,
+      "status": "finished"
+    },
+    {
+      "counts": {
+        "cold_start_base.csv": 3,
+        "feature_dictionary.csv": 100,
+        "features_pc_uplift.parquet": 155017,
+        "features_test.parquet": 58219,
+        "features_train.parquet": 1040076,
+        "origin_summary.csv": 23
+      },
+      "files": [
+        {
+          "bytes": 826,
+          "columns": 16,
+          "path": "data/processed/cold_start_base.csv",
+          "rows": 3
+        },
+        {
+          "bytes": 4104352,
+          "columns": 50,
+          "path": "data/processed/features_pc_uplift.parquet",
+          "rows": 155017
+        },
+        {
+          "bytes": 1101205,
+          "columns": 95,
+          "path": "data/processed/features_test.parquet",
+          "rows": 58219
+        },
+        {
+          "bytes": 49647890,
+          "columns": 100,
+          "path": "data/processed/features_train.parquet",
+          "rows": 1040076
+        },
+        {
+          "bytes": 10023,
+          "columns": 6,
+          "path": "reports/features/feature_dictionary.csv",
+          "rows": 100
+        },
+        {
+          "bytes": 1701,
+          "columns": 7,
+          "path": "reports/features/origin_summary.csv",
+          "rows": 23
+        }
+      ],
+      "name": "features",
+      "peak_rss_mb": 1582.2,
+      "seconds": 9.6,
+      "status": "finished"
+    }
+  ],
+  "stages_requested": [
+    "clean",
+    "eda",
+    "features"
+  ],
+  "started": "2026-11-29T11:10:13",
+  "status": "finished",
+  "versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "python": "3.10.11"
+  }
+}

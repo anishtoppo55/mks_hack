@@ -1,0 +1,64 @@
+{
+  "description": "Tuning candidate from notebooks/06_tuning.ipynb (Optuna search of the r5_level LightGBM settings). Not adopted automatically: run the pipeline with this config only if you decide to.",
+  "options": {
+    "RUN_EXPERIMENTS": false,
+    "DEFAULT_OBJ": "tweedie",
+    "DEFAULT_ROUNDS": null,
+    "ROUND_GRID": [
+      800
+    ],
+    "ROUNDS_TOL": 0.0,
+    "EXTRA_PARAMS": {
+      "learning_rate": 0.03,
+      "tweedie_variance_power": 1.3661096559849133
+    },
+    "FINAL_ROUNDS": null,
+    "COLD_BASE": null,
+    "ORION_FACTOR": null,
+    "PRED_TAPER_FACTOR": null,
+    "QUANTILE_LEVELS": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "QUANTILE_BINS": 5,
+    "QUANTILE_FIT": "backtest",
+    "RUN_TAG": "tuned_candidate",
+    "PUBLISH": false
+  },
+  "fast": {
+    "ROUND_GRID": [
+      10,
+      20
+    ],
+    "DEFAULT_ROUNDS": 20,
+    "RUN_TAG_SUFFIX": "_fast"
+  },
+  "lgb_base_params": {
+    "learning_rate": 0.1,
+    "num_leaves": 41,
+    "min_data_in_leaf": 395,
+    "feature_fraction": 0.7387932103191539,
+    "bagging_fraction": 0.8798027595941076,
+    "bagging_freq": 1,
+    "lambda_l2": 5.552773708173464,
+    "max_bin": 127,
+    "seed": 0,
+    "num_threads": 8,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbose": -1
+  },
+  "objectives": {
+    "tweedie": {
+      "objective": "tweedie",
+      "tweedie_variance_power": 1.3
+    },
+    "poisson": {
+      "objective": "poisson"
+    },
+    "l2_log1p": {
+      "objective": "regression"
+    }
+  }
+}

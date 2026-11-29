@@ -1,5 +1,5 @@
 Product_Family,Region,Month,Index,N_Years
-Brake & Safety Systems,Asia Pacific,1,1.0579298786633413,4
+Brake & Safety Systems,Asia Pacific,1,1.057929878663341,4
 Brake & Safety Systems,Asia Pacific,2,0.6717200674197643,5
 Brake & Safety Systems,Asia Pacific,3,1.0793526982840833,6
 Brake & Safety Systems,Asia Pacific,4,1.2346973522436848,6
@@ -7,10 +7,10 @@ Brake & Safety Systems,Asia Pacific,5,0.9915685977084274,5
 Brake & Safety Systems,Asia Pacific,6,0.9639857301974742,5
 Brake & Safety Systems,Asia Pacific,7,1.2048820758986238,5
 Brake & Safety Systems,Asia Pacific,8,0.9340134248927385,5
-Brake & Safety Systems,Asia Pacific,9,0.9902872412091775,5
-Brake & Safety Systems,Asia Pacific,10,1.0323776088086698,5
-Brake & Safety Systems,Asia Pacific,11,0.8965022520908974,4
-Brake & Safety Systems,Asia Pacific,12,0.9426830725831168,4
+Brake & Safety Systems,Asia Pacific,9,0.9902872412091777,5
+Brake & Safety Systems,Asia Pacific,10,1.03237760880867,5
+Brake & Safety Systems,Asia Pacific,11,0.8965022520908975,4
+Brake & Safety Systems,Asia Pacific,12,0.9426830725831169,4
 Brake & Safety Systems,Europe,1,0.9699615089784183,4
 Brake & Safety Systems,Europe,2,1.0835057054299615,5
 Brake & Safety Systems,Europe,3,1.0505220436396667,6
@@ -18,7 +18,7 @@ Brake & Safety Systems,Europe,4,1.0981874639158882,6
 Brake & Safety Systems,Europe,5,1.1483004585253036,5
 Brake & Safety Systems,Europe,6,1.0171322447709457,5
 Brake & Safety Systems,Europe,7,1.0461970497235193,5
-Brake & Safety Systems,Europe,8,0.5822101686330263,5
+Brake & Safety Systems,Europe,8,0.5822101686330262,5
 Brake & Safety Systems,Europe,9,1.024588356877802,5
 Brake & Safety Systems,Europe,10,1.0453731527624568,5
 Brake & Safety Systems,Europe,11,1.061972620511378,4
@@ -32,27 +32,27 @@ Brake & Safety Systems,India,6,0.9147980470810434,5
 Brake & Safety Systems,India,7,1.0054112774212072,5
 Brake & Safety Systems,India,8,0.9280501313682307,5
 Brake & Safety Systems,India,9,0.9762031997587871,5
-Brake & Safety Systems,India,10,1.1115108668064355,5
+Brake & Safety Systems,India,10,1.1115108668064353,5
 Brake & Safety Systems,India,11,0.9408566016274379,4
 Brake & Safety Systems,India,12,0.9187649848700937,4
 Brake & Safety Systems,Latin America,1,1.0672417913184578,4
 Brake & Safety Systems,Latin America,2,0.816197446142665,5
 Brake & Safety Systems,Latin America,3,0.9987757207458097,6
 Brake & Safety Systems,Latin America,4,1.1111845738794992,6
-Brake & Safety Systems,Latin America,5,1.18708474841644,5
+Brake & Safety Systems,Latin America,5,1.1870847484164402,5
 Brake & Safety Systems,Latin America,6,0.868145082537744,5
 Brake & Safety Systems,Latin America,7,1.177754142036433,5
 Brake & Safety Systems,Latin America,8,0.9992137486521332,5
 Brake & Safety Systems,Latin America,9,0.977280442486684,5
 Brake & Safety Systems,Latin America,10,1.1078690306555583,5
 Brake & Safety Systems,Latin America,11,1.0789973468907252,4
-Brake & Safety Systems,Latin America,12,0.6102559262378501,4
+Brake & Safety Systems,Latin America,12,0.61025592623785,4
 Brake & Safety Systems,Middle East & Africa,1,1.034340894117285,3
 Brake & Safety Systems,Middle East & Africa,2,0.8807160092479016,4
 Brake & Safety Systems,Middle East & Africa,3,1.0321341637960493,4
 Brake & Safety Systems,Middle East & Africa,4,0.9699970038910034,4
 Brake & Safety Systems,Middle East & Africa,5,1.021811636522751,3
-Brake & Safety Systems,Middle East & Africa,6,0.9849733237775198,3
+Brake & Safety Systems,Middle East & Africa,6,0.9849733237775196,3
 Brake & Safety Systems,Middle East & Africa,7,1.0699557256207524,4
 Brake & Safety Systems,Middle East & Africa,8,0.8473152686935932,4
 Brake & Safety Systems,Middle East & Africa,9,1.1206969967772298,4
@@ -61,7 +61,7 @@ Brake & Safety Systems,Middle East & Africa,11,1.0560236344755178,3
 Brake & Safety Systems,Middle East & Africa,12,0.9392650813727574,3
 Brake & Safety Systems,North America,1,0.9990526126588128,4
 Brake & Safety Systems,North America,2,0.9541856285536828,5
-Brake & Safety Systems,North America,3,1.1560866560110732,6
+Brake & Safety Systems,North America,3,1.1560866560110734,6
 Brake & Safety Systems,North America,4,0.9964961236536517,6
 Brake & Safety Systems,North America,5,1.1475283415352602,5
 Brake & Safety Systems,North America,6,1.0350156387031961,5
@@ -71,77 +71,77 @@ Brake & Safety Systems,North America,9,1.0780085746596524,5
 Brake & Safety Systems,North America,10,1.0006390226391404,5
 Brake & Safety Systems,North America,11,1.0288392256762875,4
 Brake & Safety Systems,North America,12,0.9168181240257782,4
-Chassis & Structural,Asia Pacific,1,0.9669284317457649,4
+Chassis & Structural,Asia Pacific,1,0.9669284317457648,4
 Chassis & Structural,Asia Pacific,2,0.6937800986857444,5
 Chassis & Structural,Asia Pacific,3,1.010676475799954,6
-Chassis & Structural,Asia Pacific,4,1.1611650433442424,6
-Chassis & Structural,Asia Pacific,5,0.9815358409336373,5
-Chassis & Structural,Asia Pacific,6,1.006151444668887,5
+Chassis & Structural,Asia Pacific,4,1.1611650433442422,6
+Chassis & Structural,Asia Pacific,5,0.9815358409336372,5
+Chassis & Structural,Asia Pacific,6,1.0061514446688873,5
 Chassis & Structural,Asia Pacific,7,1.1894762401204841,5
-Chassis & Structural,Asia Pacific,8,0.9732945185527764,5
-Chassis & Structural,Asia Pacific,9,1.053556218519589,5
-Chassis & Structural,Asia Pacific,10,1.0694960115526635,5
-Chassis & Structural,Asia Pacific,11,0.9155296832916694,4
-Chassis & Structural,Asia Pacific,12,0.9784099927845881,4
+Chassis & Structural,Asia Pacific,8,0.9732945185527763,5
+Chassis & Structural,Asia Pacific,9,1.0535562185195892,5
+Chassis & Structural,Asia Pacific,10,1.0694960115526633,5
+Chassis & Structural,Asia Pacific,11,0.9155296832916693,4
+Chassis & Structural,Asia Pacific,12,0.978409992784588,4
 Chassis & Structural,Europe,1,1.0772799040277325,4
 Chassis & Structural,Europe,2,0.9480934668045186,5
 Chassis & Structural,Europe,3,0.9726189175673314,6
-Chassis & Structural,Europe,4,1.248217636238856,6
+Chassis & Structural,Europe,4,1.2482176362388557,6
 Chassis & Structural,Europe,5,1.0697368789066917,5
-Chassis & Structural,Europe,6,0.9669226748441431,5
+Chassis & Structural,Europe,6,0.966922674844143,5
 Chassis & Structural,Europe,7,1.1818769901861963,5
 Chassis & Structural,Europe,8,0.5034967106283265,5
 Chassis & Structural,Europe,9,1.022548538781226,5
 Chassis & Structural,Europe,10,1.189572117351714,5
 Chassis & Structural,Europe,11,0.9485081961863097,4
 Chassis & Structural,Europe,12,0.8711279684769554,4
-Chassis & Structural,India,1,0.8547658303864755,4
-Chassis & Structural,India,2,1.0221147653884841,5
+Chassis & Structural,India,1,0.8547658303864754,4
+Chassis & Structural,India,2,1.022114765388484,5
 Chassis & Structural,India,3,1.1395907031622496,6
-Chassis & Structural,India,4,0.98645785437506,6
-Chassis & Structural,India,5,1.013410823938332,5
-Chassis & Structural,India,6,0.9742262087899638,5
-Chassis & Structural,India,7,0.9727297670589388,5
+Chassis & Structural,India,4,0.9864578543750601,6
+Chassis & Structural,India,5,1.0134108239383317,5
+Chassis & Structural,India,6,0.9742262087899637,5
+Chassis & Structural,India,7,0.9727297670589389,5
 Chassis & Structural,India,8,0.9533275005213763,5
 Chassis & Structural,India,9,1.1142326526959183,5
-Chassis & Structural,India,10,1.0386354831395994,5
-Chassis & Structural,India,11,0.9486321108478086,4
-Chassis & Structural,India,12,0.9818762996957942,4
+Chassis & Structural,India,10,1.0386354831395992,5
+Chassis & Structural,India,11,0.9486321108478085,4
+Chassis & Structural,India,12,0.981876299695794,4
 Chassis & Structural,Latin America,1,0.7312341221901043,4
-Chassis & Structural,Latin America,2,0.9090972847294057,5
+Chassis & Structural,Latin America,2,0.9090972847294055,5
 Chassis & Structural,Latin America,3,1.063036420364084,6
 Chassis & Structural,Latin America,4,1.0879215587154254,6
 Chassis & Structural,Latin America,5,1.0390449583978163,5
-Chassis & Structural,Latin America,6,1.0714283948204018,5
+Chassis & Structural,Latin America,6,1.071428394820402,5
 Chassis & Structural,Latin America,7,1.0160248266349476,5
 Chassis & Structural,Latin America,8,1.104484850677738,5
 Chassis & Structural,Latin America,9,1.0729723506717035,5
 Chassis & Structural,Latin America,10,1.0367525629016194,5
 Chassis & Structural,Latin America,11,0.9790901785586515,4
 Chassis & Structural,Latin America,12,0.8889124913381012,4
-Chassis & Structural,Middle East & Africa,1,0.9274810697354985,3
+Chassis & Structural,Middle East & Africa,1,0.9274810697354983,3
 Chassis & Structural,Middle East & Africa,2,1.0718949018804809,4
 Chassis & Structural,Middle East & Africa,3,0.9279692162064392,4
 Chassis & Structural,Middle East & Africa,4,0.9179943550276676,4
 Chassis & Structural,Middle East & Africa,5,1.105022682582403,3
 Chassis & Structural,Middle East & Africa,6,0.9252453875314864,3
 Chassis & Structural,Middle East & Africa,7,0.9623990994596211,4
-Chassis & Structural,Middle East & Africa,8,0.9681141334642943,4
+Chassis & Structural,Middle East & Africa,8,0.9681141334642942,4
 Chassis & Structural,Middle East & Africa,9,1.0532268145674082,4
 Chassis & Structural,Middle East & Africa,10,1.0563453332796595,4
 Chassis & Structural,Middle East & Africa,11,1.101301923746695,3
 Chassis & Structural,Middle East & Africa,12,0.9830050825183465,3
 Chassis & Structural,North America,1,1.0094197234133069,4
 Chassis & Structural,North America,2,1.0174597305136728,5
-Chassis & Structural,North America,3,1.0329559169352318,6
+Chassis & Structural,North America,3,1.032955916935232,6
 Chassis & Structural,North America,4,1.079677634999974,6
 Chassis & Structural,North America,5,1.101470359040375,5
 Chassis & Structural,North America,6,0.9982457328935006,5
 Chassis & Structural,North America,7,0.6941878183841287,5
 Chassis & Structural,North America,8,1.1092140979885132,5
 Chassis & Structural,North America,9,1.013752858654651,5
-Chassis & Structural,North America,10,1.0796202327018456,5
-Chassis & Structural,North America,11,1.0025142718649136,4
+Chassis & Structural,North America,10,1.0796202327018458,5
+Chassis & Structural,North America,11,1.0025142718649138,4
 Chassis & Structural,North America,12,0.8614816226098874,4
 Electrical Assemblies,Asia Pacific,1,1.1622246647729728,4
 Electrical Assemblies,Asia Pacific,2,0.5796774041528221,5
@@ -154,9 +154,9 @@ Electrical Assemblies,Asia Pacific,8,0.796592944270083,5
 Electrical Assemblies,Asia Pacific,9,1.1575942340331487,5
 Electrical Assemblies,Asia Pacific,10,0.8978146879996667,5
 Electrical Assemblies,Asia Pacific,11,1.0738796517091478,4
-Electrical Assemblies,Asia Pacific,12,0.8889738573535538,4
+Electrical Assemblies,Asia Pacific,12,0.8889738573535537,4
 Electrical Assemblies,Europe,1,0.9813420898116837,4
-Electrical Assemblies,Europe,2,0.9860639222248481,5
+Electrical Assemblies,Europe,2,0.9860639222248482,5
 Electrical Assemblies,Europe,3,0.9801638757097785,6
 Electrical Assemblies,Europe,4,1.2199928095796329,6
 Electrical Assemblies,Europe,5,1.0151671350634537,5
@@ -171,21 +171,21 @@ Electrical Assemblies,India,1,0.8661943069709653,4
 Electrical Assemblies,India,2,1.0180463982092616,5
 Electrical Assemblies,India,3,1.0026353043195513,6
 Electrical Assemblies,India,4,1.1075249001358116,6
-Electrical Assemblies,India,5,0.9988836173993895,5
-Electrical Assemblies,India,6,0.9103305859983347,5
-Electrical Assemblies,India,7,0.9423471753968305,5
+Electrical Assemblies,India,5,0.9988836173993894,5
+Electrical Assemblies,India,6,0.9103305859983349,5
+Electrical Assemblies,India,7,0.9423471753968303,5
 Electrical Assemblies,India,8,1.0366001690944056,5
-Electrical Assemblies,India,9,0.9835886406265115,5
+Electrical Assemblies,India,9,0.9835886406265114,5
 Electrical Assemblies,India,10,1.2524059197103001,5
 Electrical Assemblies,India,11,0.8982834352241577,4
 Electrical Assemblies,India,12,0.9831595469144804,4
-Electrical Assemblies,Latin America,1,0.8565499950483808,4
+Electrical Assemblies,Latin America,1,0.8565499950483809,4
 Electrical Assemblies,Latin America,2,0.8986057556821053,5
 Electrical Assemblies,Latin America,3,1.0751746520535481,6
 Electrical Assemblies,Latin America,4,1.0303231171624931,6
 Electrical Assemblies,Latin America,5,1.1300229684560967,5
-Electrical Assemblies,Latin America,6,1.024848090855703,5
-Electrical Assemblies,Latin America,7,1.0923924884134724,5
+Electrical Assemblies,Latin America,6,1.0248480908557027,5
+Electrical Assemblies,Latin America,7,1.0923924884134721,5
 Electrical Assemblies,Latin America,8,1.012922910521128,5
 Electrical Assemblies,Latin America,9,1.0728873747886238,5
 Electrical Assemblies,Latin America,10,1.0468523969346544,5
@@ -196,7 +196,7 @@ Electrical Assemblies,Middle East & Africa,2,0.932826577505563,4
 Electrical Assemblies,Middle East & Africa,3,0.9281474034271248,4
 Electrical Assemblies,Middle East & Africa,4,1.075905606816109,4
 Electrical Assemblies,Middle East & Africa,5,1.046420616008359,3
-Electrical Assemblies,Middle East & Africa,6,0.8011820762501792,3
+Electrical Assemblies,Middle East & Africa,6,0.8011820762501791,3
 Electrical Assemblies,Middle East & Africa,7,1.1304509859068552,4
 Electrical Assemblies,Middle East & Africa,8,0.9737226600525509,4
 Electrical Assemblies,Middle East & Africa,9,1.0573092579878538,4
@@ -211,11 +211,11 @@ Electrical Assemblies,North America,5,1.1080538000073525,5
 Electrical Assemblies,North America,6,1.1359703465195534,5
 Electrical Assemblies,North America,7,0.5929706215485282,5
 Electrical Assemblies,North America,8,1.0258500205758283,5
-Electrical Assemblies,North America,9,1.1884580134792484,5
+Electrical Assemblies,North America,9,1.1884580134792482,5
 Electrical Assemblies,North America,10,0.9527323417217216,5
 Electrical Assemblies,North America,11,1.0447106553181864,4
 Electrical Assemblies,North America,12,1.0148709161649077,4
-Hydraulic Systems,Asia Pacific,1,0.9920047493930465,4
+Hydraulic Systems,Asia Pacific,1,0.9920047493930466,4
 Hydraulic Systems,Asia Pacific,2,0.6657525283074169,5
 Hydraulic Systems,Asia Pacific,3,1.1339499310300527,6
 Hydraulic Systems,Asia Pacific,4,1.0844100930061065,6
@@ -223,15 +223,15 @@ Hydraulic Systems,Asia Pacific,5,1.0819113202538628,5
 Hydraulic Systems,Asia Pacific,6,0.9602688313925547,5
 Hydraulic Systems,Asia Pacific,7,1.115757390612143,5
 Hydraulic Systems,Asia Pacific,8,0.9496942140277276,5
-Hydraulic Systems,Asia Pacific,9,1.0533274263322039,5
+Hydraulic Systems,Asia Pacific,9,1.053327426332204,5
 Hydraulic Systems,Asia Pacific,10,0.9609463281018205,5
-Hydraulic Systems,Asia Pacific,11,1.0185956557058653,4
+Hydraulic Systems,Asia Pacific,11,1.0185956557058655,4
 Hydraulic Systems,Asia Pacific,12,0.9833815318372002,4
 Hydraulic Systems,Europe,1,1.0812769503233899,4
 Hydraulic Systems,Europe,2,0.9093523159136008,5
 Hydraulic Systems,Europe,3,1.1518999878045166,6
 Hydraulic Systems,Europe,4,0.9740631104003415,6
-Hydraulic Systems,Europe,5,1.2300050756511947,5
+Hydraulic Systems,Europe,5,1.2300050756511949,5
 Hydraulic Systems,Europe,6,0.8530029100397059,5
 Hydraulic Systems,Europe,7,1.2294133092359774,5
 Hydraulic Systems,Europe,8,0.5064991903586509,5
@@ -251,22 +251,22 @@ Hydraulic Systems,India,9,1.1150653035871252,5
 Hydraulic Systems,India,10,1.0729676933546408,5
 Hydraulic Systems,India,11,0.7570455879062951,4
 Hydraulic Systems,India,12,1.2497105264412587,4
-Hydraulic Systems,Latin America,1,0.8036538649380756,4
+Hydraulic Systems,Latin America,1,0.8036538649380754,4
 Hydraulic Systems,Latin America,2,0.8843853554900694,5
 Hydraulic Systems,Latin America,3,1.0437842852701134,6
 Hydraulic Systems,Latin America,4,1.0035672080579563,6
-Hydraulic Systems,Latin America,5,1.0848010305783535,5
+Hydraulic Systems,Latin America,5,1.0848010305783538,5
 Hydraulic Systems,Latin America,6,1.0753321183754416,5
 Hydraulic Systems,Latin America,7,1.0168009479498925,5
 Hydraulic Systems,Latin America,8,1.0117313422886425,5
-Hydraulic Systems,Latin America,9,1.101691845998535,5
+Hydraulic Systems,Latin America,9,1.1016918459985352,5
 Hydraulic Systems,Latin America,10,1.022906440738612,5
 Hydraulic Systems,Latin America,11,1.0603283690681988,4
 Hydraulic Systems,Latin America,12,0.8910171912461082,4
 Hydraulic Systems,Middle East & Africa,1,0.9956178360602544,3
 Hydraulic Systems,Middle East & Africa,2,0.9333079646718571,4
 Hydraulic Systems,Middle East & Africa,3,0.9248534728083521,4
-Hydraulic Systems,Middle East & Africa,4,0.8360620695664506,4
+Hydraulic Systems,Middle East & Africa,4,0.8360620695664505,4
 Hydraulic Systems,Middle East & Africa,5,1.1570080262729214,3
 Hydraulic Systems,Middle East & Africa,6,0.8566575505659733,3
 Hydraulic Systems,Middle East & Africa,7,1.0402328179983982,4
@@ -276,32 +276,32 @@ Hydraulic Systems,Middle East & Africa,10,1.0462115751509695,4
 Hydraulic Systems,Middle East & Africa,11,1.2097732875011993,3
 Hydraulic Systems,Middle East & Africa,12,0.9469197468691394,3
 Hydraulic Systems,North America,1,1.1314522943235326,4
-Hydraulic Systems,North America,2,0.8289728531563706,5
-Hydraulic Systems,North America,3,1.0875388341003842,6
-Hydraulic Systems,North America,4,1.1667270108173338,6
-Hydraulic Systems,North America,5,1.0001803346582623,5
-Hydraulic Systems,North America,6,0.946156870368405,5
+Hydraulic Systems,North America,2,0.8289728531563705,5
+Hydraulic Systems,North America,3,1.0875388341003838,6
+Hydraulic Systems,North America,4,1.1667270108173335,6
+Hydraulic Systems,North America,5,1.000180334658262,5
+Hydraulic Systems,North America,6,0.9461568703684049,5
 Hydraulic Systems,North America,7,0.8222076202856748,5
-Hydraulic Systems,North America,8,0.954815974553143,5
+Hydraulic Systems,North America,8,0.9548159745531428,5
 Hydraulic Systems,North America,9,1.0504936511610858,5
-Hydraulic Systems,North America,10,1.1045119900647176,5
+Hydraulic Systems,North America,10,1.1045119900647173,5
 Hydraulic Systems,North America,11,0.9860842986048529,4
-Hydraulic Systems,North America,12,0.9208582679062384,4
+Hydraulic Systems,North America,12,0.9208582679062383,4
 Powertrain Components,Asia Pacific,1,0.9242758081444457,4
 Powertrain Components,Asia Pacific,2,0.6107340818733062,5
 Powertrain Components,Asia Pacific,3,1.1624215332609988,6
 Powertrain Components,Asia Pacific,4,0.9805707904054175,6
 Powertrain Components,Asia Pacific,5,1.025711104378557,5
 Powertrain Components,Asia Pacific,6,1.1285115689590388,5
-Powertrain Components,Asia Pacific,7,1.0401274646457752,5
-Powertrain Components,Asia Pacific,8,1.0429391508263621,5
+Powertrain Components,Asia Pacific,7,1.0401274646457754,5
+Powertrain Components,Asia Pacific,8,1.0429391508263623,5
 Powertrain Components,Asia Pacific,9,1.1320713187409073,5
 Powertrain Components,Asia Pacific,10,0.8902911931469467,5
 Powertrain Components,Asia Pacific,11,1.0244761476501894,4
 Powertrain Components,Asia Pacific,12,1.0378698379680555,4
 Powertrain Components,Europe,1,0.8331009629113248,4
 Powertrain Components,Europe,2,1.0312125016311733,5
-Powertrain Components,Europe,3,1.0633201269535435,6
+Powertrain Components,Europe,3,1.0633201269535433,6
 Powertrain Components,Europe,4,1.0607176209612095,6
 Powertrain Components,Europe,5,1.1472045976146878,5
 Powertrain Components,Europe,6,1.1109699549323258,5
@@ -310,19 +310,19 @@ Powertrain Components,Europe,8,0.5126592728337036,5
 Powertrain Components,Europe,9,1.181113155466181,5
 Powertrain Components,Europe,10,1.0955184583804285,5
 Powertrain Components,Europe,11,1.073416693011835,4
-Powertrain Components,Europe,12,0.8921241057246911,4
+Powertrain Components,Europe,12,0.8921241057246913,4
 Powertrain Components,India,1,1.0776831980453108,4
 Powertrain Components,India,2,0.7488797385515156,5
 Powertrain Components,India,3,1.2337572117996265,6
 Powertrain Components,India,4,1.0203664101078478,6
 Powertrain Components,India,5,0.843808149854961,5
 Powertrain Components,India,6,1.1076467879695815,5
-Powertrain Components,India,7,1.0953720699219645,5
+Powertrain Components,India,7,1.0953720699219647,5
 Powertrain Components,India,8,0.7500217013723076,5
 Powertrain Components,India,9,1.221804758809987,5
 Powertrain Components,India,10,1.1376672904588023,5
 Powertrain Components,India,11,0.7426921916944701,4
-Powertrain Components,India,12,1.0203004914136233,4
+Powertrain Components,India,12,1.0203004914136236,4
 Powertrain Components,Latin America,1,0.7398995622338516,4
 Powertrain Components,Latin America,2,1.0066040681186716,5
 Powertrain Components,Latin America,3,0.9593723391256227,6
@@ -334,34 +334,34 @@ Powertrain Components,Latin America,8,1.143849561789867,5
 Powertrain Components,Latin America,9,1.0391932416471816,5
 Powertrain Components,Latin America,10,1.0293817551193378,5
 Powertrain Components,Latin America,11,1.1574581180507377,4
-Powertrain Components,Latin America,12,0.6402386679265255,4
+Powertrain Components,Latin America,12,0.6402386679265254,4
 Powertrain Components,Middle East & Africa,1,0.9514057504063296,3
 Powertrain Components,Middle East & Africa,2,0.9951744832512359,4
-Powertrain Components,Middle East & Africa,3,0.9030939069670861,4
+Powertrain Components,Middle East & Africa,3,0.9030939069670862,4
 Powertrain Components,Middle East & Africa,4,1.0288926731761563,4
-Powertrain Components,Middle East & Africa,5,0.9602513854941784,3
-Powertrain Components,Middle East & Africa,6,1.022426960931582,3
-Powertrain Components,Middle East & Africa,7,0.967083361912697,4
+Powertrain Components,Middle East & Africa,5,0.9602513854941787,3
+Powertrain Components,Middle East & Africa,6,1.0224269609315821,3
+Powertrain Components,Middle East & Africa,7,0.9670833619126971,4
 Powertrain Components,Middle East & Africa,8,1.0512514790620366,4
 Powertrain Components,Middle East & Africa,9,1.076640123160033,4
-Powertrain Components,Middle East & Africa,10,1.0666097319338097,4
+Powertrain Components,Middle East & Africa,10,1.06660973193381,4
 Powertrain Components,Middle East & Africa,11,0.965876127540241,3
 Powertrain Components,Middle East & Africa,12,1.0112940161646127,3
-Powertrain Components,North America,1,0.8174088164967719,4
+Powertrain Components,North America,1,0.8174088164967718,4
 Powertrain Components,North America,2,1.0557322182301327,5
 Powertrain Components,North America,3,1.0135206601615345,6
-Powertrain Components,North America,4,0.9562620990702801,6
-Powertrain Components,North America,5,1.217230444444957,5
+Powertrain Components,North America,4,0.95626209907028,6
+Powertrain Components,North America,5,1.2172304444449569,5
 Powertrain Components,North America,6,1.0373930563921925,5
-Powertrain Components,North America,7,0.5462813157252187,5
-Powertrain Components,North America,8,1.3084284918620745,5
-Powertrain Components,North America,9,1.0757704274561857,5
-Powertrain Components,North America,10,0.9694337995661555,5
-Powertrain Components,North America,11,1.0972255178159647,4
-Powertrain Components,North America,12,0.905313152778533,4
+Powertrain Components,North America,7,0.5462813157252185,5
+Powertrain Components,North America,8,1.3084284918620748,5
+Powertrain Components,North America,9,1.0757704274561855,5
+Powertrain Components,North America,10,0.9694337995661554,5
+Powertrain Components,North America,11,1.0972255178159644,4
+Powertrain Components,North America,12,0.9053131527785329,4
 Precision Machined Parts,Asia Pacific,1,0.8873996348729823,4
 Precision Machined Parts,Asia Pacific,2,0.8924013423335516,5
-Precision Machined Parts,Asia Pacific,3,0.9920125821172284,6
+Precision Machined Parts,Asia Pacific,3,0.9920125821172285,6
 Precision Machined Parts,Asia Pacific,4,1.0219223330639537,6
 Precision Machined Parts,Asia Pacific,5,1.0707160682798502,5
 Precision Machined Parts,Asia Pacific,6,1.0424071815701015,5
@@ -370,15 +370,15 @@ Precision Machined Parts,Asia Pacific,8,1.1423915464004268,5
 Precision Machined Parts,Asia Pacific,9,1.0123715845289214,5
 Precision Machined Parts,Asia Pacific,10,0.9030915738282598,5
 Precision Machined Parts,Asia Pacific,11,1.111895439676356,4
-Precision Machined Parts,Asia Pacific,12,1.0057082054371569,4
+Precision Machined Parts,Asia Pacific,12,1.0057082054371567,4
 Precision Machined Parts,Europe,1,1.0828497548457305,4
 Precision Machined Parts,Europe,2,0.910320323148839,5
-Precision Machined Parts,Europe,3,1.1442180442623207,6
+Precision Machined Parts,Europe,3,1.1442180442623204,6
 Precision Machined Parts,Europe,4,1.0659641038256913,6
 Precision Machined Parts,Europe,5,1.175529222749049,5
 Precision Machined Parts,Europe,6,0.9664326754786264,5
 Precision Machined Parts,Europe,7,1.1732370934706244,5
-Precision Machined Parts,Europe,8,0.3831349361819027,5
+Precision Machined Parts,Europe,8,0.38313493618190264,5
 Precision Machined Parts,Europe,9,1.1598164790786893,5
 Precision Machined Parts,Europe,10,1.0398919434562155,5
 Precision Machined Parts,Europe,11,1.0141825960627688,4
@@ -386,10 +386,10 @@ Precision Machined Parts,Europe,12,0.8844228274395427,4
 Precision Machined Parts,India,1,0.9992199547668689,4
 Precision Machined Parts,India,2,1.0237482279165022,5
 Precision Machined Parts,India,3,1.0294911267564066,6
-Precision Machined Parts,India,4,1.093058972510412,6
+Precision Machined Parts,India,4,1.0930589725104118,6
 Precision Machined Parts,India,5,1.0550121975953746,5
 Precision Machined Parts,India,6,0.8864317710301515,5
-Precision Machined Parts,India,7,1.0428750655569203,5
+Precision Machined Parts,India,7,1.0428750655569201,5
 Precision Machined Parts,India,8,0.9222233220357563,5
 Precision Machined Parts,India,9,0.9574582690143791,5
 Precision Machined Parts,India,10,1.1355980233942142,5
@@ -409,66 +409,66 @@ Precision Machined Parts,Latin America,11,0.9670694062069387,4
 Precision Machined Parts,Latin America,12,0.7046997240115772,4
 Precision Machined Parts,Middle East & Africa,1,0.9580165612978174,3
 Precision Machined Parts,Middle East & Africa,2,1.0003826781765064,4
-Precision Machined Parts,Middle East & Africa,3,0.9112327350766952,4
+Precision Machined Parts,Middle East & Africa,3,0.9112327350766951,4
 Precision Machined Parts,Middle East & Africa,4,0.9524950124438615,4
 Precision Machined Parts,Middle East & Africa,5,1.1617899096144921,3
 Precision Machined Parts,Middle East & Africa,6,0.8937399028903618,3
 Precision Machined Parts,Middle East & Africa,7,0.9606944862805303,4
-Precision Machined Parts,Middle East & Africa,8,0.9561038146518461,4
+Precision Machined Parts,Middle East & Africa,8,0.9561038146518462,4
 Precision Machined Parts,Middle East & Africa,9,1.052705173000977,4
 Precision Machined Parts,Middle East & Africa,10,1.0173187133586632,4
 Precision Machined Parts,Middle East & Africa,11,1.2383916507603863,3
 Precision Machined Parts,Middle East & Africa,12,0.8971293624478628,3
 Precision Machined Parts,North America,1,0.9497604243098554,4
-Precision Machined Parts,North America,2,1.0233572539580449,5
+Precision Machined Parts,North America,2,1.023357253958045,5
 Precision Machined Parts,North America,3,1.0648047641156952,6
-Precision Machined Parts,North America,4,1.059837900914841,6
-Precision Machined Parts,North America,5,1.0877815187870707,5
-Precision Machined Parts,North America,6,1.1133152327660123,5
+Precision Machined Parts,North America,4,1.0598379009148409,6
+Precision Machined Parts,North America,5,1.0877815187870705,5
+Precision Machined Parts,North America,6,1.113315232766012,5
 Precision Machined Parts,North America,7,0.5348393966689626,5
 Precision Machined Parts,North America,8,1.1610407146028658,5
-Precision Machined Parts,North America,9,1.0190466432290641,5
+Precision Machined Parts,North America,9,1.019046643229064,5
 Precision Machined Parts,North America,10,1.052313824474997,5
-Precision Machined Parts,North America,11,0.9687935380544105,4
-Precision Machined Parts,North America,12,0.965108788118181,4
+Precision Machined Parts,North America,11,0.9687935380544103,4
+Precision Machined Parts,North America,12,0.9651087881181809,4
 Thermal Management,Asia Pacific,1,1.1357840498680631,4
 Thermal Management,Asia Pacific,2,0.7277305077910825,5
-Thermal Management,Asia Pacific,3,0.9754539326532593,6
+Thermal Management,Asia Pacific,3,0.9754539326532595,6
 Thermal Management,Asia Pacific,4,1.2321950376716158,6
 Thermal Management,Asia Pacific,5,1.0314139916554237,5
 Thermal Management,Asia Pacific,6,0.9781635826119008,5
 Thermal Management,Asia Pacific,7,1.361411326975839,5
 Thermal Management,Asia Pacific,8,0.9635478004624332,5
-Thermal Management,Asia Pacific,9,0.9470634547887775,5
+Thermal Management,Asia Pacific,9,0.9470634547887774,5
 Thermal Management,Asia Pacific,10,1.0576529440076383,5
 Thermal Management,Asia Pacific,11,0.8937874851825797,4
-Thermal Management,Asia Pacific,12,0.6957958863313863,4
-Thermal Management,Europe,1,0.9728100105192606,4
-Thermal Management,Europe,2,0.9210738579516894,5
-Thermal Management,Europe,3,1.1511606275406088,6
-Thermal Management,Europe,4,1.0183081994744736,6
-Thermal Management,Europe,5,1.2069703253836186,5
-Thermal Management,Europe,6,1.0993956584388676,5
-Thermal Management,Europe,7,1.2792317667682989,5
+Thermal Management,Asia Pacific,12,0.6957958863313864,4
+Thermal Management,Europe,1,0.9728100105192605,4
+Thermal Management,Europe,2,0.9210738579516891,5
+Thermal Management,Europe,3,1.1511606275406085,6
+Thermal Management,Europe,4,1.0183081994744734,6
+Thermal Management,Europe,5,1.2069703253836184,5
+Thermal Management,Europe,6,1.0993956584388673,5
+Thermal Management,Europe,7,1.2792317667682984,5
 Thermal Management,Europe,8,0.44496497445775535,5
-Thermal Management,Europe,9,1.1504874415758841,5
-Thermal Management,Europe,10,0.9855833081762813,5
-Thermal Management,Europe,11,0.9227448411321888,4
-Thermal Management,Europe,12,0.8472689885810744,4
+Thermal Management,Europe,9,1.150487441575884,5
+Thermal Management,Europe,10,0.985583308176281,5
+Thermal Management,Europe,11,0.9227448411321886,4
+Thermal Management,Europe,12,0.8472689885810742,4
 Thermal Management,India,1,0.9098355723359589,4
-Thermal Management,India,2,0.9087427700782821,5
-Thermal Management,India,3,1.214126405537015,6
-Thermal Management,India,4,0.9016571856075908,6
+Thermal Management,India,2,0.908742770078282,5
+Thermal Management,India,3,1.2141264055370147,6
+Thermal Management,India,4,0.9016571856075907,6
 Thermal Management,India,5,1.18876138598217,5
-Thermal Management,India,6,0.9898251759613077,5
+Thermal Management,India,6,0.9898251759613076,5
 Thermal Management,India,7,1.0653787867460547,5
 Thermal Management,India,8,0.8790646160928922,5
-Thermal Management,India,9,1.18894907163386,5
-Thermal Management,India,10,0.8980828321585677,5
-Thermal Management,India,11,0.9738535222654294,4
-Thermal Management,India,12,0.881722675600872,4
+Thermal Management,India,9,1.1889490716338602,5
+Thermal Management,India,10,0.8980828321585678,5
+Thermal Management,India,11,0.9738535222654293,4
+Thermal Management,India,12,0.8817226756008719,4
 Thermal Management,Latin America,1,0.7849443449775688,4
-Thermal Management,Latin America,2,0.9483809716548709,5
+Thermal Management,Latin America,2,0.9483809716548707,5
 Thermal Management,Latin America,3,0.9834506577263177,6
 Thermal Management,Latin America,4,1.098457127171256,6
 Thermal Management,Latin America,5,1.2324082619238186,5
@@ -478,9 +478,9 @@ Thermal Management,Latin America,8,1.1164258588616134,5
 Thermal Management,Latin America,9,0.9339571585438623,5
 Thermal Management,Latin America,10,1.052890502673274,5
 Thermal Management,Latin America,11,0.9233833128244181,4
-Thermal Management,Latin America,12,0.7684910082022629,4
+Thermal Management,Latin America,12,0.768491008202263,4
 Thermal Management,Middle East & Africa,1,0.9058917650174753,3
-Thermal Management,Middle East & Africa,2,1.012236250768916,4
+Thermal Management,Middle East & Africa,2,1.0122362507689158,4
 Thermal Management,Middle East & Africa,3,0.9392573343110105,4
 Thermal Management,Middle East & Africa,4,0.9208017584929202,4
 Thermal Management,Middle East & Africa,5,1.1509265745217752,3
@@ -492,10 +492,10 @@ Thermal Management,Middle East & Africa,10,0.9650019795381102,4
 Thermal Management,Middle East & Africa,11,1.0487435113397738,3
 Thermal Management,Middle East & Africa,12,0.9591903243841119,3
 Thermal Management,North America,1,0.9069745688586544,4
-Thermal Management,North America,2,0.9570098317757872,5
+Thermal Management,North America,2,0.957009831775787,5
 Thermal Management,North America,3,1.064682357698073,6
-Thermal Management,North America,4,1.1074924684627427,6
-Thermal Management,North America,5,1.134901310267381,5
+Thermal Management,North America,4,1.1074924684627425,6
+Thermal Management,North America,5,1.1349013102673808,5
 Thermal Management,North America,6,1.1463921853644135,5
 Thermal Management,North America,7,0.7002237004431637,5
 Thermal Management,North America,8,1.152604580358209,5
